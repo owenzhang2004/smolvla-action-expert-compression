@@ -18,6 +18,11 @@ Last updated: Dec 2, 2026, end of day (re-plan for a Dec 16 presentation; handov
 - Decided on Dec 2 (all in `course-design.md`; log in `research-record.md` §5, rounds 9–13): two stages of
   5 tasks × 50 episodes; LIBERO-Spatial as the provisional suite; a 256-frame seeded calibration draw;
   256 × 256 observations. "Decisions made on Dec 2" below lists them.
+- **Dec 2 (cloud session): RTN and plain SVD exist** (`src/aec/compress/rtn.py`, `svd.py`; tests
+  `tests/test_rtn.py`, `tests/test_svd.py`, synthetic matrices at the HANDOFF shapes, CPU torch 2.15).
+  Stored bytes are measured from the packed tensors and equal `storage.py` per matrix and per MLP block
+  at every byte point. RTN uses GPTQ's symmetric grid (s = 2·max|w| / (2^b − 1), fixed zero point).
+  Not yet run on real weights; group sizes along 960 and 320 are open (proposal below).
 - Everything the design says about the model's shape (expert hidden 480, intermediate 1280, 32 layers,
   about 96.7M expert parameters) still comes from the config and pinned code (ledger A17). The manifest
   confirms it.
@@ -226,4 +231,10 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 
 ## Proposed design changes (awaiting Owen)
 
-None.
+**P1 (Dec 2): RTN/GPTQ group size for inputs of width 960 and 320.** Design §3.1 fixes groups only
+along 480 (120) and 1280 (128). If quantization also covers attention, two inputs have no group size:
+O reads 960 (proposal: 120, so every 480- and 960-wide input uses 120) and cross-attention K/V read 320
+(120 and 128 do not divide it; proposal: 64, or 80, or leave cross K/V in bf16). The W4A16 kernel check
+(§7.1) may override all of these. Tests use 120 and 64 as placeholders. Related open point: `storage.py`
+matches bytes per MLP block only; whether attention projections are compressed in the closed-loop arms,
+and at which matched point, is not written down in §3.1 or §3.3.
