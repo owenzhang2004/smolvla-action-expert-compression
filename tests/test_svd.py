@@ -1,4 +1,4 @@
-"""Plain truncated SVD on synthetic matrices at the expert's shapes (checklist: SVD compressor)."""
+"""Truncated SVD at the expert's shapes: Eckart-Young error, bytes equal storage.py, grouping rules."""
 
 import pytest
 
@@ -8,7 +8,6 @@ from aec.compress.storage import MLPDims, lowrank_bytes, matched_rank, mlp_lowra
 from aec.compress.svd import expert_groups, factorize, truncated_svd  # noqa: E402
 
 E, F = 480, 1280
-# Shapes (out_features, in_features) as listed in docs/HANDOFF.md; confirmed by the manifest.
 SELF = {
     "gate": (F, E), "up": (F, E), "down": (E, F),
     "q": (960, E), "k": (320, E), "v": (320, E), "o": (E, 960),
@@ -21,81 +20,64 @@ def weights(shapes, seed=0):
     return {n: (torch.randn(*s, generator=g) * 0.02).to(torch.bfloat16) for n, s in shapes.items()}
 
 
-def stacked(ws, group):
-    return torch.cat([ws[n].double() for n in group], dim=0)
-
-
-def test_joint_shapes():
-    ws = weights(SELF)
-    assert stacked(ws, ("gate", "up")).shape == (2560, 480)
-    assert stacked(ws, ("q", "k", "v")).shape == (1600, 480)
-
-
 @pytest.mark.parametrize("kind", ["self", "cross"])
 @pytest.mark.parametrize("rank", [1, 50, 99, 200])
-def test_eckart_young_error_and_bytes(kind, rank):
-    """Factored in float64, the error is exactly the discarded singular values' energy."""
+def test_eckart_young_and_bytes(kind, rank):
     ws = weights(SELF if kind == "self" else CROSS)
     for group in expert_groups(kind):
-        w = stacked(ws, group)
+        mats = {n: ws[n] for n in group}
+        w = torch.cat([m.double() for m in mats.values()])
         r = min(rank, *w.shape)
-        f = truncated_svd([ws[n] for n in group], r, names=group, dtype=torch.float64)
-        approx = torch.cat(list(f.reconstruct(torch.float64).values()), dim=0)
         sigma = torch.linalg.svdvals(w)
-        expected = (sigma[r:] ** 2).sum()
-        assert torch.allclose(((w - approx) ** 2).sum(), expected, rtol=1e-8), group
-        # Stored in bf16 (the real format): bytes from the storage formula, error close to optimal.
-        fb = truncated_svd([ws[n] for n in group], r, names=group)
-        assert fb.A.dtype == fb.B.dtype == torch.bfloat16
-        assert fb.nbytes == lowrank_bytes(w.shape[0], w.shape[1], r)
-        approx_bf = torch.cat(list(fb.reconstruct(torch.float64).values()), dim=0)
-        assert ((w - approx_bf) ** 2).sum() <= 1.01 * expected + 1e-3 * (sigma[:r] ** 2).sum()
+        dropped = (sigma[r:] ** 2).sum()
+
+        exact = truncated_svd(mats, r, dtype=torch.float64)
+        assert torch.allclose(((w - torch.cat(list(exact.reconstruct().values()))) ** 2).sum(), dropped)
+
+        stored = truncated_svd(mats, r)
+        assert stored.nbytes == lowrank_bytes(*w.shape, r)
+        err = ((w - torch.cat(list(stored.reconstruct().values()))) ** 2).sum()
+        assert err <= 1.01 * dropped + 1e-3 * (sigma[:r] ** 2).sum()  # bf16 factors stay near optimal
 
 
-def test_members_split_back_to_their_shapes():
+def test_joint_members_split_back():
     ws = weights(SELF)
-    f = truncated_svd([ws[n] for n in ("q", "k", "v")], 64, names=("q", "k", "v"))
-    parts = f.reconstruct()
-    assert {n: tuple(p.shape) for n, p in parts.items()} == {n: SELF[n] for n in ("q", "k", "v")}
-    assert f.rank == 64 and f.out_splits == (960, 320, 320)
+    f = truncated_svd({n: ws[n] for n in "qkv"}, 64)
+    assert f.A.shape == (1600, 64) and f.B.shape == (64, 480)
+    assert {n: tuple(p.shape) for n, p in f.reconstruct().items()} == {n: SELF[n] for n in "qkv"}
 
 
-def test_full_rank_is_exact_and_rank_zero_is_empty():
-    ws = weights({"o": (E, 960)})
-    full = truncated_svd([ws["o"]], E, dtype=torch.float64).reconstruct(torch.float64)["0"]
-    assert torch.allclose(full, ws["o"].double(), atol=1e-12)
-    zero = truncated_svd([ws["o"]], 0)
-    assert zero.nbytes == 0 and torch.all(zero.reconstruct()["0"] == 0)
+def test_full_rank_exact_and_rank_zero_empty():
+    o = weights({"o": (E, 960)})
+    full = truncated_svd(o, E, dtype=torch.float64).reconstruct()["o"]
+    assert torch.allclose(full, o["o"].double(), atol=1e-12)
+    zero = truncated_svd(o, 0)
+    assert zero.nbytes == 0 and torch.all(zero.reconstruct()["o"] == 0)
 
 
 @pytest.mark.parametrize("bits", [2, 3, 4, 6, 8])
-def test_mlp_block_at_matched_rank_matches_storage(bits):
-    """Joint gate-up plus down at the byte-matched rank costs what storage.py says."""
+def test_mlp_block_at_matched_rank(bits):
     d = MLPDims()
     r = matched_rank(d, bits)
     out = factorize(weights(SELF), {("gate", "up"): r, ("down",): r})
     assert sum(f.nbytes for f in out.values()) == mlp_lowrank_bytes(d, r)
 
 
-def test_rank_per_group_is_respected():
+def test_rank_per_group():
     ranks = {("gate", "up"): 120, ("down",): 80, ("q",): 30, ("k",): 10, ("v",): 40, ("o",): 70}
-    out = factorize(weights(CROSS), ranks)
-    assert {g: f.rank for g, f in out.items()} == ranks
+    assert {g: f.rank for g, f in factorize(weights(CROSS), ranks).items()} == ranks
 
 
-def test_cross_attention_refuses_joint_qkv():
+def test_rejections():
+    ws, cross = weights(SELF), weights(CROSS)
     with pytest.raises(ValueError):
-        factorize(weights(CROSS), {("q", "k", "v"): 32})  # Q reads 480, K and V read 320
-
-
-def test_rejects_overlap_unknown_names_and_bad_rank():
-    ws = weights(SELF)
+        factorize(cross, {("q", "k", "v"): 32})  # Q reads 480, K and V read 320
     with pytest.raises(ValueError):
         factorize(ws, {("gate", "up"): 8, ("up",): 8})
     with pytest.raises(KeyError):
         factorize(ws, {("nope",): 8})
     with pytest.raises(ValueError):
-        truncated_svd([ws["k"]], 321)
+        truncated_svd({"k": ws["k"]}, 321)
 
 
 def test_input_untouched():

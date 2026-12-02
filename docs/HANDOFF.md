@@ -108,6 +108,11 @@ causes are a container image without EGL libraries or a missing `--nv`.
 
 ### 2. Checkpoint manifest (`src/aec/manifest.py` and its test)
 
+**Header part done Dec 2** (Verified): `python -m aec.manifest` writes `analysis/outputs/manifest_header.json`
+with every tensor and totals for the expert's MLP, self- and cross-attention, timestep path and action I/O
+(every layer of one kind has identical shapes, so per-kind totals replace per-layer ones). Remaining: the
+loaded-model part on HPC, ledger A17, model card (A19).
+
 Two parts. The header-only part reads tensor names, shapes and dtypes from the first bytes of
 `model.safetensors` and runs on the laptop (or any machine that reaches Hugging Face); the loaded-model
 part compares against `named_parameters()` and runs on HPC. Records every tensor's name, shape and dtype, grouped per layer (MLP gate / up / down;
