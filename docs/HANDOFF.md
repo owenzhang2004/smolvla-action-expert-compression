@@ -1,21 +1,53 @@
 # Handoff
 
-Last updated: Dec 2, 2026 (re-plan for a Dec 16 presentation). Update this file whenever the state of the work changes.
+Last updated: Dec 2, 2026, end of day (re-plan for a Dec 16 presentation; handover to a new implementation session). Update this file whenever the state of the work changes.
 
 ## Where things stand
 
 - **Presentation Dec 16; the project must be complete before it.** Report Dec 20.
 - **No model has been loaded and no episode has run.** Nothing has run on HPC; the environment does not exist yet.
 - The repository holds the design, the record, the byte arithmetic, the non-inferiority power script, the
-  toy scripts with their recorded outputs, and the version pins. 31 CPU tests pass (`python -m pytest`).
+  toy scripts with their recorded outputs, the version pins, the per-decision noise module, and untested
+  drafts of the HPC setup and smoke-test scripts. 38 CPU tests pass with torch installed (`python -m pytest`;
+  31 pass and the noise test is skipped without torch).
 - On Dec 2 the design was re-planned: scope cuts (1)–(5) of `course-design.md` §6.2 applied at once
   (`research-record.md` §5, round 9). Closed-loop arms are now R0, G4 and S-W4 (never cut), in two stages: 5
   tasks × 50 episodes, then the other 5 (§6.2); G3 and S-W8 are held until stage 1 is read. Plain SVD is guaranteed; importance-aware SVD replaces it only if
   ready by Dec 8. Q5 is answered with per-layer microbenchmarks, eager and with CUDA graphs. Every arm runs
   on the eager path.
+- Decided on Dec 2 (all in `course-design.md`; log in `research-record.md` §5, rounds 9–13): two stages of
+  5 tasks × 50 episodes; LIBERO-Spatial as the provisional suite; a 256-frame seeded calibration draw;
+  256 × 256 observations. "Decisions made on Dec 2" below lists them.
 - Everything the design says about the model's shape (expert hidden 480, intermediate 1280, 32 layers,
   about 96.7M expert parameters) still comes from the config and pinned code (ledger A17). The manifest
   confirms it.
+
+## Working arrangement (Owen, Dec 2)
+
+- **VS Code on Owen's laptop is the main workspace** for code and CPU tests. It has torch and can reach
+  Hugging Face.
+- **HPC is reached only through the OOD browser terminal.** Owen runs `git pull`, `scripts/setup_env.sh` and
+  `sbatch` there and pastes the output back into a session.
+- **One writer per file.** The VS Code session owns `src/aec/compress/` and the manifest. A cloud session
+  touches only the HPC scripts (`scripts/`, `slurm/`). Both commit to `main` in small commits and pull first.
+- **Cloud sessions' network** was opened to all domains by Owen on Dec 2. Verified the same day from a cloud
+  session: huggingface.co, arxiv.org, the pinned checkpoint's `config.json` and the CPU torch index all
+  returned HTTP 200. It is an environment setting and can change.
+
+## Still unverified (Dec 2)
+
+- **All three HPC scripts** (`scripts/setup_env.sh`, `slurm/smoke_test.sbatch`, `scripts/smoke_test.py`) have
+  never run. They were written against LeRobot 0.7.0 from PyPI; the pin is one version later.
+- **No pilot script exists.**
+- **Seconds per episode at one policy call per step is unknown**; the whole schedule's GPU arithmetic uses a
+  placeholder of 60 s.
+- Cluster paths, the container image, and EGL rendering inside Apptainer.
+- `tests/test_noise.py` first ran on Dec 2 in a cloud session (torch 2.15.0, CPU) and passed; it has not run
+  on the laptop or on HPC.
+- **Optional, untested:** a CPU dry run of `scripts/smoke_test.py` in a Linux cloud session (install CPU
+  torch and the LIBERO extra, `--max-steps` at a few steps, `MUJOCO_GL=osmesa` or `egl` if available) to
+  catch script errors before HPC. It cannot measure timing, and software rendering may need extra system
+  libraries.
 
 ## Next: Dec 2–4 critical path, in this order
 
@@ -63,8 +95,9 @@ causes are a container image without EGL libraries or a missing `--nv`.
 
 ### 2. Checkpoint manifest (`src/aec/manifest.py` and its test)
 
-Runs inside the smoke-test job on HPC, where the model is loaded anyway (web sessions cannot reach
-Hugging Face). Records every tensor's name, shape and dtype, grouped per layer (MLP gate / up / down;
+Two parts. The header-only part reads tensor names, shapes and dtypes from the first bytes of
+`model.safetensors` and runs on the laptop (or any machine that reaches Hugging Face); the loaded-model
+part compares against `named_parameters()` and runs on HPC. Records every tensor's name, shape and dtype, grouped per layer (MLP gate / up / down;
 attention Q / K / V / O; self-attention or cross-attention layer; timestep path), with parameters and
 bytes per group, from both the `model.safetensors` header and the loaded model's `named_parameters()`.
 
@@ -95,7 +128,8 @@ initial-state index per episode, which the harness needs too).
 ### In parallel, on CPU (web or laptop session)
 
 RTN and plain SVD with unit tests on synthetic matrices of the real shapes (Dec 3–4), then GPTQ (after the
-kernel check). The HPC scripts exist as untested drafts (see "How to run task 1" below).
+kernel check). The compressors and the manifest's header-only part are the VS Code session's first tasks.
+SVD takes a rank per matrix as input, so importance-aware allocation can reuse it.
 
 ## After Dec 4, in order (`course-design.md` §6.1)
 
@@ -116,7 +150,7 @@ Deferred to future work (design text unchanged, list in §6.2): S3 and Q4, S-x, 
 the optimized inference path and torch.compile paths, chunk-1 exactness and chunk latency, the profiler
 breakdown, the fused Triton kernel, gated additions and recovery.
 
-## Decisions made on Dec 2 (applied to the docs; log in `research-record.md` §5, round 9)
+## Decisions made on Dec 2 (applied to the docs; log in `research-record.md` §5, rounds 9–13)
 
 - Presentation Dec 16, project complete before it.
 - Scope cuts (1)–(5) applied now. Never cut: R0, G4, S-W4, the paired design.
@@ -157,9 +191,8 @@ breakdown, the fused Triton kernel, gated additions and recovery.
   on reset; ledger D19). The harness must set the initial-state index itself and log it; never reset
   twice to "start over".
 - **LIBERO is Linux-only** (ledger A20). Nothing that imports it runs on the Mac.
-- **Web sessions cannot reach Hugging Face** (Verified Dec 2: the proxy returned 403; this is an
-  environment setting and may change). Anything that downloads the
-  checkpoint or dataset runs on HPC or a laptop.
+- **Network access of cloud sessions is a setting.** It blocked Hugging Face and arxiv.org until Owen
+  opened it on Dec 2. If a download fails with 403, check the environment's network policy first.
 - **Bare `pytest` may run outside the project's Python** and fail with "No module named aec". Use
   `python -m pytest`.
 - **Apptainer overlay:** mount `:rw` only while installing, `:ro` for jobs (lets jobs run in parallel).
@@ -188,7 +221,7 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 | Dataset revision of `lerobot/libero` | Whoever first downloads it | `env/pins.md` |
 | Fused W4A16 kernel that accepts 480 / 1280 / 960 shapes; GPTQ library for a non-LLM expert | Dec 4–5 | Group size; §7.1, §7.3 |
 | A100 memory bandwidth from the datasheet (ledger B6) | Any session with web access | §3.2 predictions |
-| Unopened related work (ledger C23, C25–C29), D12 in full, C8, D9, D11. LoopQ (C25) first | Before the report; needs a machine that can reach arxiv.org | Related work; gated additions |
+| Unopened related work (ledger C23, C25–C29), D12 in full, C8, D9, D11. LoopQ (C25) first | Before the report; cloud sessions can reach arxiv.org since Dec 2 | Related work; gated additions |
 | Seconds per episode at n\_action\_steps = 1 (the config's value, one policy call per step). Maintainers moved the sibling checkpoint to 10 (D17) | Throughput pilot | Whether H = 1 fits the calendar; changing H is a design change |
 
 ## Proposed design changes (awaiting Owen)

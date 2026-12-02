@@ -36,3 +36,13 @@ Template:
 - Outputs: `analysis/outputs/noninferiority_power.txt` (committed).
 - Result: at 500 episodes it reproduces §5.1 (SE 2.00, pass above −1.71, power 0.80 / 0.44 at 20% discordance). At 150: SE 3.65, pass above +1.01, power 0.39 at a true difference of 0 (0.27 at 35% discordance); Wilson half-width at 90% success 4.8 vs 2.6 points. 31 CPU tests pass.
 - Notes: normal approximation, as in §5.1; discordance is still an assumption until R0 and the first arm run. Bare `pytest` failed in this container because its pytest runs outside the project's Python; `python -m pytest` works.
+
+## 2026-12-02  First run of the decision-noise test (no model runs)
+- What: `tests/test_noise.py` run for the first time, after the cloud environment's network was opened.
+- Command: `pip install torch --index-url https://download.pytorch.org/whl/cpu`; `python -m pytest`
+- Code: commit 60f01cc. Config: none.
+- Environment: cloud container, CPU, Python 3.13.18, torch 2.15.0+cpu.
+- Outputs: none.
+- Result: 38 tests pass (31 earlier tests plus 7 noise tests).
+- Notes: CPU only; not yet run on the laptop or inside the HPC container. Network check the same day:
+  huggingface.co, arxiv.org and the pinned checkpoint's config.json returned HTTP 200.
