@@ -87,7 +87,9 @@ initial-state index per episode, which the harness needs too).
 - Project GPU time two ways: expected = episodes × mean seconds per episode; worst case = episodes × cap ×
   seconds per step (failed episodes run to the cap).
 - Done when `results/LOG.md` has those numbers for both suites.
-- Owen then decides the suite and confirms the stage-1 size (50 per task, provisional). The 5 tasks are a seeded random draw recorded in the seed manifest before
+- Record cap-hit counts and steps per successful episode for both suites next to seconds per episode.
+  Spatial is the provisional default; Owen confirms or switches using the suite rule (§6.2), and confirms
+  the stage-1 size (50 per task, provisional). The 5 tasks are a seeded random draw recorded in the seed manifest before
   R0 runs, never chosen by success (§5.1).
 
 ### In parallel, on CPU (web or laptop session)
@@ -126,6 +128,8 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 - Observations are 256 × 256 for every arm (§3.1 Benchmark; ledger D16).
 - Q5 is judged per layer, not per expert step (§1.2).
 - The 5 tasks are a seeded draw, recorded before R0 runs.
+- Suite: LIBERO-Spatial is the provisional default; the pilot can overturn it only for a gross problem
+  (§6.2 suite rule). Calibration then comes from Object, Goal and LIBERO-10.
 - Calibration: 256 frames by a seeded, task-balanced draw from the non-evaluated suites; indices saved to a
   committed file; stability checked open loop only (§3.1 Calibration).
 - Two stages (5 tasks × 50, then the other 5 by default); only futility skips stage 2; one test at 500
