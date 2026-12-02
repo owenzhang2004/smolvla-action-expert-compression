@@ -37,6 +37,11 @@ Done when all of these hold:
 - Policy calls per environment step are counted. Expected: one call per step, so H = 1 (ledger A4).
 - Noise passed through `select_action(noise=...)` changes the action, and the same noise reproduces it
   (the mechanism the pairing invariant rests on, ledger D15).
+- The settings that have been reported to move SmolVLA's LIBERO numbers are printed and logged (ledger
+  D16–D19, Secondary report): the observation height and width the environment actually uses (default
+  reported as 360; the checkpoint declares 256), `n_action_steps` from the loaded config, the mujoco
+  version, and whether the pin contains the initial-state fix
+  (`git merge-base --is-ancestor 5eba4ce d490e47`).
 - `env/freeze-hpc.txt` is committed, and the "HPC setup" section of `env/pins.md` is replaced by the
   commands that actually worked.
 - `results/LOG.md` has an entry.
@@ -118,6 +123,10 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 - **`lerobot-eval` does not give matched flow noise.** It draws from the global generator. The harness has
   to pass per-decision noise through `select_action(noise=...)` (ledger D15). Do not build the eval job
   on `lerobot-eval`.
+- **Do not expect the paper's 87%.** Independent runs of this checkpoint report Spatial 63–79% and
+  LIBERO-10 56% (ledger D18, C28; Secondary report). A baseline in that range is not by itself a bug.
+- **The open-loop screen does not predict closed-loop success** (`course-design.md` §8, ledger C25). Use
+  it to catch broken compressors and to draw error against bytes, nothing more.
 - **LIBERO is Linux-only** (ledger A20). Nothing that imports it runs on the Mac.
 - **Web sessions cannot reach Hugging Face** (Verified Dec 2: the proxy returned 403; this is an
   environment setting and may change). Anything that downloads the
@@ -150,8 +159,15 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 | Dataset revision of `lerobot/libero` | Whoever first downloads it | `env/pins.md` |
 | Fused W4A16 kernel that accepts 480 / 1280 / 960 shapes; GPTQ library for a non-LLM expert | Dec 4–5 | Group size; §7.1, §7.3 |
 | A100 memory bandwidth from the datasheet (ledger B6) | Any session with web access | §3.2 predictions |
-| Unopened related work (ledger C23), D12 in full, C8, D9, D11 | Before the report | Related work; gated additions |
+| Unopened related work (ledger C23, C25–C29), D12 in full, C8, D9, D11. LoopQ (C25) first | Before the report; needs a machine that can reach arxiv.org | Related work; gated additions |
+| Seconds per episode at n\_action\_steps = 1 (the config's value, one policy call per step). Maintainers moved the sibling checkpoint to 10 (D17) | Throughput pilot | Whether H = 1 fits the calendar; changing H is a design change |
 
 ## Proposed design changes (awaiting Owen)
 
-None.
+1. **Observation size for every arm: 256 × 256.** The design does not fix it. LeRobot's LIBERO environment
+   is reported to default to 360 px while the checkpoint declares 256 px inputs; one report finds 6/20 at
+   256 against 0/20 at 360 on two tasks, another 38/100 against 37/100 on ten (ledger D16, Secondary
+   report). Proposal: pass `--env.observation_height=256 --env.observation_width=256` (or the harness
+   equivalent) for R0 and every arm, after the smoke test confirms the default at the pin. The alternative
+   is to keep the default for every arm. Either way the paired comparison holds; only the absolute
+   baseline may move.
