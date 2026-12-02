@@ -126,6 +126,8 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 - Observations are 256 × 256 for every arm (§3.1 Benchmark; ledger D16).
 - Q5 is judged per layer, not per expert step (§1.2).
 - The 5 tasks are a seeded draw, recorded before R0 runs.
+- Calibration: 256 frames by a seeded, task-balanced draw from the non-evaluated suites; indices saved to a
+  committed file; stability checked open loop only (§3.1 Calibration).
 - Two stages (5 tasks × 50, then the other 5 by default); only futility skips stage 2; one test at 500
   pairs; G3 and S-W8 held until stage 1 is read (§6.2). Stage-1 size is provisional until the pilot.
 
@@ -187,19 +189,4 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 
 ## Proposed design changes (awaiting Owen)
 
-1. **Calibration set: how the ~256 samples are drawn** (proposed Dec 2; `course-design.md` §3.1 gives the
-   size and the "other suites" rule but no sampling method). Reasoning is Hypothesis; nothing was measured.
-   - **Draw:** 256 frames by a seeded draw from `lerobot/libero`, from the suites not evaluated, cycling
-     through their tasks in a seeded order so each task contributes 8 or 9 frames; within a task, a random
-     episode and a random frame. Save the seed and the (episode, frame) indices to a small committed file,
-     so every compressor uses the identical set.
-   - **What each compressor does with it:** GPTQ collects layer inputs while the real sampler runs (all
-     denoising steps, with the per-decision noise), because that is the input distribution at inference.
-     Importance scores use LeRobot's training loss with seeded noise and time draws. RTN and plain SVD use
-     no data.
-   - **Why 256:** 256 × 50 action tokens is 12,800 input vectors per layer against 480 or 1,280 input
-     dimensions (Estimate); tokens within a sample are correlated, so the effective count is lower.
-   - **Stability check, open loop only:** if importance-aware SVD is built, compute the per-layer ranks on a
-     second seeded set and compare; if they disagree, use 512 or 1,024 samples or the squared-gradient
-     score. For GPTQ, compare open-loop error from two calibrations only if time allows. The size is never
-     chosen from closed-loop results.
+None.

@@ -495,6 +495,12 @@ Round 11 (two-stage episode plan, Dec 2). Approved by Owen; stage-1 size provisi
 | Dec 2 | 5 tasks × 30 episodes per arm (round 9) | Owen | 5 tasks × 50 in stage 1 (250 pairs; power ≈ 0.55 against ≈ 0.39 at a true difference of 0, Estimate from `analysis/noninferiority_power.py`), provisional until the pilot |
 | Dec 2 | Step caps recorded without their headroom (D15) | Claude, reading the LeRobot 0.7.0 wheel | 280 against a longest demonstration of 193 on Spatial; 520 against 505 on LIBERO-10. Added as a risk; the pilot logs steps per episode (`course-design.md` §8, `HANDOFF.md`) |
 
+Round 12 (calibration sampling, Dec 2). Approved by Owen.
+
+| Date | Claim as it stood | Caught by | Replacement |
+| --- | --- | --- | --- |
+| Dec 2 | Calibration set "~256 samples" from other suites, with no sampling method | Side-chat review, Claude, approved by Owen | 256 frames by a seeded, task-balanced draw from the non-evaluated suites, indices saved to a committed file; GPTQ collects inputs under the real sampler, importance scores use the training loss; stability checked open loop only (`course-design.md` §3.1 Calibration). The reasoning is Hypothesis; nothing was measured |
+
 ## 6. Toy experiments
 
 Both scripts were run on Nov 5, 2026 on CPU with torch 2.15.0, float64, `torch.manual_seed(0)`. They live in the project repo under `analysis/toy/`. They exercise a synthetic model and are evidence about the mechanism's plausibility, not about SmolVLA. All arithmetic is float64; by default the SVD factors and RTN scales are not rounded to bf16, so "W4A16 vs bf16 SVD" names the storage budget matched, not the numerics performed. A rerun with the harness's --round flag (factors and scales rounded to bf16 before reconstruction) produced small numerical changes (for example the d = 0.5 quantized conditioning-shift endpoint error, 0.2856 → 0.2842) without changing the qualitative conclusions. Neither script measures deployment memory or speed. GPT review 4 ran both scripts independently on the same environment and reproduced the reported conclusions, with small differences at d = 0 (see 6.1).
