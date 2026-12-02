@@ -42,8 +42,8 @@ The Claude Doc the design came from is frozen. Do not treat it as current and do
 - Checkpoint `HuggingFaceVLA/smolvla_libero` at revision `6721902bc4d61e50a3bfdb11dfb4cb626f05d102`.
 - Python 3.12 or newer.
 
-The model facts the design rests on (expert hidden 480, intermediate 1280, 32 layers) come from reading
-the config and the pinned code. They are not yet confirmed from a loaded model; the manifest task does that.
+The model facts the design rests on (expert hidden 480, intermediate 1280, 32 layers) are confirmed from the
+checkpoint's safetensors header (`analysis/outputs/manifest_header.json`, Dec 2), not yet from a loaded model.
 
 ## Rules
 
@@ -100,6 +100,8 @@ docs/                     design master, record, handoff, archive
 env/                      pins and HPC requirements
 src/aec/                  the package ("action expert compression")
   compress/storage.py     byte arithmetic for matched-bytes points
+  compress/rtn.py, svd.py RTN quantization and plain truncated SVD
+  manifest.py             checkpoint tensors from the safetensors header (`python -m aec.manifest`)
   eval/noise.py           flow noise per decision from (seed, episode, step)
 scripts/                  setup_env.sh (HPC environment), smoke_test.py (one headless episode)
 slurm/                    job scripts; outputs go to scratch
@@ -109,8 +111,8 @@ analysis/                 noninferiority_power.py (sample-size arithmetic, §5.1
 results/LOG.md            append-only run log
 ```
 
-Planned, created by the task that needs each one: `src/aec/manifest.py` (checkpoint shapes and bytes),
-the rest of `src/aec/eval/` (paired evaluation harness), `src/aec/compress/{rtn,gptq,svd,importance_svd}.py`,
+Planned, created by the task that needs each one: the loaded-model part of `src/aec/manifest.py`,
+the rest of `src/aec/eval/` (paired evaluation harness), `src/aec/compress/{gptq,importance_svd}.py`,
 `src/aec/inference/` and `src/aec/bench/` (latency, later), `arms/` (one YAML per configuration).
 
 ## Keeping the documents current

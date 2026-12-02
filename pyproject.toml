@@ -21,8 +21,11 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["gpu: needs a CUDA GPU and the pinned LeRobot environment (deselected by default)"]
-addopts = "-q -m 'not gpu'"
+markers = [
+  "gpu: needs a CUDA GPU and the pinned LeRobot environment (deselected by default)",
+  "network: reads from Hugging Face (deselected by default; run with -m network)",
+]
+addopts = "-q -m 'not gpu and not network'"
 
 [tool.ruff]
 line-length = 110

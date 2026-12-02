@@ -23,9 +23,17 @@ Last updated: Dec 2, 2026, end of day (re-plan for a Dec 16 presentation; handov
   Stored bytes are measured from the packed tensors and equal `storage.py` per matrix and per MLP block
   at every byte point. RTN uses GPTQ's symmetric grid (s = 2·max|w| / (2^b − 1), fixed zero point).
   Not yet run on real weights; group sizes along 960 and 320 are open (proposal below).
-- Everything the design says about the model's shape (expert hidden 480, intermediate 1280, 32 layers,
-  about 96.7M expert parameters) still comes from the config and pinned code (ledger A17). The manifest
-  confirms it.
+- **Dec 2: the header-only manifest confirms every shape the design assumes** (Verified from the
+  `model.safetensors` header at revision 6721902b; `src/aec/manifest.py`, `tests/test_manifest.py`, output
+  `analysis/outputs/manifest_header.json`): 32 expert layers alternating self (even) / cross (odd);
+  E = 480, F = 1280; Q 480→960, O 960→480; K, V 480→320 (self) and 320→320 (cross); 604,934,176 parameters
+  in total, 96,696,800 in `lm_expert`. The loaded-model part (`named_parameters()` on HPC) is still to do,
+  and ledger A17 has not been updated yet.
+- **Dtype finding (Verified, header):** MLP, Q and O are BF16 in every layer, but cross-attention K/V
+  (16 layers × 2) and the timestep path and action/state projections (`action_time_mlp_in/out`,
+  `action_in_proj`, `action_out_proj`, `state_proj`) are stored as **F32**. `storage.py`'s byte points are
+  MLP-only and all-BF16, so they are unaffected. Whether LeRobot keeps these F32 at load time, and what
+  "dense" bytes mean for cross-attention K/V, is open until the loaded-model check.
 
 ## Working arrangement (Owen, Dec 2)
 
@@ -221,7 +229,8 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 | Scratch purge policy | Owen asks NYU HPC | Where run outputs live |
 | Do `/share/apps/overlay-fs-ext3` and `/share/apps/images` exist on Cloud Bursting nodes? Which CUDA image? | Owen, first OOD session | Task 1 |
 | Which LIBERO suites the checkpoint was trained on (Unverified, ledger A19) | Read the model card at download | Calibration data comes from suites other than the evaluated one (§3.1) |
-| Config values were read through a fetch summary, not verbatim (ledger A17, A18) | Manifest task | Everything in §2.1 |
+| Config values were read through a fetch summary, not verbatim (ledger A17, A18). Shapes now Verified from the header; the loaded model and A17's row are still to do | Manifest task, loaded-model part | Everything in §2.1 |
+| Cross-attention K/V and the timestep path are F32 in the file: kept F32 at load? Which dense baseline for their bytes? | Loaded-model manifest | Byte accounting if attention is compressed (P1) |
 | The SmolVLM2-500M-Instruct text config is assumed equal to the Video-Instruct variant's | Manifest task | A17 |
 | Dataset revision of `lerobot/libero` | Whoever first downloads it | `env/pins.md` |
 | Fused W4A16 kernel that accepts 480 / 1280 / 960 shapes; GPTQ library for a non-LLM expert | Dec 4–5 | Group size; §7.1, §7.3 |

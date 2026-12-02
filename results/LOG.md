@@ -46,3 +46,12 @@ Template:
 - Result: 38 tests pass (31 earlier tests plus 7 noise tests).
 - Notes: CPU only; not yet run on the laptop or inside the HPC container. Network check the same day:
   huggingface.co, arxiv.org and the pinned checkpoint's config.json returned HTTP 200.
+
+## 2026-12-02  Header-only checkpoint manifest; RTN and SVD unit tests (no model runs)
+- What: tensor names, shapes and dtypes read from the `model.safetensors` header at the pinned revision (two HTTP range requests; no weights downloaded).
+- Command: `python -m aec.manifest`; `python -m pytest`; `python -m pytest -m network`
+- Code: parent commit a27a029 plus the manifest commit that adds this entry. Config: none.
+- Environment: cloud container, CPU, Python 3.13.18, torch 2.15.0+cpu; checkpoint `HuggingFaceVLA/smolvla_libero` @ 6721902bc4d61e50a3bfdb11dfb4cb626f05d102 (header only).
+- Outputs: `analysis/outputs/manifest_header.json` (committed; header sha256 a29961e0eddb59562ae91632088caba2b15a07364e27b8bb64fefb0bd25b3b74).
+- Result: 788 tensors, 604,934,176 parameters, 1,217,932,096 B (BF16 746, F32 42); `lm_expert` 96,696,800 parameters, 199,947,200 B; 32 expert layers, 16 self and 16 cross. All shapes as the design assumes. 137 CPU tests pass; the network test passes.
+- Notes: cross-attention K/V, the timestep path and the action/state projections are F32 in the file (HANDOFF). Not verified: the loaded model's dtypes and parameter names; the CPU tests were not run on the laptop or HPC.

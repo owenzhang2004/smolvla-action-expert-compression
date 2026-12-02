@@ -1,0 +1,2673 @@
+{
+  "source": {
+    "repo": "HuggingFaceVLA/smolvla_libero",
+    "revision": "6721902bc4d61e50a3bfdb11dfb4cb626f05d102",
+    "file": "model.safetensors"
+  },
+  "header_sha256": "a29961e0eddb59562ae91632088caba2b15a07364e27b8bb64fefb0bd25b3b74",
+  "summary": {
+    "total": {
+      "params": 604934176,
+      "bytes": 1217932096,
+      "dtypes": {
+        "BF16": 746,
+        "F32": 42
+      }
+    },
+    "n_tensors": 788,
+    "expert": {
+      "params": 96696800,
+      "bytes": 199947200,
+      "dtypes": {
+        "BF16": 257,
+        "F32": 32
+      }
+    },
+    "timestep_path": {
+      "params": 692160,
+      "bytes": 2768640,
+      "dtypes": {
+        "F32": 4
+      }
+    },
+    "action_io": {
+      "params": 62912,
+      "bytes": 251648,
+      "dtypes": {
+        "F32": 6
+      }
+    },
+    "expert_layers": [
+      {
+        "layer": 0,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 1,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 2,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 3,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 4,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 5,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 6,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 7,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 8,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 9,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 10,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 11,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 12,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 13,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 14,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 15,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 16,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 17,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 18,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 19,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 20,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 21,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 22,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 23,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 24,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 25,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 26,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 27,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 28,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 29,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 30,
+        "kind": "self",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1228800,
+          "bytes": 2457600,
+          "dtypes": {
+            "BF16": 4
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            480
+          ],
+          "v": [
+            320,
+            480
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "BF16",
+          "v": "BF16",
+          "o": "BF16"
+        }
+      },
+      {
+        "layer": 31,
+        "kind": "cross",
+        "mlp": {
+          "params": 1843200,
+          "bytes": 3686400,
+          "dtypes": {
+            "BF16": 3
+          }
+        },
+        "attention": {
+          "params": 1126400,
+          "bytes": 2662400,
+          "dtypes": {
+            "BF16": 2,
+            "F32": 2
+          }
+        },
+        "shapes": {
+          "gate": [
+            1280,
+            480
+          ],
+          "up": [
+            1280,
+            480
+          ],
+          "down": [
+            480,
+            1280
+          ],
+          "q": [
+            960,
+            480
+          ],
+          "k": [
+            320,
+            320
+          ],
+          "v": [
+            320,
+            320
+          ],
+          "o": [
+            480,
+            960
+          ]
+        },
+        "dtypes": {
+          "gate": "BF16",
+          "up": "BF16",
+          "down": "BF16",
+          "q": "BF16",
+          "k": "F32",
+          "v": "F32",
+          "o": "BF16"
+        }
+      }
+    ]
+  },
+  "tensors": [
+    ["model.action_in_proj.bias", "F32", [480], 1920],
+    ["model.action_in_proj.weight", "F32", [480, 32], 61440],
+    ["model.action_out_proj.bias", "F32", [32], 128],
+    ["model.action_out_proj.weight", "F32", [32, 480], 61440],
+    ["model.action_time_mlp_in.bias", "F32", [480], 1920],
+    ["model.action_time_mlp_in.weight", "F32", [480, 960], 1843200],
+    ["model.action_time_mlp_out.bias", "F32", [480], 1920],
+    ["model.action_time_mlp_out.weight", "F32", [480, 480], 921600],
+    ["model.state_proj.bias", "F32", [960], 3840],
+    ["model.state_proj.weight", "F32", [960, 32], 122880],
+    ["model.vlm_with_expert.lm_expert.layers.0.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.0.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.0.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.0.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.0.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.0.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.0.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.0.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.0.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.1.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.1.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.1.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.1.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.1.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.1.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.1.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.1.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.1.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.10.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.10.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.10.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.10.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.10.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.10.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.10.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.10.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.10.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.11.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.11.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.11.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.11.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.11.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.11.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.11.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.11.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.11.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.12.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.12.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.12.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.12.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.12.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.12.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.12.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.12.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.12.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.13.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.13.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.13.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.13.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.13.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.13.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.13.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.13.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.13.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.14.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.14.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.14.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.14.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.14.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.14.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.14.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.14.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.14.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.15.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.15.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.15.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.15.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.15.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.15.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.15.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.15.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.15.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.16.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.16.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.16.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.16.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.16.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.16.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.16.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.16.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.16.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.17.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.17.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.17.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.17.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.17.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.17.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.17.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.17.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.17.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.18.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.18.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.18.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.18.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.18.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.18.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.18.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.18.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.18.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.19.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.19.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.19.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.19.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.19.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.19.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.19.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.19.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.19.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.2.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.2.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.2.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.2.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.2.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.2.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.2.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.2.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.2.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.20.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.20.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.20.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.20.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.20.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.20.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.20.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.20.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.20.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.21.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.21.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.21.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.21.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.21.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.21.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.21.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.21.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.21.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.22.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.22.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.22.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.22.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.22.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.22.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.22.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.22.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.22.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.23.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.23.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.23.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.23.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.23.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.23.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.23.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.23.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.23.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.24.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.24.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.24.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.24.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.24.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.24.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.24.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.24.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.24.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.25.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.25.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.25.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.25.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.25.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.25.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.25.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.25.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.25.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.26.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.26.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.26.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.26.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.26.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.26.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.26.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.26.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.26.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.27.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.27.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.27.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.27.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.27.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.27.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.27.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.27.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.27.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.28.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.28.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.28.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.28.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.28.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.28.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.28.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.28.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.28.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.29.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.29.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.29.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.29.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.29.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.29.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.29.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.29.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.29.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.3.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.3.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.3.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.3.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.3.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.3.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.3.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.3.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.3.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.30.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.30.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.30.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.30.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.30.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.30.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.30.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.30.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.30.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.31.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.31.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.31.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.31.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.31.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.31.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.31.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.31.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.31.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.4.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.4.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.4.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.4.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.4.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.4.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.4.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.4.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.4.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.5.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.5.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.5.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.5.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.5.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.5.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.5.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.5.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.5.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.6.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.6.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.6.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.6.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.6.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.6.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.6.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.6.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.6.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.7.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.7.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.7.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.7.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.7.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.7.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.7.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.7.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.7.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.8.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.8.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.8.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.8.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.8.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.8.self_attn.k_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.8.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.8.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.8.self_attn.v_proj.weight", "BF16", [320, 480], 307200],
+    ["model.vlm_with_expert.lm_expert.layers.9.input_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.9.mlp.down_proj.weight", "BF16", [480, 1280], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.9.mlp.gate_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.9.mlp.up_proj.weight", "BF16", [1280, 480], 1228800],
+    ["model.vlm_with_expert.lm_expert.layers.9.post_attention_layernorm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.lm_expert.layers.9.self_attn.k_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.layers.9.self_attn.o_proj.weight", "BF16", [480, 960], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.9.self_attn.q_proj.weight", "BF16", [960, 480], 921600],
+    ["model.vlm_with_expert.lm_expert.layers.9.self_attn.v_proj.weight", "F32", [320, 320], 409600],
+    ["model.vlm_with_expert.lm_expert.norm.weight", "BF16", [480], 960],
+    ["model.vlm_with_expert.vlm.lm_head.weight", "BF16", [49280, 960], 94617600],
+    ["model.vlm_with_expert.vlm.model.connector.modality_projection.proj.weight", "BF16", [960, 12288], 23592960],
+    ["model.vlm_with_expert.vlm.model.text_model.embed_tokens.weight", "BF16", [49280, 960], 94617600],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.0.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.0.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.0.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.0.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.0.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.0.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.0.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.0.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.0.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.1.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.1.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.1.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.1.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.1.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.1.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.1.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.1.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.1.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.10.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.10.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.10.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.10.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.10.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.10.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.10.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.10.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.10.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.11.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.11.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.11.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.11.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.11.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.11.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.11.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.11.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.11.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.12.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.12.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.12.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.12.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.12.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.12.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.12.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.12.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.12.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.13.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.13.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.13.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.13.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.13.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.13.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.13.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.13.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.13.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.14.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.14.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.14.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.14.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.14.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.14.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.14.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.14.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.14.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.15.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.15.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.15.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.15.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.15.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.15.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.15.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.15.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.15.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.16.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.16.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.16.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.16.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.16.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.16.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.16.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.16.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.16.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.17.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.17.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.17.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.17.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.17.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.17.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.17.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.17.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.17.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.18.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.18.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.18.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.18.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.18.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.18.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.18.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.18.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.18.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.19.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.19.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.19.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.19.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.19.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.19.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.19.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.19.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.19.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.2.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.2.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.2.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.2.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.2.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.2.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.2.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.2.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.2.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.20.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.20.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.20.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.20.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.20.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.20.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.20.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.20.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.20.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.21.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.21.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.21.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.21.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.21.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.21.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.21.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.21.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.21.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.22.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.22.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.22.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.22.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.22.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.22.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.22.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.22.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.22.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.23.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.23.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.23.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.23.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.23.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.23.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.23.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.23.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.23.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.24.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.24.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.24.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.24.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.24.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.24.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.24.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.24.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.24.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.25.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.25.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.25.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.25.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.25.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.25.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.25.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.25.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.25.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.26.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.26.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.26.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.26.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.26.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.26.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.26.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.26.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.26.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.27.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.27.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.27.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.27.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.27.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.27.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.27.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.27.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.27.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.28.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.28.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.28.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.28.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.28.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.28.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.28.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.28.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.28.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.29.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.29.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.29.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.29.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.29.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.29.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.29.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.29.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.29.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.3.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.3.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.3.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.3.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.3.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.3.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.3.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.3.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.3.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.30.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.30.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.30.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.30.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.30.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.30.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.30.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.30.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.30.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.31.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.31.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.31.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.31.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.31.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.31.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.31.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.31.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.31.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.4.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.4.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.4.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.4.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.4.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.4.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.4.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.4.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.4.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.5.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.5.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.5.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.5.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.5.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.5.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.5.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.5.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.5.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.6.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.6.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.6.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.6.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.6.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.6.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.6.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.6.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.6.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.7.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.7.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.7.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.7.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.7.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.7.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.7.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.7.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.7.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.8.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.8.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.8.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.8.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.8.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.8.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.8.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.8.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.8.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.9.input_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.9.mlp.down_proj.weight", "BF16", [960, 2560], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.9.mlp.gate_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.9.mlp.up_proj.weight", "BF16", [2560, 960], 4915200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.9.post_attention_layernorm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.9.self_attn.k_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.9.self_attn.o_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.9.self_attn.q_proj.weight", "BF16", [960, 960], 1843200],
+    ["model.vlm_with_expert.vlm.model.text_model.layers.9.self_attn.v_proj.weight", "BF16", [320, 960], 614400],
+    ["model.vlm_with_expert.vlm.model.text_model.norm.weight", "BF16", [960], 1920],
+    ["model.vlm_with_expert.vlm.model.vision_model.embeddings.patch_embedding.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.embeddings.patch_embedding.weight", "BF16", [768, 3, 16, 16], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.embeddings.position_embedding.weight", "BF16", [1024, 768], 1572864],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.0.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.1.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.10.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.11.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.2.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.3.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.4.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.5.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.6.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.7.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.8.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.layer_norm1.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.layer_norm1.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.layer_norm2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.layer_norm2.weight", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.mlp.fc1.bias", "BF16", [3072], 6144],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.mlp.fc1.weight", "BF16", [3072, 768], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.mlp.fc2.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.mlp.fc2.weight", "BF16", [768, 3072], 4718592],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.self_attn.k_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.self_attn.k_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.self_attn.out_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.self_attn.out_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.self_attn.q_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.self_attn.q_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.self_attn.v_proj.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.encoder.layers.9.self_attn.v_proj.weight", "BF16", [768, 768], 1179648],
+    ["model.vlm_with_expert.vlm.model.vision_model.post_layernorm.bias", "BF16", [768], 1536],
+    ["model.vlm_with_expert.vlm.model.vision_model.post_layernorm.weight", "BF16", [768], 1536]
+  ]
+}
