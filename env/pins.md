@@ -18,8 +18,8 @@ The checkpoint is public and not gated, so downloading it needs no Hugging Face 
 
 ## HPC setup (untested draft)
 
-Nothing below has been run. It is the starting point for the first week-1 task, which replaces this
-section with the commands that actually worked.
+Nothing below has been run. `scripts/setup_env.sh` and `slurm/smoke_test.sbatch` (untested drafts, Dec 2)
+automate these steps; the first working run replaces this section with the commands that actually worked.
 
 Known from Owen (confirm on the cluster): NYU HPC Cloud Bursting through Open OnDemand, Slurm account
 `csci_ga_3033-2026fa`, A100 40GB partitions, conda inside a Singularity/Apptainer overlay.

@@ -100,6 +100,9 @@ docs/                     design master, record, handoff, archive
 env/                      pins and HPC requirements
 src/aec/                  the package ("action expert compression")
   compress/storage.py     byte arithmetic for matched-bytes points
+  eval/noise.py           flow noise per decision from (seed, episode, step)
+scripts/                  setup_env.sh (HPC environment), smoke_test.py (one headless episode)
+slurm/                    job scripts; outputs go to scratch
 tests/                    one test file per checklist item; CPU by default
 analysis/                 noninferiority_power.py (sample-size arithmetic, §5.1) and outputs/
   toy/                    synthetic-model scripts (label: Toy) and their recorded outputs
@@ -107,9 +110,8 @@ results/LOG.md            append-only run log
 ```
 
 Planned, created by the task that needs each one: `src/aec/manifest.py` (checkpoint shapes and bytes),
-`src/aec/eval/` (paired evaluation harness), `src/aec/compress/{rtn,gptq,svd,importance_svd}.py`,
-`src/aec/inference/` and `src/aec/bench/` (latency, later), `arms/` (one YAML per configuration),
-`slurm/` (job templates).
+the rest of `src/aec/eval/` (paired evaluation harness), `src/aec/compress/{rtn,gptq,svd,importance_svd}.py`,
+`src/aec/inference/` and `src/aec/bench/` (latency, later), `arms/` (one YAML per configuration).
 
 ## Keeping the documents current
 

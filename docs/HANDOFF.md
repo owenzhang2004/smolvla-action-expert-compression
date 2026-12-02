@@ -46,6 +46,21 @@ Done when all of these hold:
   commands that actually worked.
 - `results/LOG.md` has an entry.
 
+**How to run task 1** (untested drafts, written Dec 2 against LeRobot 0.7.0's API; expect to fix
+things on the first run and commit the fixes):
+
+```bash
+# OOD Jupyter terminal, on a CPU compute node (partition n2c48m24), from the repository root
+ls /share/apps/overlay-fs-ext3 /share/apps/images
+SIF=/share/apps/images/<cuda-image>.sif bash scripts/setup_env.sh      # builds /scratch/$USER/aec/env/aec.ext3
+sbatch --export=ALL,SIF=/share/apps/images/<cuda-image>.sif slurm/smoke_test.sbatch
+cat /scratch/$USER/aec/smoke/<job id>/summary.json                     # ends the log with SMOKE TEST PASSED / FAILED
+```
+
+`scripts/smoke_test.py` follows `lerobot-eval`'s loop and adds per-decision noise from
+`aec.eval.noise.decision_noise` (tested on CPU in `tests/test_noise.py`). If rendering fails, the usual
+causes are a container image without EGL libraries or a missing `--nv`.
+
 ### 2. Checkpoint manifest (`src/aec/manifest.py` and its test)
 
 Runs inside the smoke-test job on HPC, where the model is loaded anyway (web sessions cannot reach
@@ -73,8 +88,7 @@ and policy calls.
 ### In parallel, on CPU (web or laptop session)
 
 RTN and plain SVD with unit tests on synthetic matrices of the real shapes (Dec 3–4), then GPTQ (after the
-kernel check). Setup and smoke-test scripts for HPC (`scripts/setup_env.sh`, `slurm/smoke_test.sbatch`,
-`scripts/smoke_test.py`) are the first thing to write.
+kernel check). The HPC scripts exist as untested drafts (see "How to run task 1" below).
 
 ## After Dec 4, in order (`course-design.md` §6.1)
 
@@ -104,6 +118,7 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 - Open-loop screen kept. W4A16 kernel check on Dec 4–5, before GPTQ.
 - Below 500 paired episodes, P1 and P2 are not confirmatory; arms are reported as estimates with intervals.
 - Weight spectra kept; parameterization controls and activation covariance only if time.
+- Observations are 256 × 256 for every arm (§3.1 Benchmark; ledger D16).
 - Q5 is judged per layer, not per expert step (§1.2).
 - The 5 tasks are a seeded draw, recorded before R0 runs.
 - After the three never-cut arms finish at 150 episodes: extend an arm and R0 together toward 500 if its
@@ -127,6 +142,9 @@ breakdown, the fused Triton kernel, gated additions and recovery.
   LIBERO-10 56% (ledger D18, C28; Secondary report). A baseline in that range is not by itself a bug.
 - **The open-loop screen does not predict closed-loop success** (`course-design.md` §8, ledger C25). Use
   it to catch broken compressors and to draw error against bytes, nothing more.
+- **Every `env.reset()` moves to the next LIBERO initial state** (LeRobot's wrapper advances its index
+  on reset; ledger D19). The harness must set the initial-state index itself and log it; never reset
+  twice to "start over".
 - **LIBERO is Linux-only** (ledger A20). Nothing that imports it runs on the Mac.
 - **Web sessions cannot reach Hugging Face** (Verified Dec 2: the proxy returned 403; this is an
   environment setting and may change). Anything that downloads the
@@ -164,10 +182,4 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 
 ## Proposed design changes (awaiting Owen)
 
-1. **Observation size for every arm: 256 × 256.** The design does not fix it. LeRobot's LIBERO environment
-   is reported to default to 360 px while the checkpoint declares 256 px inputs; one report finds 6/20 at
-   256 against 0/20 at 360 on two tasks, another 38/100 against 37/100 on ten (ledger D16, Secondary
-   report). Proposal: pass `--env.observation_height=256 --env.observation_width=256` (or the harness
-   equivalent) for R0 and every arm, after the smoke test confirms the default at the pin. The alternative
-   is to keep the default for every arm. Either way the paired comparison holds; only the absolute
-   baseline may move.
+None.
