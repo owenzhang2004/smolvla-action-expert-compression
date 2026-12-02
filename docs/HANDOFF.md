@@ -182,4 +182,26 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 
 ## Proposed design changes (awaiting Owen)
 
-None.
+1. **Replace the extension rule in `course-design.md` §6.2 with a fixed two-stage plan** (proposed Dec 2;
+   not applied). Evidence: at 150 paired episodes and 20% discordance the one-sided 95% interval straddles
+   −5 for any observed difference between about −11.0 and +1.0 points, so the current trigger ("extend if
+   the interval straddles −5") fires for almost every realistic result; it also ignores the direct
+   G4 vs S-W4 comparison that Q1 asks for, sets no priority when both arms straddle, and lets the data
+   decide the sample size, which slightly inflates false passes (figures: Estimate, from
+   `analysis/noninferiority_power.py`). Proposal:
+   - **Stage 1:** R0, G4 and S-W4 on the 5 drawn tasks. Either 30 episodes per task (as approved, 150
+     pairs) or 50 (250 pairs, power about 0.55 against 0.39 at a true difference of 0); Owen chooses after
+     the pilot gives seconds per episode.
+   - **Stage 2 is the default, not a trigger:** the same three on the other 5 tasks at 50 episodes (and the
+     top-up to 50 on the first 5 if stage 1 used 30), giving the original 10 × 50 = 500. Stage-1 episodes
+     are reused, because an episode is identified by (task, initial-state index, seed). Order if time is
+     short: R0, then G4, then S-W4.
+   - **Only futility skips stage 2:** an arm whose one-sided upper bound is below −5 after stage 1 (about
+     −11.0 observed at 150 pairs, −9.7 at 250) is reported as failed and not extended. Stopping for failure
+     does not inflate false passes.
+   - **One test, at the end:** P1 and P2 are tested once, at 500 pairs, with the one-sided 95% interval of
+     §5.1. Stage-1 numbers are reported as estimates only. The paired difference between G4 and S-W4 is
+     reported at whatever number of pairs both reached.
+   - **Extra arms follow the result:** G3 only if G4 is not futile (a 3-bit arm says nothing if 4 bits
+     already fails); S-W8 only if S-W4 is not non-inferior (to find where SVD recovers). If G4 is futile, a
+     6-bit GPTQ arm would be the informative one; it is not in §3.3, so it needs separate approval.
