@@ -9,8 +9,8 @@ Last updated: Dec 2, 2026 (re-plan for a Dec 16 presentation). Update this file 
 - The repository holds the design, the record, the byte arithmetic, the non-inferiority power script, the
   toy scripts with their recorded outputs, and the version pins. 31 CPU tests pass (`python -m pytest`).
 - On Dec 2 the design was re-planned: scope cuts (1)–(5) of `course-design.md` §6.2 applied at once
-  (`research-record.md` §5, round 9). Closed-loop arms are now R0, G4 and S-W4 (never cut), then G3 and
-  S-W8 if time, at 5 tasks × 30 episodes. Plain SVD is guaranteed; importance-aware SVD replaces it only if
+  (`research-record.md` §5, round 9). Closed-loop arms are now R0, G4 and S-W4 (never cut), in two stages: 5
+  tasks × 50 episodes, then the other 5 (§6.2); G3 and S-W8 are held until stage 1 is read. Plain SVD is guaranteed; importance-aware SVD replaces it only if
   ready by Dec 8. Q5 is answered with per-layer microbenchmarks, eager and with CUDA graphs. Every arm runs
   on the eager path.
 - Everything the design says about the model's shape (expert hidden 480, intermediate 1280, 32 layers,
@@ -78,11 +78,16 @@ bytes per group, from both the `model.safetensors` header and the loaded model's
 
 ### 3. Throughput pilot (HPC)
 
-Ten episodes each on `libero_spatial` and `libero_10`, eager path, with time split into rendering, resets
-and policy calls.
+Ten episodes each on `libero_spatial` and `libero_10`, eager path, 256 px, one policy call per step. No
+pilot script exists yet: write it after the smoke test passes, reusing its loop (it needs to set the
+initial-state index per episode, which the harness needs too).
 
-- Done when `results/LOG.md` has the seconds per episode.
-- Owen then decides the suite. The 5 tasks are a seeded random draw recorded in the seed manifest before
+- Log per episode: success, environment steps, whether the step cap was hit (280 Spatial, 520 LIBERO-10),
+  and seconds split into policy, simulator and reset.
+- Project GPU time two ways: expected = episodes × mean seconds per episode; worst case = episodes × cap ×
+  seconds per step (failed episodes run to the cap).
+- Done when `results/LOG.md` has those numbers for both suites.
+- Owen then decides the suite and confirms the stage-1 size (50 per task, provisional). The 5 tasks are a seeded random draw recorded in the seed manifest before
   R0 runs, never chosen by success (§5.1).
 
 ### In parallel, on CPU (web or laptop session)
@@ -96,9 +101,9 @@ kernel check). The HPC scripts exist as untested drafts (see "How to run task 1"
    **before** GPTQ is calibrated. GPTQ code and tests on CPU; weight spectra.
 2. **Dec 5–6: paired evaluation harness** (`src/aec/eval/`: a seed manifest fixing initial state and
    per-decision noise for every arm; per-episode JSONL with git SHA, config hash and pins; resumable after
-   preemption) and **R0**, 150 episodes, eager path; then the calibration set and GPTQ calibration. The eval Slurm job is written with the harness.
-3. **Dec 7–11: open-loop screen, then G4 and S-W4**; after them, more episodes or G3 and S-W8, by the
-   rule in §6.2. Importance-aware SVD replaces plain SVD only if
+   preemption) and **R0** stage 1, 250 episodes, eager path; then the calibration set and GPTQ calibration. The eval Slurm job is written with the harness.
+3. **Dec 7–11: open-loop screen, then G4 and S-W4 stage 1**; then stage 2 for R0 and each arm that is
+   not futile (§6.2). Further arms are decided after stage 1. Importance-aware SVD replaces plain SVD only if
    ready by Dec 8. **Q5 microbenchmarks** as separate jobs: dense bf16, W4A16 and an SVD rank sweep at the
    real shapes, eager and with CUDA graphs, with kernel counts.
 4. **Dec 12–13: analysis and figures.** Every arm as a paired estimate with its interval; non-inferiority
@@ -121,8 +126,8 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 - Observations are 256 × 256 for every arm (§3.1 Benchmark; ledger D16).
 - Q5 is judged per layer, not per expert step (§1.2).
 - The 5 tasks are a seeded draw, recorded before R0 runs.
-- After the three never-cut arms finish at 150 episodes: extend an arm and R0 together toward 500 if its
-  interval straddles −5 points; otherwise run G3 and S-W8 first (§6.2).
+- Two stages (5 tasks × 50, then the other 5 by default); only futility skips stage 2; one test at 500
+  pairs; G3 and S-W8 held until stage 1 is read (§6.2). Stage-1 size is provisional until the pilot.
 
 ## Decisions made on Nov 10 (still in force)
 
@@ -182,26 +187,19 @@ breakdown, the fused Triton kernel, gated additions and recovery.
 
 ## Proposed design changes (awaiting Owen)
 
-1. **Replace the extension rule in `course-design.md` §6.2 with a fixed two-stage plan** (proposed Dec 2;
-   not applied). Evidence: at 150 paired episodes and 20% discordance the one-sided 95% interval straddles
-   −5 for any observed difference between about −11.0 and +1.0 points, so the current trigger ("extend if
-   the interval straddles −5") fires for almost every realistic result; it also ignores the direct
-   G4 vs S-W4 comparison that Q1 asks for, sets no priority when both arms straddle, and lets the data
-   decide the sample size, which slightly inflates false passes (figures: Estimate, from
-   `analysis/noninferiority_power.py`). Proposal:
-   - **Stage 1:** R0, G4 and S-W4 on the 5 drawn tasks. Either 30 episodes per task (as approved, 150
-     pairs) or 50 (250 pairs, power about 0.55 against 0.39 at a true difference of 0); Owen chooses after
-     the pilot gives seconds per episode.
-   - **Stage 2 is the default, not a trigger:** the same three on the other 5 tasks at 50 episodes (and the
-     top-up to 50 on the first 5 if stage 1 used 30), giving the original 10 × 50 = 500. Stage-1 episodes
-     are reused, because an episode is identified by (task, initial-state index, seed). Order if time is
-     short: R0, then G4, then S-W4.
-   - **Only futility skips stage 2:** an arm whose one-sided upper bound is below −5 after stage 1 (about
-     −11.0 observed at 150 pairs, −9.7 at 250) is reported as failed and not extended. Stopping for failure
-     does not inflate false passes.
-   - **One test, at the end:** P1 and P2 are tested once, at 500 pairs, with the one-sided 95% interval of
-     §5.1. Stage-1 numbers are reported as estimates only. The paired difference between G4 and S-W4 is
-     reported at whatever number of pairs both reached.
-   - **Extra arms follow the result:** G3 only if G4 is not futile (a 3-bit arm says nothing if 4 bits
-     already fails); S-W8 only if S-W4 is not non-inferior (to find where SVD recovers). If G4 is futile, a
-     6-bit GPTQ arm would be the informative one; it is not in §3.3, so it needs separate approval.
+1. **Calibration set: how the ~256 samples are drawn** (proposed Dec 2; `course-design.md` §3.1 gives the
+   size and the "other suites" rule but no sampling method). Reasoning is Hypothesis; nothing was measured.
+   - **Draw:** 256 frames by a seeded draw from `lerobot/libero`, from the suites not evaluated, cycling
+     through their tasks in a seeded order so each task contributes 8 or 9 frames; within a task, a random
+     episode and a random frame. Save the seed and the (episode, frame) indices to a small committed file,
+     so every compressor uses the identical set.
+   - **What each compressor does with it:** GPTQ collects layer inputs while the real sampler runs (all
+     denoising steps, with the per-decision noise), because that is the input distribution at inference.
+     Importance scores use LeRobot's training loss with seeded noise and time draws. RTN and plain SVD use
+     no data.
+   - **Why 256:** 256 × 50 action tokens is 12,800 input vectors per layer against 480 or 1,280 input
+     dimensions (Estimate); tokens within a sample are correlated, so the effective count is lower.
+   - **Stability check, open loop only:** if importance-aware SVD is built, compute the per-layer ranks on a
+     second seeded set and compare; if they disagree, use 512 or 1,024 samples or the squared-gradient
+     score. For GPTQ, compare open-loop error from two calibrations only if time allows. The size is never
+     chosen from closed-loop results.

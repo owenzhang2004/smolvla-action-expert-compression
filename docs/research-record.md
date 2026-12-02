@@ -487,6 +487,14 @@ Round 10 (literature and tooling recheck, Dec 2). Web search only: arxiv.org and
 | Dec 2 | Expected FP16 baseline: published 74.0–87.3% (A6, A8) | LeRobot issue 3264 and C28 | Independent runs of this checkpoint report Spatial 63–79% and LIBERO-10 56% (D18, C28; other LeRobot versions and settings). Expect wider Wilson intervals and more discordant pairs than the 90% illustration in §5.1 |
 | Dec 2 | LIBERO evaluation settings assumed safe at LeRobot's defaults | LeRobot issues 5185, 4614, 2850 (D16, D17, D19) | The first headless episode records the observation size, n\_action\_steps, the mujoco version and whether the pin contains the initial-state fix; observations are 256 × 256 for every arm, decided by Owen on Dec 2 (`course-design.md` §3.1 Benchmark) |
 
+Round 11 (two-stage episode plan, Dec 2). Approved by Owen; stage-1 size provisional until the pilot.
+
+| Date | Claim as it stood | Caught by | Replacement |
+| --- | --- | --- | --- |
+| Dec 2 | Extend an arm and R0 toward 500 when its interval straddles −5 points; otherwise run G3 and S-W8 (round 9) | Owen and a side-chat review: the band is about −11 to +1 at 150 pairs, the G4 vs S-W4 comparison is ignored, no order is set, and the data choose the sample size | Fixed two stages: 5 tasks × 50, then the other 5 by default; only futility (upper bound below −5, computed from the data) skips stage 2; one test at 500 pairs; G3 and S-W8 held until stage 1 is read, with further arms preferably as a matched pair (`course-design.md` §6.2, §3.3, §5.1) |
+| Dec 2 | 5 tasks × 30 episodes per arm (round 9) | Owen | 5 tasks × 50 in stage 1 (250 pairs; power ≈ 0.55 against ≈ 0.39 at a true difference of 0, Estimate from `analysis/noninferiority_power.py`), provisional until the pilot |
+| Dec 2 | Step caps recorded without their headroom (D15) | Claude, reading the LeRobot 0.7.0 wheel | 280 against a longest demonstration of 193 on Spatial; 520 against 505 on LIBERO-10. Added as a risk; the pilot logs steps per episode (`course-design.md` §8, `HANDOFF.md`) |
+
 ## 6. Toy experiments
 
 Both scripts were run on Nov 5, 2026 on CPU with torch 2.15.0, float64, `torch.manual_seed(0)`. They live in the project repo under `analysis/toy/`. They exercise a synthetic model and are evidence about the mechanism's plausibility, not about SmolVLA. All arithmetic is float64; by default the SVD factors and RTN scales are not rounded to bf16, so "W4A16 vs bf16 SVD" names the storage budget matched, not the numerics performed. A rerun with the harness's --round flag (factors and scales rounded to bf16 before reconstruction) produced small numerical changes (for example the d = 0.5 quantized conditioning-shift endpoint error, 0.2856 → 0.2842) without changing the qualitative conclusions. Neither script measures deployment memory or speed. GPT review 4 ran both scripts independently on the same environment and reproduced the reported conclusions, with small differences at d = 0 (see 6.1).
