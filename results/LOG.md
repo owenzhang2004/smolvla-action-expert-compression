@@ -27,3 +27,12 @@ Template:
 - Outputs: `analysis/toy/outputs/svd_rank_budget.txt`, `analysis/toy/outputs/svd_rank_budget.legacy_720_2048.txt` (committed).
 - Result: 2 / 3 / 4 / 6 / 8-bit points = 490,880 / 721,280 / 951,680 / 1,412,480 / 1,873,280 B, matched ranks 51 / 75 / 99 / 147 / 195; dense bf16 3,686,400 B = rank 384. 29 CPU tests pass.
 - Notes: formula bytes only; nothing has been loaded or measured. `compounding_harness.py` was not rerun; its outputs are the Nov 5 recordings.
+
+## 2026-12-02  Non-inferiority power at the re-plan sample size (no model runs)
+- What: paired non-inferiority power and Wilson half-widths at 150 / 250 / 300 / 500 paired episodes.
+- Command: `python analysis/noninferiority_power.py`; `python -m pytest`
+- Code: the Dec 2 re-plan commit. Config: none.
+- Environment: cloud container, CPU, Python 3.13.18, standard library only.
+- Outputs: `analysis/outputs/noninferiority_power.txt` (committed).
+- Result: at 500 episodes it reproduces §5.1 (SE 2.00, pass above −1.71, power 0.80 / 0.44 at 20% discordance). At 150: SE 3.65, pass above +1.01, power 0.39 at a true difference of 0 (0.27 at 35% discordance); Wilson half-width at 90% success 4.8 vs 2.6 points. 31 CPU tests pass.
+- Notes: normal approximation, as in §5.1; discordance is still an assumption until R0 and the first arm run. Bare `pytest` failed in this container because its pytest runs outside the project's Python; `python -m pytest` works.

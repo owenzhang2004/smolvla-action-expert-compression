@@ -4,7 +4,7 @@ Instructions for any Claude session working in this repository. Keep this file u
 
 ## What this project is
 
-Owen's solo final project for NYU Efficient AI (Prof. Sai Qian Zhang). Presentation Dec 14–18, 2026; report Dec 20, 2026.
+Owen's solo final project for NYU Efficient AI (Prof. Sai Qian Zhang). Presentation Dec 16, 2026 (project complete before it); report Dec 20, 2026.
 
 **Question:** at matched stored bytes, how do low-rank (SVD) and low-bit (quantization) compression of
 SmolVLA's flow-matching action expert affect closed-loop LIBERO success and measured inference speed?
@@ -64,7 +64,7 @@ the config and the pinned code. They are not yet confirmed from a loaded model; 
    passed through `select_action(noise=...)`; `lerobot-eval` on its own does not do this (ledger D15).
    Anything that breaks this invalidates the comparison between arms.
 6. **Success episodes run on LeRobot's eager path.** The optimized path (K/V hoisting, CUDA graphs,
-   `torch.compile`) is for latency only, unless Owen switches every arm after the throughput pilot
+   `torch.compile`) is for latency only and is deferred to future work since Dec 2; every arm runs eager
    (`docs/course-design.md` §3.1).
 7. **Never commit:** per-episode outputs (`*.jsonl`), weights or compressed artifacts, container images,
    tokens. Run outputs live on HPC scratch. Only `results/LOG.md` and small per-arm summary files are
@@ -81,7 +81,7 @@ the config and the pinned code. They are not yet confirmed from a loaded model; 
 ```bash
 pip install -e ".[dev]"        # once per clone; add --no-build-isolation if the install hangs offline
 pre-commit install             # once per clone: ruff + CPU tests run before every commit
-pytest                         # CPU tests (GPU tests are deselected by default)
+python -m pytest               # CPU tests (GPU tests deselected); bare `pytest` may miss the package
 pytest -m gpu                  # GPU tests, on HPC inside the pinned environment
 ruff check --fix . && ruff format .
 python -m aec.compress.storage                      # byte-point table
@@ -101,7 +101,8 @@ env/                      pins and HPC requirements
 src/aec/                  the package ("action expert compression")
   compress/storage.py     byte arithmetic for matched-bytes points
 tests/                    one test file per checklist item; CPU by default
-analysis/toy/             synthetic-model scripts (label: Toy) and their recorded outputs
+analysis/                 noninferiority_power.py (sample-size arithmetic, §5.1) and outputs/
+  toy/                    synthetic-model scripts (label: Toy) and their recorded outputs
 results/LOG.md            append-only run log
 ```
 

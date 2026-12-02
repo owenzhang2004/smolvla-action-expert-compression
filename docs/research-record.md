@@ -432,6 +432,25 @@ Round 8 (repository setup and a full recheck before coding, Nov 10). From this r
 | Nov 10 | `svd_rank_budget.py` defaults at the illustrative 720 / 2048 | Self | Defaults are 480 / 1280 with scale groups of 120 and 128; `--legacy` reproduces the old run; tests pin both |
 | Nov 10 | Course design footer: "all 48 references" | Self | 52 |
 
+Round 9 (re-plan for a Dec 16 presentation, Dec 2). Nothing had run since repository setup (commit 61666c0), so the design's own scope-cut order (`course-design.md` §6.2) was applied at once. Approved by Owen on Dec 2. The Nov 10 schedule and arm table remain in git at 61666c0.
+
+| Date | Claim as it stood | Caught by | Replacement |
+| --- | --- | --- | --- |
+| Dec 2 | Presentation Dec 14–18; schedule Nov 9–Dec 13 | Owen | Presentation Dec 16 and the project complete before it; report Dec 20. New schedule in `course-design.md` §6.1 |
+| Dec 2 | Nine core closed-loop arms at 10 tasks × 50 episodes (4,500 episodes) | Owen (re-plan) | Scope cuts (1)–(5) applied: R0, G4 and S-W4 never cut; G3 and S-W8 if time; G2, S-0.6, S-x and S3 cut from closed loop (G2 and S-0.6 stay in the open-loop screen); 5 tasks × 30 episodes per arm (§3.3) |
+| Dec 2 | Importance-aware SVD is the closed-loop low-rank method | Owen | Plain SVD is guaranteed closed loop; importance-aware SVD replaces it only if it works and passes its tests by Dec 8 (§3.1 Compressors, §8) |
+| Dec 2 | Q5 answered with four inference paths per arm, the optimized path and a profiler breakdown | Owen, following Prof. Zhang's question (round 6) | Per-layer microbenchmarks at the real shapes (dense bf16, W4A16, SVD rank sweep), eager and with CUDA graphs, with kernel counts; the optimized path, torch.compile paths and profiler breakdown are deferred; every arm runs eager (§3.1 Latency and Inference path) |
+| Dec 2 | Q4 (prefix calibration) Core | Owen (follows from cutting S3) | Deferred to future work (§1.2) |
+| Dec 2 | Open-loop screen | Owen | Kept (§3.3) |
+| Dec 2 | W4A16 kernel compatibility in Nov 16–22 | Owen | Dec 4–5, before GPTQ is calibrated, because it sets the group size (§6.1, §7.1) |
+| Dec 2 | §5.1 power figures (500 paired episodes) apply to the core | Self, `analysis/noninferiority_power.py` (reproduces the 500-episode figures; output `analysis/outputs/noninferiority_power.txt`) | At 150 paired episodes and 20% discordance: SE ≈ 3.7 points, a point passes only above ≈ +1.0, power ≈ 0.39 at a true difference of 0. P1 and P2 are confirmatory only at 500 paired episodes; below that every arm is a paired estimate with its interval (§5.1). Proposed by Claude, approved by Owen |
+| Dec 2 | Spectral analysis with parameterization controls and activation covariance is core | Claude, approved by Owen | Weight spectra kept; controls and activation covariance only if time remains (§3.1) |
+| Dec 2 | Q5 falsifier stated per expert step with CUDA graphs | Claude (review), approved by Owen | The step-level measurement needs the deferred optimized path, so Q5 is judged per layer: W4A16 changes a layer's time by more than 10%, or unfused SVD beats dense bf16 at the W4- or W8-matched rank (§1.2) |
+| Dec 2 | Q1 asks where each family's closed-loop threshold lies; P1's "not at 2", P4 and P5 assumed more closed-loop points | Claude (review), approved by Owen | Thresholds are not estimated; Q1's falsifier reduces to the paired difference at the W4-matched point. The "not at 2" half of P1 and P4 are untested; P5 needs G3 and S-W8 (§1.2, §5.1) |
+| Dec 2 | No rule for choosing the 5 tasks | Claude (review), approved by Owen | A seeded random draw from the suite's 10, recorded in the seed manifest before R0 runs, never chosen by success (§5.1) |
+| Dec 2 | What spare time buys after the never-cut arms: not stated | Claude (review), approved by Owen | If an arm's paired interval against R0 straddles −5 points, that arm and R0 are extended together toward 500; if results are clear, G3 and S-W8 run first; the report states the interim look (§6.2) |
+| Dec 2 | §7.1 "Causal mask and noise shape" one item | Claude (review) | Split: the noise-shape and noise-passing check stays (the harness needs it); the causal mask and chunk-1 exactness are deferred |
+
 ## 6. Toy experiments
 
 Both scripts were run on Nov 5, 2026 on CPU with torch 2.15.0, float64, `torch.manual_seed(0)`. They live in the project repo under `analysis/toy/`. They exercise a synthetic model and are evidence about the mechanism's plausibility, not about SmolVLA. All arithmetic is float64; by default the SVD factors and RTN scales are not rounded to bf16, so "W4A16 vs bf16 SVD" names the storage budget matched, not the numerics performed. A rerun with the harness's --round flag (factors and scales rounded to bf16 before reconstruction) produced small numerical changes (for example the d = 0.5 quantized conditioning-shift endpoint error, 0.2856 → 0.2842) without changing the qualitative conclusions. Neither script measures deployment memory or speed. GPT review 4 ran both scripts independently on the same environment and reproduced the reported conclusions, with small differences at d = 0 (see 6.1).
