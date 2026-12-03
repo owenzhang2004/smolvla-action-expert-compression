@@ -1,15 +1,17 @@
 # Handoff
 
-Last updated: Dec 2, 2026, end of day (re-plan for a Dec 16 presentation; handover to a new implementation session). Update this file whenever the state of the work changes.
+Last updated: Dec 3, 2026 (laptop verification; first compressor run on real weights). Update this file whenever the state of the work changes.
 
 ## Where things stand
 
 - **Presentation Dec 16; the project must be complete before it.** Report Dec 20.
-- **No model has been loaded and no episode has run.** Nothing has run on HPC; the environment does not exist yet.
+- **No model has been loaded through LeRobot and no episode has run.** Nothing has run on HPC; the
+  environment does not exist yet. The expert's MLP weights have been read from `model.safetensors` (Dec 3).
 - The repository holds the design, the record, the byte arithmetic, the non-inferiority power script, the
-  toy scripts with their recorded outputs, the version pins, the per-decision noise module, and untested
-  drafts of the HPC setup and smoke-test scripts. 38 CPU tests pass with torch installed (`python -m pytest`;
-  31 pass and the noise test is skipped without torch).
+  toy scripts with their recorded outputs, the version pins, the per-decision noise module, the RTN and SVD
+  compressors, the header-only manifest, the real-weight error script, and untested drafts of the HPC setup
+  and smoke-test scripts. On the laptop (Dec 3, Python 3.12.0, torch 2.15.0): 110 CPU tests and 2 network
+  tests pass (`python -m pytest`; `python -m pytest -m network`).
 - On Dec 2 the design was re-planned: scope cuts (1)–(5) of `course-design.md` §6.2 applied at once
   (`research-record.md` §5, round 9). Closed-loop arms are now R0, G4 and S-W4 (never cut), in two stages: 5
   tasks × 50 episodes, then the other 5 (§6.2); G3 and S-W8 are held until stage 1 is read. Plain SVD is guaranteed; importance-aware SVD replaces it only if
@@ -22,7 +24,15 @@ Last updated: Dec 2, 2026, end of day (re-plan for a Dec 16 presentation; handov
   `tests/test_rtn.py`, `tests/test_svd.py`, synthetic matrices at the HANDOFF shapes, CPU torch 2.15).
   Stored bytes are measured from the packed tensors and equal `storage.py` per matrix and per MLP block
   at every byte point. RTN uses GPTQ's symmetric grid (s = 2·max|w| / (2^b − 1), fixed zero point).
-  Not yet run on real weights; group sizes along 960 and 320 are open (proposal below).
+  Group sizes along 960 and 320 are open (proposal P1 below).
+- **Dec 3: RTN and plain SVD on the real expert MLPs, weight space only** (`analysis/expert_weight_error.py`,
+  output `analysis/outputs/expert_weight_error.{json,txt}`, test `tests/test_expert_weight_error.py`,
+  commit dda5ca7, `results/LOG.md`). Mean block error ‖W − Ŵ‖_F / ‖W‖_F over 32 layers: RTN 0.554 / 0.223 /
+  0.104 / 0.025 / 0.006 at 2/3/4/6/8 bits; SVD at the matched ranks 0.886 / 0.838 / 0.792 / 0.703 / 0.617.
+  An i.i.d. Gaussian matrix of the same shapes gives nearly the same numbers (SVD 0.798 at rank 99): the
+  MLP weight spectra are as flat as noise. Hypothesis: plain SVD at the W4-matched rank will lose heavily
+  closed loop, and importance-aware rank allocation cannot rescue it much, since every layer is equally flat.
+  Weight error does not predict closed-loop success (§8, C25); see proposal P2.
 - **Dec 2: the header-only manifest confirms every shape the design assumes** (Verified from the
   `model.safetensors` header at revision 6721902b; `src/aec/manifest.py`, `tests/test_manifest.py`, output
   `analysis/outputs/manifest_header.json`): 32 expert layers alternating self (even) / cross (odd);
@@ -37,8 +47,9 @@ Last updated: Dec 2, 2026, end of day (re-plan for a Dec 16 presentation; handov
 
 ## Working arrangement (Owen, Dec 2)
 
-- **VS Code on Owen's laptop is the main workspace** for code and CPU tests. It has torch and can reach
-  Hugging Face.
+- **VS Code on Owen's laptop is the main workspace** for code and CPU tests. It can reach Hugging Face.
+  Use the project `.venv` (Python 3.12.0, torch 2.15.0): the default Anaconda Python is 3.11 without torch.
+  The pre-commit hook calls `pytest` from PATH, so commit with `.venv/bin` first on PATH (or activate it).
 - **HPC is reached only through the OOD browser terminal.** Owen runs `git pull`, `scripts/setup_env.sh` and
   `sbatch` there and pastes the output back into a session.
 - **One writer per file.** The VS Code session owns `src/aec/compress/` and the manifest. A cloud session
@@ -55,8 +66,8 @@ Last updated: Dec 2, 2026, end of day (re-plan for a Dec 16 presentation; handov
 - **Seconds per episode at one policy call per step is unknown**; the whole schedule's GPU arithmetic uses a
   placeholder of 60 s.
 - Cluster paths, the container image, and EGL rendering inside Apptainer.
-- `tests/test_noise.py` first ran on Dec 2 in a cloud session (torch 2.15.0, CPU) and passed; it has not run
-  on the laptop or on HPC.
+- `tests/test_noise.py` passed in a cloud session (Dec 2) and on the laptop (Dec 3), both CPU torch 2.15.0;
+  it has not run on HPC.
 - **Optional, untested:** a CPU dry run of `scripts/smoke_test.py` in a Linux cloud session (install CPU
   torch and the LIBERO extra, `--max-steps` at a few steps, `MUJOCO_GL=osmesa` or `egl` if available) to
   catch script errors before HPC. It cannot measure timing, and software rendering may need extra system
@@ -252,3 +263,15 @@ O reads 960 (proposal: 120, so every 480- and 960-wide input uses 120) and cross
 (§7.1) may override all of these. Tests use 120 and 64 as placeholders. Related open point: `storage.py`
 matches bytes per MLP block only; whether attention projections are compressed in the closed-loop arms,
 and at which matched point, is not written down in §3.1 or §3.3.
+
+**P2 (Dec 3): run the activation-whitened spectra before S-W4 is calibrated, not "only if time".**
+Evidence: `analysis/outputs/expert_weight_error.txt` (commit dda5ca7). The MLP weight spectra are as flat
+as an i.i.d. Gaussian matrix's at every matched rank (SVD error 0.792 vs 0.798 at rank 99), so plain SVD
+will very likely collapse (Hypothesis), as in GLUESTICK's backbone result (§2.3). Weight spectra are
+parameterization-dependent (§2.4); what matters for the output is ‖(W − Ŵ)X‖, and if the expert's
+activations X are strongly anisotropic, a whitened SVD (SVD-LLM style, the control §2.4 already names)
+could be far better than plain SVD at the same bytes. Proposal: measure per-layer activation covariance
+on the calibration set and the whitened spectra as soon as the calibration set exists (Dec 5–6), and
+report the open-loop error of whitened SVD next to plain SVD. Whether whitened SVD may replace plain SVD
+in the closed-loop S-W4 arm (like the Dec 8 rule for importance-aware SVD) is a separate decision for Owen.
+Cost: CPU or a few GPU-minutes, plus implementation time competing with GPTQ (Dec 4–5).
