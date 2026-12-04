@@ -101,6 +101,7 @@ env/                      pins and HPC requirements
 src/aec/                  the package ("action expert compression")
   compress/storage.py     byte arithmetic for matched-bytes points
   compress/rtn.py, svd.py RTN quantization and plain truncated SVD
+  compress/whiten.py      activation-whitened SVD (P2); same factor bytes as plain SVD
   manifest.py             checkpoint tensors from the safetensors header (`python -m aec.manifest`)
   eval/noise.py           flow noise per decision from (seed, episode, step)
 scripts/                  setup_env.sh (HPC environment), smoke_test.py (one headless episode)

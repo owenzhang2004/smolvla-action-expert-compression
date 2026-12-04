@@ -442,6 +442,12 @@ Round 14 (repository housekeeping, Dec 4). Requested by Owen; no number or decis
 | Dec 4 | `compounding_harness.py` lived in `analysis/toy/` | Owen | Archived to `docs/archive/toy/` with its outputs and README; its spectrum question is now measured on real weights (`analysis/outputs/expert_weight_error.txt`) |
 | Dec 4 | §3 held the extension table, §3.1 and §3.3, none adopted | Owen | Moved verbatim to `docs/archive/research-record-extensions.md`; §3.2 and §3.4 unchanged and keep their numbers. Pointers in course-design §3.3 (reserve arithmetic) and §7.2 (A100 latency breakdown) were missed at first and fixed the same day |
 
+Round 15 (activation-whitened spectra, Dec 4). Approved by Owen (HANDOFF proposal P2).
+
+| Date | Claim as it stood | Caught by | Replacement |
+| --- | --- | --- | --- |
+| Dec 4 | Activation covariance ran "only if time remains" (course-design §3.1 Spectral analysis) | Real-weight run, commit dda5ca7: MLP weight spectra are as flat as an i.i.d. Gaussian matrix's (plain SVD 0.792 vs 0.798 at rank 99), so plain SVD's weight error says little about what the output loses | Per-layer activation covariance and whitened spectra run as soon as the calibration set exists (Dec 5–6), with whitened SVD's open-loop error next to plain SVD's. Whether whitened SVD replaces plain SVD closed loop is a separate decision |
+
 ## 6. Toy experiments
 
 Both scripts were run on Nov 5, 2026 on CPU with torch 2.15.0, float64, `torch.manual_seed(0)`. `compounding_harness.py` and its outputs are archived under `docs/archive/toy/` (Dec 4); `svd_rank_budget.py` is `analysis/svd_rank_budget.py`. They exercise a synthetic model and are evidence about the mechanism's plausibility, not about SmolVLA. All arithmetic is float64; by default the SVD factors and RTN scales are not rounded to bf16, so "W4A16 vs bf16 SVD" names the storage budget matched, not the numerics performed. A rerun with the harness's --round flag (factors and scales rounded to bf16 before reconstruction) produced small numerical changes (for example the d = 0.5 quantized conditioning-shift endpoint error, 0.2856 → 0.2842) without changing the qualitative conclusions. Neither script measures deployment memory or speed. GPT review 4 ran both scripts independently on the same environment and reproduced the reported conclusions, with small differences at d = 0 (see 6.1).

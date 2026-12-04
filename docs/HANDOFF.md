@@ -8,9 +8,10 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
 - **Presentation Dec 16, project complete before it; report Dec 20.** Behind schedule: the Dec 2–4 HPC
   tasks below have not started.
 - **Nothing has run on HPC, no model has been loaded through LeRobot, no episode has run.**
-- **Works on the laptop** (`.venv`, Python 3.12.0, torch 2.15.0; 108 CPU and 2 network tests pass):
+- **Works on the laptop** (`.venv`, Python 3.12.0, torch 2.15.0; 123 CPU and 2 network tests pass):
   byte arithmetic (`storage.py`), RTN and plain SVD (`rtn.py`, `svd.py`; stored bytes equal `storage.py`),
-  per-decision noise (`eval/noise.py`), header-only manifest (`manifest.py`), power and latency scripts.
+  whitened SVD (`whiten.py`, synthetic inputs only so far), per-decision noise (`eval/noise.py`),
+  header-only manifest (`manifest.py`), power and latency scripts, pin consistency (`tests/test_pins.py`).
 - **Manifest (Verified, header, Dec 2):** every shape the design assumes holds: 32 layers alternating self
   (even) / cross (odd); E = 480, F = 1280; Q 480→960, O 960→480; K, V 480→320 (self), 320→320 (cross);
   604,934,176 parameters, 96,696,800 in `lm_expert`. Cross-attention K/V, the timestep path and the
@@ -22,7 +23,10 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   the matched ranks 0.886 / 0.838 / 0.792 / 0.703 / 0.617. An i.i.d. Gaussian control gives nearly the same
   numbers: the MLP spectra are as flat as noise. Hypothesis: plain SVD at the W4-matched rank loses heavily
   closed loop, and importance-aware allocation cannot rescue it much. Weight error does not predict
-  closed-loop success (§8, C25). See P2.
+  closed-loop success (§8, C25).
+- **P2 approved by Owen (Dec 4; design §3.1 Spectral analysis, record §5 round 15).** Part 1 done:
+  `src/aec/compress/whiten.py` (whitened SVD, same bf16 factor bytes as plain SVD) with tests on synthetic
+  inputs. Part 2, the real measurement, needs activations: see "In parallel" below.
 - **Untested drafts:** `scripts/setup_env.sh`, `slurm/smoke_test.sbatch`, `scripts/smoke_test.py` (written
   against LeRobot 0.7.0; the pin is 0.7.1). No pilot script exists. Seconds per episode is unknown (the
   schedule uses a 60 s placeholder).
@@ -47,7 +51,10 @@ Open OnDemand only (https://ood.burst.hpc.nyu.edu/, NYU VPN off campus). Slurm a
 (1 × A100 40GB), `c24m170-a100-2` (2 × A100, billing unconfirmed), `interactive`. From the course
 announcement, not yet confirmed on the cluster. Environment: conda inside an Apptainer overlay (NYU's
 apptainer_with_conda guide); mount it `:rw` only while installing, `:ro` for jobs; install on a compute
-node; do not leave interactive GPU sessions idle.
+node; do not leave interactive GPU sessions idle. NYU's guide (read Dec 4) mounts the read-write overlay
+with `--fakeroot` on Torch, so run `setup_env.sh` with `FAKEROOT=1` unless the first try works without it;
+remove any `conda initialize` block from `~/.bashrc` first; login nodes have 2 GB of memory, so install
+on a compute node.
 
 Done when: one LIBERO episode completes in the container with `MUJOCO_GL=egl` at the pinned LeRobot and
 checkpoint; the snapshot directory confirms revision `6721902b…` (A18); policy calls per environment step
@@ -99,6 +106,10 @@ episode (the harness needs this too).
 
 GPTQ code and CPU tests (calibrated only after the kernel check sets the group size); the seeded
 calibration-set file (§3.1 Calibration; needs `lerobot/libero`).
+P2 part 2: with the calibration set and a loaded model (HPC, after task 1), record each layer's MLP input
+second moments (gate/up input, 480 wide; down input, 1280 wide) with forward hooks over all denoising
+steps with per-decision noise, then report whitened SVD, plain SVD and RTN by output error at the
+matched ranks (an analysis script next to `expert_weight_error.py`).
 Optional, untested: a CPU dry run of `scripts/smoke_test.py` in a Linux cloud session (CPU torch, the
 LIBERO extra, a few steps via `--max-steps`, `MUJOCO_GL=osmesa`) to catch script errors before HPC; it
 cannot measure timing, and software rendering may need extra system libraries.
@@ -158,14 +169,5 @@ O reads 960 (proposal: 120, so every 480- and 960-wide input uses 120) and cross
 matches bytes per MLP block only; whether attention projections are compressed in the closed-loop arms,
 and at which matched point, is not written down in §3.1 or §3.3.
 
-**P2 (Dec 3): run the activation-whitened spectra before S-W4 is calibrated, not "only if time".**
-Evidence: `analysis/outputs/expert_weight_error.txt` (commit dda5ca7). The MLP weight spectra are as flat
-as an i.i.d. Gaussian matrix's at every matched rank (SVD error 0.792 vs 0.798 at rank 99), so plain SVD
-will very likely collapse (Hypothesis), as in GLUESTICK's backbone result (§2.3). Weight spectra are
-parameterization-dependent (§2.4); what matters for the output is ‖(W − Ŵ)X‖, and if the expert's
-activations X are strongly anisotropic, a whitened SVD (SVD-LLM style, the control §2.4 already names)
-could be far better than plain SVD at the same bytes. Proposal: measure per-layer activation covariance
-on the calibration set and the whitened spectra as soon as the calibration set exists (Dec 5–6), and
-report the open-loop error of whitened SVD next to plain SVD. Whether whitened SVD may replace plain SVD
-in the closed-loop S-W4 arm (like the Dec 8 rule for importance-aware SVD) is a separate decision for Owen.
-Cost: CPU or a few GPU-minutes, plus implementation time competing with GPTQ (Dec 4–5).
+**Open, follows P2 (approved Dec 4):** whether whitened SVD may replace plain SVD in the closed-loop
+S-W4 arm (like the Dec 8 rule for importance-aware SVD). Decide when part 2's numbers exist.
