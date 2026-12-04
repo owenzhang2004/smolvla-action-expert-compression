@@ -14,8 +14,9 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
 - **Manifest (Verified, header, Dec 2):** every shape the design assumes holds: 32 layers alternating self
   (even) / cross (odd); E = 480, F = 1280; Q 480→960, O 960→480; K, V 480→320 (self), 320→320 (cross);
   604,934,176 parameters, 96,696,800 in `lm_expert`. Cross-attention K/V, the timestep path and the
-  action/state projections are stored **F32**; whether LeRobot keeps them F32 at load is open. Ledger A17
-  not yet updated (needs the loaded model).
+  action/state projections are stored **F32**; whether LeRobot keeps them F32 at load is open (the byte
+  points are MLP-only and all-BF16, so they are unaffected). Ledger A17 not yet updated (needs the loaded
+  model).
 - **Real-weight error (Verified, Dec 3, `analysis/outputs/expert_weight_error.txt`, commit dda5ca7):** mean
   MLP block error over 32 layers, RTN 0.554 / 0.223 / 0.104 / 0.025 / 0.006 at 2/3/4/6/8 bits; plain SVD at
   the matched ranks 0.886 / 0.838 / 0.792 / 0.703 / 0.617. An i.i.d. Gaussian control gives nearly the same
@@ -72,9 +73,11 @@ cat /scratch/$USER/aec/smoke/<job id>/summary.json                     # ends th
 `aec.eval.noise.decision_noise` (tested on CPU in `tests/test_noise.py`). If rendering fails, the usual
 causes are a container image without EGL libraries or a missing `--nv`.
 
-### 2. Loaded-model manifest (HPC, inside the smoke-test job)
+### 2. Loaded-model manifest (HPC)
 
 Compare `named_parameters()` (names, shapes, dtypes after loading) with the committed header manifest.
+The smoke test already loads the model the way `lerobot-eval` does and logs the parameter count and
+dtypes; the per-tensor comparison is not written yet.
 **If anything differs, stop and report it**: the byte points, `tests/test_storage.py` and design §2.1 and §3
 rest on these numbers. Done when the test passes, ledger A17 says "Verified (loaded model)" with the
 commit, and the model card's training suites are read (A19).
@@ -88,7 +91,7 @@ episode (the harness needs this too).
 - Log per episode: success, environment steps, cap hit (280 Spatial, 520 LIBERO-10), seconds split into
   policy, simulator and reset.
 - Project GPU time: expected = episodes × mean seconds per episode; worst case = episodes × cap × seconds
-  per step.
+  per step (failed episodes run to the cap).
 - Done when `results/LOG.md` has those numbers for both suites. Owen then confirms the suite (§6.2 suite
   rule; Spatial is the provisional default) and the stage-1 size (50 per task, provisional).
 
@@ -98,7 +101,7 @@ GPTQ code and CPU tests (calibrated only after the kernel check sets the group s
 calibration-set file (§3.1 Calibration; needs `lerobot/libero`).
 Optional, untested: a CPU dry run of `scripts/smoke_test.py` in a Linux cloud session (CPU torch, the
 LIBERO extra, a few steps via `--max-steps`, `MUJOCO_GL=osmesa`) to catch script errors before HPC; it
-cannot measure timing.
+cannot measure timing, and software rendering may need extra system libraries.
 
 ### After that (`course-design.md` §6.1)
 
@@ -120,6 +123,9 @@ cannot measure timing.
   and logs it; never reset twice to "start over". Use hard resets and fixed initial states.
 - **The open-loop screen does not predict closed-loop success** (§8, C25): use it to catch broken
   compressors and to plot error against bytes.
+- **Cloud sessions' network access is an environment setting.** It blocked Hugging Face and arxiv.org
+  until Owen opened it to all domains on Dec 2, and it can change. If a download fails with 403, check
+  the network policy first.
 
 ## Open items
 
