@@ -50,7 +50,7 @@ def relative_error(ws: dict[str, torch.Tensor], approx: dict[str, torch.Tensor])
     """||W - W_hat||_F / ||W||_F over all matrices in `ws` together, in float64."""
     num = sum(((ws[n].double() - approx[n].double()) ** 2).sum() for n in ws)
     den = sum((ws[n].double() ** 2).sum() for n in ws)
-    return float((num / den).sqrt())
+    return float(num / den) ** 0.5
 
 
 def _errors(ws, approx) -> dict[str, float]:
