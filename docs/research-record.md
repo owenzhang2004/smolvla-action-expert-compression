@@ -440,7 +440,7 @@ Round 14 (repository housekeeping, Dec 4). Requested by Owen; no number or decis
 | Dec 4 | `svd_rank_budget.py` lived under `analysis/toy/` with label Toy, although it is the §3.2 latency model | Owen | Moved to `analysis/svd_rank_budget.py`, label Estimate; output `analysis/outputs/svd_rank_budget.txt` regenerated and byte-identical |
 | Dec 4 | The 720 / 2048 legacy run was pinned by tests (`--legacy`, its output, one test each in `test_storage.py` and `test_latency_model.py`) | Owen | Removed; the figures in §3.2, §4, §6.2 and rows E1, E2, E6, E10 stay as history, reproducible from commit ca23521 |
 | Dec 4 | `compounding_harness.py` lived in `analysis/toy/` | Owen | Archived to `docs/archive/toy/` with its outputs and README; its spectrum question is now measured on real weights (`analysis/outputs/expert_weight_error.txt`) |
-| Dec 4 | §3 held the extension table, §3.1 and §3.3, none adopted | Owen | Moved verbatim to `docs/archive/research-record-extensions.md`; §3.2 and §3.4 unchanged and keep their numbers |
+| Dec 4 | §3 held the extension table, §3.1 and §3.3, none adopted | Owen | Moved verbatim to `docs/archive/research-record-extensions.md`; §3.2 and §3.4 unchanged and keep their numbers. Pointers in course-design §3.3 (reserve arithmetic) and §7.2 (A100 latency breakdown) were missed at first and fixed the same day |
 
 ## 6. Toy experiments
 
