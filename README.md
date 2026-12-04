@@ -21,5 +21,29 @@ pip install -e ".[dev]" && pre-commit install
 pytest
 ```
 
+## Local setup (laptop)
+
+Use a project-local virtual environment so that `pip` and `python` are the same interpreter
+(Python 3.12 or newer, see [`env/pins.md`](env/pins.md)).
+
+```bash
+# One-time setup, from the repository root
+conda deactivate                      # only if a conda env such as (base) is active
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"     # "python -m pip" so pip matches python
+pre-commit install                    # ruff + CPU tests run before every commit
+python -m pytest                      # CPU tests; GPU tests are deselected
+
+# Every new terminal
+source .venv/bin/activate             # the prompt shows (.venv)
+```
+
+- In VS Code, select `.venv` as the interpreter (Command Palette → "Python: Select Interpreter").
+- Use `python -m pytest`, not bare `pytest`, which may run under another Python and fail with
+  `No module named aec`.
+- If conda is active, its Python may shadow the venv; deactivate it first.
+- Never commit `.venv/` (it is in `.gitignore`).
+
 Model: [`HuggingFaceVLA/smolvla_libero`](https://huggingface.co/HuggingFaceVLA/smolvla_libero).
 Code base: [LeRobot](https://github.com/huggingface/lerobot) at a pinned commit.
