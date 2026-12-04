@@ -142,7 +142,7 @@ Each runs only if its gate opens, and displaces lower-priority sweeps rather tha
 
 **Corrective-behavior hypothesis (Q2/Q3 mechanism, Hypothesis).** Demonstrations mostly show states near the intended trajectory, so directions that matter only after a slip or a wrong pose contribute little to nominal reconstruction loss and nominal-state calibration may discard them. Two policies can agree at the setpoint and differ in their restoring response. This does not by itself favor a residual: on a 480×480 layer a 4-bit residual costs the same as 60 bf16 ranks, so few identifiable corrective directions favor ranks and many diffuse ones favor the residual. The local diagnostic is V\_ℓᵀΔx\_ℓ per layer, where Δx\_ℓ is the teacher's layer-input difference between paired nominal and perturbed states; it is local, and only intervention connects it to executed actions.
 
-**Reserve-funded extensions.** Research record §3.1 (steps × horizon × compression) and §3.3 (latency on dynamic tasks, post-Dec 20) hold the options the reserve can fund. They run at the threshold points the core identifies, so they reuse its harness and calibrated models.
+**Reserve-funded extensions.** `docs/archive/research-record-extensions.md` §3.1 (steps × horizon × compression) and §3.3 (latency on dynamic tasks, post-Dec 20), archived Dec 4, hold the options the reserve can fund. They run at the threshold points the core identifies, so they reuse its harness and calibrated models.
 
 ## 5. Evaluation design
 
@@ -253,7 +253,7 @@ Compute: NYU HPC Cloud Bursting, 1× A100 40GB, 300 GPU-hours. GPU-hours below a
 - [ ] **OGPO figures** (before the report): read the results table to determine whether 76.7%/81.8% is ReAct-only (D9).
 - [ ] **NestedVLA** (before the report): read or drop (C8).
 - [ ] **A100 bandwidth**: datasheet (B6). The LIBERO control rate is 20 Hz (control\_freq default in LeRobot's LIBERO integration at the pinned commit; D3 Verified in code Nov 10).
-- [ ] *Deferred Dec 2.* **Delay wrapper (optional, after the harness works)**: asynchronous chunk execution with delay d; must reproduce normal results exactly at d = 0 (record §3.3).
+- [ ] *Deferred Dec 2.* **Delay wrapper (optional, after the harness works)**: asynchronous chunk execution with delay d; must reproduce normal results exactly at d = 0 (`docs/archive/research-record-extensions.md` §3.3).
 - [ ] **Calibration data and GPTQ plumbing**: the LIBERO demonstrations in LeRobot format are `lerobot/libero` (1,693 episodes, 40 tasks, 1.9 GB as video) or `HuggingFaceVLA/libero` (the same data as PNG, 69.9 GB), per LeRobot's docs at the pinned commit \[A19\]; pin the dataset revision; confirm which suites the checkpoint was trained on (Unverified); confirm LeRobot's training loss can be called on it for importance gradients; decide how GPTQ's per-layer Hessians are collected on the expert, since GPTQ libraries target language models and the expert needs a custom calibration loop (Unverified which library adapts with least work).
 
 ## 8. Risks to the core
