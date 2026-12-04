@@ -85,7 +85,7 @@ python -m pytest               # CPU tests (GPU tests deselected); bare `pytest`
 pytest -m gpu                  # GPU tests, on HPC inside the pinned environment
 ruff check --fix . && ruff format .
 python -m aec.compress.storage                      # byte-point table
-python analysis/toy/svd_rank_budget.py              # two-term latency model at 480 / 1280
+python analysis/svd_rank_budget.py                  # two-term latency model at 480 / 1280
 ```
 
 There is no GPU and no LIBERO in a laptop or web session (LIBERO is Linux-only, ledger A20). Anything that
@@ -106,8 +106,10 @@ src/aec/                  the package ("action expert compression")
 scripts/                  setup_env.sh (HPC environment), smoke_test.py (one headless episode)
 slurm/                    job scripts; outputs go to scratch
 tests/                    one test file per checklist item; CPU by default
-analysis/                 noninferiority_power.py (sample-size arithmetic, §5.1) and outputs/
-  toy/                    synthetic-model scripts (label: Toy) and their recorded outputs
+analysis/                 scripts that produce committed numbers, outputs in analysis/outputs/
+  noninferiority_power.py sample-size arithmetic (§5.1)
+  svd_rank_budget.py      two-term latency model (§3.2, label: Estimate)
+  expert_weight_error.py  RTN and SVD weight error on the real expert MLPs
 results/LOG.md            append-only run log
 ```
 

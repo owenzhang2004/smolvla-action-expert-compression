@@ -72,14 +72,6 @@ def test_group_128_does_not_divide_480():
     assert st.quant_bytes(1280, 480, bits=4, group=120) == 1280 * 480 // 2 + 1280 * 4 * 2
 
 
-def test_legacy_illustrative_dimensions():
-    # Record section 3.2, illustrative table at E = 720, F = 2048 (group 120 along E, 128 along F).
-    d = st.MLPDims(E=720, F=2048)
-    assert st.mlp_quant_bytes(d, 4) == 2_284_032
-    assert st.mlp_bytes_per_rank(d) == 15_168
-    assert [st.matched_rank(d, b) for b in (2, 3, 4, 6, 8)] == [77, 114, 150, 223, 296]
-
-
 def test_byte_points_rows():
     rows = st.byte_points()
     assert [r["bits"] for r in rows] == [2, 3, 4, 6, 8]

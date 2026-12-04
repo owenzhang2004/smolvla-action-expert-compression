@@ -11,7 +11,7 @@ import pytest
 
 from aec.compress import storage as st
 
-_SCRIPT = Path(__file__).resolve().parents[1] / "analysis" / "toy" / "svd_rank_budget.py"
+_SCRIPT = Path(__file__).resolve().parents[1] / "analysis" / "svd_rank_budget.py"
 _spec = importlib.util.spec_from_file_location("svd_rank_budget", _SCRIPT)
 model = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(model)
@@ -66,12 +66,3 @@ def test_break_even_is_strict():
     m, h = model.MLPBlock(), hw(THOR_BW, 1)
     r = model.max_rank_faster_than_quant(m, h)
     assert model.latency_svd(r, m, h) < model.latency_quant(m, h) <= model.latency_svd(r + 1, m, h)
-
-
-def test_legacy_run_matches_record_section_6_2():
-    m = model.MLPBlock(E=720, F=2048, scale_layout="uniform")
-    assert model.bytes_quant(m) == 2_280_960
-    assert model.matched_bytes_rank(m) == 150
-    assert model.max_rank_faster_than_quant(m, hw(THOR_BW, 2)) == 78
-    assert model.max_rank_faster_than_quant(m, model.Hardware(efficiency=0.7)) == 99
-    assert model.max_rank_faster_than_quant(m, hw(THOR_BW, 8)) is None

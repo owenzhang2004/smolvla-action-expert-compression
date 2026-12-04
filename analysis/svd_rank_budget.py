@@ -1,4 +1,4 @@
-"""Two-term latency model for a gated-MLP block: launches plus bytes moved (label: Toy / Estimate).
+"""Two-term latency model for a gated-MLP block: launches plus bytes moved (label: Estimate).
 
 Model (per block, per denoising step):
   dense  : t_d   = n_q   * t_launch + bytes_dense / B
@@ -11,8 +11,7 @@ Scale metadata depends on the quantizer layout:
   "split"       groups of group_E along the hidden dim for gate and up, group_F along the
                 intermediate dim for down (the layout in docs/course-design.md section 3.1;
                 120 / 128 because 128 does not divide 480)
-  "uniform"     3EF / group scales (the earlier illustrative layout, group 128)
-  "per-channel" one scale per output channel (what compounding_harness.py implements)
+  "per-channel" one scale per output channel
 
 Strict inequality t_svd < t_q gives
   r < (bytes_q - (n_svd - n_q) * t_launch * B) / bytes_per_rank.
@@ -23,11 +22,11 @@ The model omits arithmetic, kernel selection, occupancy and caching. Its conclus
 on it; the microbenchmarks in docs/course-design.md section 3.1 decide.
 
 Defaults are the checkpoint's dimensions (E = 480, F = 1280; ledger A17).
-`--legacy` reproduces the earlier illustrative run (E = 720, F = 2048, uniform group 128).
+
+    python analysis/svd_rank_budget.py > analysis/outputs/svd_rank_budget.txt
 """
 
 import math
-import sys
 from dataclasses import dataclass
 
 
@@ -43,10 +42,9 @@ class MLPBlock:
     E: int = 480  # hidden dim (SmolVLA expert, ledger A17)
     F: int = 1280  # intermediate dim
     w_bits: int = 4  # weight-only quantization bits
-    scale_layout: str = "split"  # "split", "uniform" or "per-channel"
+    scale_layout: str = "split"  # "split" or "per-channel"
     group_E: int = 120  # split layout: group size along the hidden dim (gate, up)
     group_F: int = 128  # split layout: group size along the intermediate dim (down)
-    group: int = 128  # uniform layout: one group size for every matrix
     scale_bits: int = 16
     svd_dtype_bytes: int = 2  # bf16 factors
     launches_quant: int = 2  # fused gate-up GEMM + down GEMM (dense bf16 has the same count)
@@ -56,8 +54,6 @@ class MLPBlock:
 def n_scales(m: MLPBlock) -> float:
     if m.scale_layout == "split":
         return 2 * m.F * (m.E / m.group_E) + m.E * (m.F / m.group_F)
-    if m.scale_layout == "uniform":
-        return 3 * m.E * m.F / m.group
     if m.scale_layout == "per-channel":
         return 2 * m.F + m.E  # gate (F rows), up (F rows), down (E rows)
     raise ValueError(m.scale_layout)
@@ -146,15 +142,10 @@ REGIMES = [
 ]
 
 
-def main(legacy: bool = False) -> None:
-    if legacy:
-        dims = dict(E=720, F=2048)
-        layouts = [("group-128 scales", "uniform"), ("per-channel scales", "per-channel")]
-        m = MLPBlock(scale_layout="uniform", **dims)
-    else:
-        dims = dict(E=480, F=1280)
-        layouts = [("group-120/128 scales", "split"), ("per-channel scales", "per-channel")]
-        m = MLPBlock(**dims)
+def main() -> None:
+    dims = dict(E=480, F=1280)
+    layouts = [("group-120/128 scales", "split"), ("per-channel scales", "per-channel")]
+    m = MLPBlock(**dims)
     print(f"E = {m.E}, F = {m.F}; dense bf16 = {bytes_dense(m):,.0f} B; {bytes_per_rank(m):,.0f} B per rank")
     for label, layout in layouts:
         mm = MLPBlock(scale_layout=layout, **dims)
@@ -185,4 +176,4 @@ def main(legacy: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    main(legacy="--legacy" in sys.argv)
+    main()
