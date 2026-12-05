@@ -6,8 +6,12 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
 ## Where things stand
 
 - **Presentation Dec 16, project complete before it; report Dec 20.** Behind schedule: the Dec 2–4 HPC
-  tasks below have not started.
-- **Nothing has run on HPC, no model has been loaded through LeRobot, no episode has run.**
+  tasks finished on Dec 5 (task 1 only).
+- **Smoke test PASSED on HPC (Dec 5, job 57867, commit 957f020, `results/LOG.md`).** One LIBERO-Spatial
+  episode, eager, 256 px, pinned LeRobot and checkpoint: success in 78 steps, 78 policy calls (H = 1,
+  ledger A4 now Verified at runtime), 56.12 s of which policy 53.06 s, 680 ms per policy call (one
+  episode, includes CUDA start-up: indicative only). Same noise gives a bitwise-identical action,
+  different noise a different one. 604,934,176 parameters loaded (A18 confirmed).
 - **Works on the laptop** (`.venv`, Python 3.12.0, torch 2.15.0; 162 CPU and 2 network tests pass):
   byte arithmetic (`storage.py`), RTN and plain SVD (`rtn.py`, `svd.py`; stored bytes equal `storage.py`),
   whitened SVD (`whiten.py`, synthetic inputs only so far), per-decision noise (`eval/noise.py`),
@@ -28,12 +32,10 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
 - **P2 approved by Owen (Dec 4; design §3.1 Spectral analysis, record §5 round 15).** Part 1 done:
   `src/aec/compress/whiten.py` (whitened SVD, same bf16 factor bytes as plain SVD) with tests on synthetic
   inputs. Part 2, the real measurement, needs activations: see "In parallel" below.
-- **Untested drafts:** `scripts/setup_env.sh`, `slurm/smoke_test.sbatch`, `scripts/smoke_test.py` (written
-  against LeRobot 0.7.0; the pin is 0.7.1). Dec 4 (Verified, source read, not run): every LeRobot import in
-  `smoke_test.py` exists at the pinned commit, and `select_action(noise=...)`, `validate_checkpoint`,
-  `make_policy`, `make_pre_post_processors`, `LiberoEnvConfig` and the LIBERO wrapper's attributes match
-  how the script calls them; its loop matches `lerobot_eval.py` at the pin. No pilot script exists.
-  Seconds per episode is unknown (the schedule uses a 60 s placeholder).
+- **HPC scripts work** (`scripts/setup_env.sh`, `slurm/smoke_test.sbatch`, `scripts/smoke_test.py`),
+  after the Dec 5 fixes in the traps below. No pilot script exists. Seconds per episode: one data point
+  (56 s for a 78-step success); failed episodes run to the 280-step cap, so roughly 3.5 times longer
+  at the same per-call time (Estimate). The schedule still uses a 60 s placeholder until the pilot.
 - **Dec 4 housekeeping** (no decision changed; record §5 round 14): latency model moved to
   `analysis/svd_rank_budget.py`; legacy 720/2048 run removed; toy harness and record §3.1/§3.3 archived.
 
@@ -60,6 +62,8 @@ with `--fakeroot` on Torch, so run `setup_env.sh` with `FAKEROOT=1` unless the f
 remove any `conda initialize` block from `~/.bashrc` first; login nodes have 2 GB of memory, so install
 on a compute node.
 
+**Status Dec 5: done except** replacing `env/pins.md`'s "HPC setup" section with the commands that worked
+and the `git merge-base --is-ancestor 5eba4ce d490e47` check (D19). Original criteria:
 Done when: one LIBERO episode completes in the container with `MUJOCO_GL=egl` at the pinned LeRobot and
 checkpoint; the snapshot directory confirms revision `6721902b…` (A18); policy calls per environment step
 are counted (expected 1, A4); the same noise through `select_action(noise=...)` reproduces the action and

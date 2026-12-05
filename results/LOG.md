@@ -100,3 +100,23 @@ Template:
 - Notes: device 1 without the fix is probably Mesa's software renderer (names not printed;
   Hypothesis). LIBERO assets were cached from job 57774 (`~/.cache/libero/assets`). Copied from
   Owen's terminal output by hand.
+
+## 2026-12-05  Smoke test PASSED: first headless LIBERO episode (job 57867)
+- What: `slurm/smoke_test.sbatch` (one A100, node b-19-53): one LIBERO-Spatial episode, task 0, seed 0,
+  256 px, eager path, per-decision noise through `select_action(noise=...)`.
+- Command: `sbatch --export=ALL,SIF=$SIF slurm/smoke_test.sbatch` with
+  `SIF=/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif`
+- Code: 957f020. Config: none.
+- Environment: LeRobot 0.7.1 at d490e472; checkpoint snapshot at 6721902b; torch 2.15.0+cu132; mujoco
+  3.8.1; robosuite 1.4.0; hf_libero 0.1.5; A100-SXM4-40GB, driver 610.43.02; `env/freeze-hpc.txt`.
+- Outputs: `/scratch/oz2048/aec/smoke/57867/summary.json`, `slurm-aec-smoke-57867.out` (scratch).
+- Result: all five checks true (pinned LeRobot commit, pinned snapshot revision, same noise gives a
+  bitwise-identical action, different noise changes it by up to 0.703, episode ran). Policy:
+  n_action_steps 1, chunk_size 50, num_steps 10, max_action_dim 32, use_amp false, 604,934,176
+  parameters, dtypes bf16 and f32; observations 256 x 256. Task "pick up the black bowl between the
+  plate and the ramekin and place it on the plate", cap 280, initial state 0 (index 1 after reset).
+  Episode: success in 78 environment steps, 78 policy calls (1.0 steps per call), 56.12 s: policy
+  53.06, simulator 2.91, processing 0.14; 680.31 ms per policy call.
+- Notes: one episode, and the first policy call includes CUDA start-up, so the timing is indicative;
+  the throughput pilot measures properly. Policy time is 95% of the episode at n_action_steps = 1.
+  Copied from Owen's terminal output by hand.
