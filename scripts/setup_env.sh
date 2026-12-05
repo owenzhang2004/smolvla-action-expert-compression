@@ -2,16 +2,17 @@
 # Build the HPC environment: conda inside an Apptainer overlay, then the pinned LeRobot (with the
 # SmolVLA and LIBERO extras) and this package. Follows NYU's "Apptainer with conda" guide.
 #
-# UNTESTED DRAFT (Dec 2): written from the guide and Owen's course notes, not yet run on the cluster.
-# When it works, copy the commands that actually worked into env/pins.md ("HPC setup").
+# Draft (Dec 2), first run on NYU Cloud Bursting Dec 5 (see HANDOFF traps). Run it in an OOD JupyterLab
+# terminal on a CPU session (partition n2c48m24): that terminal is on the compute node itself and has
+# `singularity`. Code Server's terminal (inside a container) and OOD's login shell do not work. From the
+# repository root:
 #
-# Run on a CPU compute node (partition n2c48m24), not the login node, from the repository root:
-#
-#   ls /share/apps/images                      # pick a CUDA image, then:
-#   SIF=/share/apps/images/<cuda-image>.sif bash scripts/setup_env.sh
+#   SIF=/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif bash scripts/setup_env.sh
 #
 # Optional variables: ENV_DIR (default /scratch/$USER/aec/env), OVERLAY_SRC (which empty overlay to
-# copy), FAKEROOT=1 (adds --fakeroot, if the cluster needs it to write the overlay).
+# copy), FAKEROOT=1 (adds --fakeroot). Do not set FAKEROOT on Cloud Bursting: with it, singularity fails
+# on a missing /tmp/singularity-cache-$USER; without it the overlay mounts read-write (Dec 5). NYU's
+# guide uses --fakeroot on Torch.
 #
 # The script is safe to re-run: it keeps an existing overlay and an existing conda, and reinstalls
 # the Python packages.
@@ -64,11 +65,12 @@ print("lerobot", version("lerobot"), "commit", url.get("vcs_info", {}).get("comm
 print("torch", torch.__version__, "cuda build", torch.version.cuda)
 EOF
 
-    # CPU tests, including the decision-noise test, which needs torch and so cannot run in a web session.
-    python -m pytest
-
+    # Freeze first, so the package list exists even if a test fails (Dec 5).
     pip freeze > env/freeze-hpc.txt
     echo "Wrote env/freeze-hpc.txt. Commit it once the smoke test passes."
+
+    # CPU tests, including the decision-noise test, which needs torch and so cannot run in a web session.
+    python -m pytest
     exit 0
 fi
 
@@ -101,6 +103,11 @@ if [[ ! -f "$OVERLAY" ]]; then
     cp "$OVERLAY_SRC" "$OVERLAY.gz"
     gunzip "$OVERLAY.gz"
 fi
+
+# The Jupyter session sets conda variables for /share/apps/pyenv/py3.9. Singularity passes them into the
+# container, where `conda install` then targets that read-only environment (Dec 5). Clear them.
+unset PYTHONPATH PYTHONHOME VIRTUAL_ENV
+for v in $(env | grep -oE '^(CONDA[A-Z_]*|_CE_[A-Z_]*)=' || true); do unset "${v%=}"; done
 
 FLAGS=()
 if [[ "${FAKEROOT:-0}" == "1" ]]; then

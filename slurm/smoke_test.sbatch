@@ -9,7 +9,8 @@
 #SBATCH --output=slurm-%x-%j.out
 
 # One headless LIBERO episode with the pinned checkpoint (HANDOFF task 1).
-# UNTESTED DRAFT (Dec 2). Submit from the repository root, after scripts/setup_env.sh:
+# Draft (Dec 2), fixed after the first NYU Cloud Bursting runs (Dec 5, jobs 57774 and 57838; see HANDOFF
+# traps). Submit from the repository root, in an OOD JupyterLab terminal, after scripts/setup_env.sh:
 #
 #   sbatch --export=ALL,SIF=/share/apps/images/<cuda-image>.sif slurm/smoke_test.sbatch
 #
@@ -33,9 +34,17 @@ cd "$REPO_DIR"
 echo "commit $(git rev-parse HEAD)  node $(hostname)  out $OUT"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 
+# Jupyter's conda variables (CONDA_PREFIX=/share/apps/pyenv/py3.9, ...) reach the job through
+# --export=ALL and would leak into the container.
+unset PYTHONPATH PYTHONHOME VIRTUAL_ENV
+for v in $(env | grep -oE '^(CONDA[A-Z_]*|_CE_[A-Z_]*)=' || true); do unset "${v%=}"; done
+
 # Headless rendering through EGL on the GPU; model and dataset caches on scratch, not in $HOME.
+# The CUDA image registers only Mesa with glvnd, whose device 0 cannot open /dev/dri/card0. --nv binds
+# NVIDIA's libEGL_nvidia.so.0; this file makes glvnd use it (verified Dec 5, job 57838).
 export MUJOCO_GL=egl
 export PYOPENGL_PLATFORM=egl
+export __EGL_VENDOR_LIBRARY_FILENAMES="$REPO_DIR/env/egl_vendor_nvidia.json"
 export HF_HOME="/scratch/$USER/hf"
 
 # `yes N` answers LIBERO's first-import question about a custom dataset path, if it asks one.

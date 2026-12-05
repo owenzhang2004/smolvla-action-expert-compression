@@ -69,20 +69,23 @@ initial-state fix (`git merge-base --is-ancestor 5eba4ce d490e47`) are logged (D
 `env/freeze-hpc.txt` is committed and `env/pins.md`'s "HPC setup" section is replaced by the commands that
 worked; `results/LOG.md` has an entry.
 
-**How to run task 1** (untested drafts, written Dec 2 against LeRobot 0.7.0's API; expect to fix
-things on the first run and commit the fixes):
+**How to run task 1** (what worked on NYU Cloud Bursting, Dec 5; the environment is already built at
+`/scratch/oz2048/aec/env/aec.ext3`):
 
 ```bash
-# OOD Jupyter terminal, on a CPU compute node (partition n2c48m24), from the repository root
-ls /share/apps/overlay-fs-ext3 /share/apps/images
-SIF=/share/apps/images/<cuda-image>.sif bash scripts/setup_env.sh      # builds /scratch/$USER/aec/env/aec.ext3
-sbatch --export=ALL,SIF=/share/apps/images/<cuda-image>.sif slurm/smoke_test.sbatch
-cat /scratch/$USER/aec/smoke/<job id>/summary.json                     # ends the log with SMOKE TEST PASSED / FAILED
+# OOD → Interactive Apps → Jupyter (JupyterLab, 0 GPUs, account csci_ga_3033-2026fa, partition n2c48m24)
+# → Terminal. Clone or pull the repository under /scratch/$USER, then from its root:
+SIF=/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif
+bash scripts/setup_env.sh                    # only to (re)build; no FAKEROOT on this cluster
+sbatch --export=ALL,SIF=$SIF slurm/smoke_test.sbatch
+squeue -u $USER                              # PD waiting, CF node booting (minutes), R running
+tail -n 60 slurm-aec-smoke-<job id>.out      # ends with SMOKE TEST PASSED / FAILED
 ```
 
 `scripts/smoke_test.py` follows `lerobot-eval`'s loop and adds per-decision noise from
-`aec.eval.noise.decision_noise` (tested on CPU in `tests/test_noise.py`). If rendering fails, the usual
-causes are a container image without EGL libraries or a missing `--nv`.
+`aec.eval.noise.decision_noise` (tested on CPU in `tests/test_noise.py`). Status Dec 5: the environment
+builds, the model loads, EGL renders on the A100 with the vendor file, and `env.reset()` passes; the
+first full episode is the next run.
 
 ### 2. Loaded-model manifest (HPC)
 
@@ -155,13 +158,14 @@ cannot measure timing, and software rendering may need extra system libraries.
   for `/share/apps/pyenv/py3.9`, which leak into the container, so `conda install` targets that
   read-only environment: unset `CONDA*`, `_CE_*`, `PYTHONPATH`, `PYTHONHOME`, `VIRTUAL_ENV` before
   installing. GPU nodes are cloud machines: `CF` (configuring) for several minutes, and one boot
-  failed and was retried on another node. Proposed for `scripts/` (owned by the cloud session): drop
-  the FAKEROOT advice and clear those variables in the script or start the container with `--cleanenv`.
+  failed and was retried on another node. Applied Dec 5 with Owen's approval: `setup_env.sh` and
+  `smoke_test.sbatch` clear those variables, and `setup_env.sh` advises against FAKEROOT here.
 - **Headless rendering needs NVIDIA's EGL vendor file (Verified, job 57838).** The CUDA image registers
   only Mesa with glvnd, so EGL's device 0 is Mesa on `/dev/dri/card0` (permission denied) and robosuite
   fails with "Cannot initialize a EGL device display". `--nv` already binds `libEGL_nvidia.so.0`; set
   `__EGL_VENDOR_LIBRARY_FILENAMES` to a JSON `{"file_format_version":"1.0.0","ICD":{"library_path":
-  "libEGL_nvidia.so.0"}}` and EGL sees one device, the A100. Every GPU job that renders needs this.
+  "libEGL_nvidia.so.0"}}` and EGL sees one device, the A100. Every GPU job that renders needs this: the
+  file is `env/egl_vendor_nvidia.json`, and `slurm/smoke_test.sbatch` sets the variable.
 
 ## Open items
 

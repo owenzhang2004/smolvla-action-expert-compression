@@ -14,7 +14,8 @@ It checks and records:
   5. seconds per episode and where they go.
 
 Writes summary.json to --out (on scratch; never committed by a job) and exits non-zero if a check fails.
-Written against LeRobot 0.7.0's public API; not yet run at the pinned commit.
+Written against LeRobot 0.7.0's public API. At the pinned commit on NYU HPC (Dec 5) it ran up to and
+through env.reset(); the end-to-end run is still pending.
 
     python scripts/smoke_test.py --out /scratch/$USER/aec/smoke/manual
 """
@@ -210,7 +211,13 @@ def main() -> int:
         if args.max_steps is not None:
             max_steps = min(max_steps, args.max_steps)
         report["max_steps"] = int(max_steps)
-        report["init_state_id_after_reset"] = int(env.call("init_state_id")[0])
+        # LeRobot's LocalVectorEnv.call() exposes only a few attributes (sim/local_vector_env.py:362-376 at
+        # the pin), so read the LIBERO env itself. Its reset() uses init_state_id, then adds the reset
+        # stride (n_envs) to it (sim/integrations/libero.py:380-382), so the state used is one stride back.
+        libero_env = env._envs[0]
+        attr = getattr(libero_env, "get_wrapper_attr", lambda name: getattr(libero_env, name))
+        report["init_state_id_after_reset"] = int(attr("init_state_id"))
+        report["init_state_id_used"] = int(attr("init_state_id")) - int(attr("_reset_stride"))
 
         # --- noise check: same noise, same action; different noise, different action -------------
         batch = prepare(raw_observation)
