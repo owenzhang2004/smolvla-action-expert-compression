@@ -36,6 +36,26 @@ def test_relative_error_definition():
     assert ewe.relative_error({"a": w["a"]}, approx) == pytest.approx(4 / 5)
 
 
+def test_per_matrix_errors_by_hand():
+    t = torch.tensor
+    w = {"gate": t([[3.0, 4.0]]), "up": t([[1.0, 0.0]]), "down": t([[0.0, 2.0]])}
+    approx = {"gate": t([[3.0, 0.0]]), "up": t([[1.0, 0.0]]), "down": t([[0.0, 1.0]])}
+    errors = ewe._errors(w, approx)
+    assert errors["gate"] == pytest.approx(4 / 5)
+    assert errors["up"] == 0.0
+    assert errors["down"] == pytest.approx(1 / 2)
+    assert errors["block"] == pytest.approx((17 / 30) ** 0.5)  # (16 + 0 + 1) / (25 + 1 + 4)
+
+
+def test_load_layers_refuses_a_file_the_manifest_does_not_describe(tmp_path):
+    from safetensors.torch import save_file
+
+    path = tmp_path / "other.safetensors"
+    save_file({"x": torch.zeros(2)}, str(path))
+    with pytest.raises(RuntimeError):
+        ewe.load_layers(path)
+
+
 def test_svd_floor_is_eckart_young():
     ws = ewe.gaussian_mlp(seed=1)
     for rank in (0, 99, 480):

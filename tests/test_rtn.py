@@ -108,6 +108,13 @@ def test_zero_group_and_input_untouched():
     assert torch.all(deq[:, :120] == 0)
 
 
+def test_partial_byte_rounds_up():
+    """15 weights x 3 bits = 45 bits -> 6 bytes, plus 3 bf16 scales = 12 bytes. The expert's shapes always
+    fill whole bytes, so only an odd shape shows whether storage.py and the packer round up."""
+    assert quant_bytes(3, 5, 3, 5) == 12
+    assert quantize_rtn(weight(3, 5), 3, 5).nbytes == 12
+
+
 def test_rejects_group_that_does_not_divide():
     with pytest.raises(ValueError):
         quantize_rtn(weight(F, E), 4, 128)

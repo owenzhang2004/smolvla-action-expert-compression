@@ -1,9 +1,11 @@
 """Header-only manifest: the committed file shows the shapes the design assumes (ledger A17)."""
 
 import json
+import struct
 
 import pytest
 
+import aec.manifest as man
 from aec.manifest import (
     REVISION,
     build_manifest,
@@ -66,6 +68,14 @@ def test_dtypes(layers):
         kv = "F32" if layer_kind(layer) == "cross" else "BF16"
         expected = {"gate": "BF16", "up": "BF16", "down": "BF16", "q": "BF16", "o": "BF16", "k": kv, "v": kv}
         assert {k: r.dtype for k, r in layer.items()} == expected
+
+
+def test_fetch_header_reads_exactly_the_header(monkeypatch):
+    """A fake file served by byte range (inclusive end, as HTTP does): 8-byte length, header, then data."""
+    header = json.dumps({"x": {"dtype": "F32", "shape": [2], "data_offsets": [0, 8]}}).encode()
+    blob = struct.pack("<Q", len(header)) + header + bytes(8)
+    monkeypatch.setattr(man, "_range", lambda start, end: blob[start : end + 1])
+    assert fetch_header() == header
 
 
 @pytest.mark.network

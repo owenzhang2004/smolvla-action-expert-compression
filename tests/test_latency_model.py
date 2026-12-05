@@ -62,7 +62,22 @@ def test_thor_break_even_ranks():
     assert model.max_rank_faster_than_quant(m, hw(THOR_BW, 2)) is None
 
 
-def test_break_even_is_strict():
-    m, h = model.MLPBlock(), hw(THOR_BW, 1)
+@pytest.mark.parametrize("efficiency", [1.0, 0.7])
+def test_break_even_is_strict(efficiency):
+    m = model.MLPBlock()
+    h = model.Hardware(bandwidth_Bps=THOR_BW, t_launch_s=1e-6, efficiency=efficiency)
     r = model.max_rank_faster_than_quant(m, h)
     assert model.latency_svd(r, m, h) < model.latency_quant(m, h) <= model.latency_svd(r + 1, m, h)
+
+
+def test_rank_is_strictly_below_an_exact_bound():
+    m = model.MLPBlock()
+    assert model.bytes_per_rank(m) == 9600  # 2 bytes x (2 x 480 + 3 x 1280)
+    assert model._max_rank_below(5 * 9600, m) == 4  # rank 5 would tie, not beat
+
+
+def test_per_channel_scales():
+    """One scale per output row: gate 1280 rows, up 1280, down 480."""
+    m = model.MLPBlock(scale_layout="per-channel")
+    assert model.n_scales(m) == 3040
+    assert model.bytes_quant(m) == 3 * 480 * 1280 // 2 + 3040 * 2
