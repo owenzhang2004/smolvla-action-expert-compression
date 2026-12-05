@@ -6,7 +6,7 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
 ## Where things stand
 
 - **Presentation Dec 16, project complete before it; report Dec 20.** Behind schedule: the Dec 2–4 HPC
-  tasks finished on Dec 5 (task 1 only).
+  task 1 finished on Dec 5.
 - **Smoke test PASSED on HPC (Dec 5, job 57867, commit 957f020, `results/LOG.md`).** One LIBERO-Spatial
   episode, eager, 256 px, pinned LeRobot and checkpoint: success in 78 steps, 78 policy calls (H = 1,
   ledger A4 now Verified at runtime), 56.12 s of which policy 53.06 s, 680 ms per policy call (one
@@ -62,8 +62,8 @@ with `--fakeroot` on Torch, so run `setup_env.sh` with `FAKEROOT=1` unless the f
 remove any `conda initialize` block from `~/.bashrc` first; login nodes have 2 GB of memory, so install
 on a compute node.
 
-**Status Dec 5: done except** replacing `env/pins.md`'s "HPC setup" section with the commands that worked
-and the `git merge-base --is-ancestor 5eba4ce d490e47` check (D19). Original criteria:
+**Status Dec 5: done.** `env/pins.md` "HPC setup" holds the commands that worked; the pin contains the
+init-state fix 5eba4ce (D19, checked with GitHub's compare API). Original criteria:
 Done when: one LIBERO episode completes in the container with `MUJOCO_GL=egl` at the pinned LeRobot and
 checkpoint; the snapshot directory confirms revision `6721902b…` (A18); policy calls per environment step
 are counted (expected 1, A4); the same noise through `select_action(noise=...)` reproduces the action and

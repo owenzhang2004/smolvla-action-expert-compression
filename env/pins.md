@@ -16,50 +16,32 @@ compression and nothing else.
 
 The checkpoint is public and not gated, so downloading it needs no Hugging Face token.
 
-## HPC setup (untested draft)
+## HPC setup (worked Dec 5, NYU Cloud Bursting)
 
-Nothing below has been run. `scripts/setup_env.sh` and `slurm/smoke_test.sbatch` (untested drafts, Dec 2)
-automate these steps; the first working run replaces this section with the commands that actually worked.
+These are the commands that built the environment and passed the smoke test (job 57867, commit 957f020,
+`results/LOG.md`). Traps and their causes are in `docs/HANDOFF.md` ("Traps").
 
-Known from Owen (confirm on the cluster): NYU HPC Cloud Bursting through Open OnDemand, Slurm account
-`csci_ga_3033-2026fa`, A100 40GB partitions, conda inside a Singularity/Apptainer overlay.
-
-```bash
-# inside the container / overlay, in a fresh Python >= 3.12 environment
-pip install -r env/requirements-hpc.txt
-pip install -e ".[dev]"
-python -c "import lerobot; print(lerobot.__version__)"     # expect 0.7.1
-pip freeze > env/freeze-hpc.txt                            # commit this file
-
-# headless rendering (LeRobot's LIBERO docs)
-export MUJOCO_GL=egl
-```
-
-Download the checkpoint at the pinned revision and check it is the one recorded above:
-
-```python
-from huggingface_hub import snapshot_download
-
-path = snapshot_download(
-    "HuggingFaceVLA/smolvla_libero",
-    revision="6721902bc4d61e50a3bfdb11dfb4cb626f05d102",
-)
-print(path)  # the snapshot directory name is the revision hash
-```
-
-Smoke test, one episode of one task (flags from LeRobot's `docs/source/libero.mdx` at the pinned commit;
-the exact combination is untested):
+- Access: Open OnDemand (https://ood.burst.hpc.nyu.edu/, NYU VPN off campus) → Interactive Apps →
+  Jupyter (JupyterLab, 0 GPUs, account `csci_ga_3033-2026fa`, partition `n2c48m24`) → Terminal. That
+  terminal is on the compute node and has `singularity` (no `apptainer`), `sbatch` and `git`. Code
+  Server's terminal and OOD's Files → Open in Terminal do not work.
+- Image: `/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif`. Overlay:
+  `/scratch/$USER/aec/env/aec.ext3`, copied from `/share/apps/overlay-fs-ext3/overlay-15GB-500K.ext3.gz`.
+- GPU: `c12m85-a100-1`, A100-SXM4-40GB, driver 610.43.02. Installed: torch 2.15.0+cu132, mujoco 3.8.1,
+  robosuite 1.4.0, hf_libero 0.1.5; full list in `env/freeze-hpc.txt`.
 
 ```bash
-lerobot-eval \
-  --policy.path="$CKPT_DIR" \
-  --env.type=libero \
-  --env.task=libero_spatial \
-  --env.task_ids='[0]' \
-  --eval.batch_size=1 \
-  --eval.n_episodes=1 \
-  --seed=0
+cd /scratch/$USER && git clone https://github.com/owenzhang2004/smolvla-action-expert-compression.git
+cd smolvla-action-expert-compression
+SIF=/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif
+bash scripts/setup_env.sh                               # once; no FAKEROOT on this cluster
+sbatch --export=ALL,SIF=$SIF slurm/smoke_test.sbatch    # one A100, about 10 min incl. node boot
 ```
+
+Every job that renders sets `MUJOCO_GL=egl`, `PYOPENGL_PLATFORM=egl` and
+`__EGL_VENDOR_LIBRARY_FILENAMES=<repo>/env/egl_vendor_nvidia.json`, and starts the container with `--nv`
+and the overlay `:ro` (as `slurm/smoke_test.sbatch` does). The checkpoint is downloaded at the pinned
+revision into `HF_HOME=/scratch/$USER/hf`; LIBERO's assets go to `~/.cache/libero/assets` on first use.
 
 ## Open questions for NYU HPC
 
@@ -67,4 +49,5 @@ lerobot-eval \
 - Is a job that runs several simulator environments on one GPU billed per GPU-hour?
 - What is the scratch purge policy? Per-episode outputs live on scratch, so summaries must be copied off
   promptly.
-- Exact partition names and whether building or pulling an Apptainer image is allowed on the bursting nodes.
+- Whether building or pulling an Apptainer image is allowed on the bursting nodes (partition names are
+  confirmed above).
