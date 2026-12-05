@@ -164,7 +164,8 @@ cannot measure timing, and software rendering may need extra system libraries.
 | --- | --- | --- |
 | Do course GPU-hours expire at term end? Is a 2-GPU job billed per GPU-hour? | Owen asks NYU HPC | Sizing episodes per arm |
 | Scratch purge policy | Owen asks NYU HPC | Where run outputs live |
-| Do `/share/apps/overlay-fs-ext3` and `/share/apps/images` exist on Cloud Bursting nodes? Which CUDA image? | Owen, first OOD session | Task 1 |
+| Resolved Dec 5: both exist on Cloud Bursting; image `cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif`; A100 driver 610.43.02 (job 57774 log) | — | Task 1 |
+| **Unpinned download (found Dec 5, job 57774 log):** building the policy prints `Loading HuggingFaceTB/SmolVLM2-500M-Instruct weights`. At the pin, `smolvlm_with_expert.py:90-101` downloads that repo's weights (overwritten by the checkpoint, Hypothesis until task 2) and its `AutoProcessor`, and `processor_smolvla.py:70` takes the tokenizer from it, all at the repo's latest revision, not a pinned one | Pin its revision (e.g. pre-download at a fixed revision into `HF_HOME`) before R0 | Same tokenizer and processor in every arm and every run |
 | Which LIBERO suites the checkpoint was trained on (Unverified, ledger A19) | Read the model card at download | Calibration data comes from suites other than the evaluated one (§3.1) |
 | Config values were read through a fetch summary, not verbatim (ledger A17, A18). Shapes now Verified from the header; the loaded model and A17's row are still to do | Manifest task, loaded-model part | Everything in §2.1 |
 | Cross-attention K/V and the timestep path are F32 in the file: kept F32 at load? Which dense baseline for their bytes? | Loaded-model manifest | Byte accounting if attention is compressed (P1) |
