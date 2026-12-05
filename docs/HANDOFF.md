@@ -8,7 +8,7 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
 - **Presentation Dec 16, project complete before it; report Dec 20.** Behind schedule: the Dec 2–4 HPC
   tasks below have not started.
 - **Nothing has run on HPC, no model has been loaded through LeRobot, no episode has run.**
-- **Works on the laptop** (`.venv`, Python 3.12.0, torch 2.15.0;  CPU and 2 network tests pass):
+- **Works on the laptop** (`.venv`, Python 3.12.0, torch 2.15.0; 162 CPU and 2 network tests pass):
   byte arithmetic (`storage.py`), RTN and plain SVD (`rtn.py`, `svd.py`; stored bytes equal `storage.py`),
   whitened SVD (`whiten.py`, synthetic inputs only so far), per-decision noise (`eval/noise.py`),
   header-only manifest (`manifest.py`), power and latency scripts, pin consistency (`tests/test_pins.py`).
