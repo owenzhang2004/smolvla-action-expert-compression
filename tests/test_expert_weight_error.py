@@ -104,11 +104,15 @@ def test_committed_table_is_generated_from_json(committed):
 
 
 def test_gaussian_control_reproduces(committed):
+    """The committed numbers were made on macOS arm64. On NYU HPC (Linux x86_64, Dec 5) RTN at 8 bits
+    came out 2.3e-6 relative away (0.0064651 vs 0.0064651 at 5 significant digits; probably a few codes
+    rounding differently at exact ties), so cross-platform agreement is checked at 1e-4. The table
+    reports 3 decimals. Exact correctness of RTN is tested in tests/test_rtn.py."""
     fresh = json.loads(json.dumps(ewe.mlp_errors(ewe.gaussian_mlp())))
     for family in ("rtn", "svd"):
         for b in BITS:
             assert fresh[family][b]["block"] == pytest.approx(
-                committed["gaussian_control"][family][b]["block"], rel=1e-6
+                committed["gaussian_control"][family][b]["block"], rel=1e-4
             )
 
 
