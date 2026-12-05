@@ -6,6 +6,10 @@ once their episode lengths differ (ledger D15). So each decision's noise is gene
 through `select_action(noise=...)`.
 
 The noise is drawn on the CPU and moved to the device by the policy, so it does not depend on the GPU.
+
+One call is one key, for the whole tensor. With several environments in one batch, each row's noise
+would depend on how the batch was assembled. So the harness runs batch 1, or calls this once per
+environment (with that environment's episode index) and stacks the results.
 """
 
 import hashlib

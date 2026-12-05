@@ -35,6 +35,14 @@ def test_indices_are_not_interchangeable():
     assert len(seeds) == 4
 
 
+def test_keys_distinct_over_a_whole_evaluation():
+    """No two decisions share a key over 2 seeds x 10 episodes x 600 steps (above the 520-step cap).
+    A simple formula like seed*1000 + episode*100 + step would fail: (episode 0, step 100) and
+    (episode 1, step 0) would get the same noise."""
+    keys = [decision_seed(s, e, t) for s in range(2) for e in range(10) for t in range(600)]
+    assert len(set(keys)) == len(keys)
+
+
 def test_looks_standard_normal():
     x = decision_noise(0, 0, 0, (1, 500, 32))
     assert abs(x.mean().item()) < 0.05

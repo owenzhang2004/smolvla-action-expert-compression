@@ -5,7 +5,8 @@ Model (per block, per denoising step):
   W4A16  : t_q   = n_q   * t_launch + bytes_q / B
   SVD(r) : t_svd = n_svd * t_launch + r * bytes_per_rank / B
 with bytes_q = 3EF*w_bits/8 + (scale metadata) and
-bytes_per_rank = dtype_bytes * (2E + 3F)   (joint gate-up factors E x r, r x 2F; down factors F x r, r x E).
+bytes_per_rank = dtype_bytes * (2E + 3F)   (out x in: joint gate-up factors 2F x r and r x E;
+                                          down factors E x r and r x F).
 
 Scale metadata depends on the quantizer layout:
   "split"       groups of group_E along the hidden dim for gate and up, group_F along the
@@ -125,7 +126,8 @@ def rank_schedule(
     if per_step:
         return [min(r_max, int(r_max * K * x / tot)) if max(s) > 0 else r_max for x in s]
     sched = [min(full_rank, int(K * r_max * x / tot)) for x in s]
-    # re-distribute anything clipped by full_rank so the total stays <= K * r_max
+    # int() rounds down and min() only lowers entries, so the total is already <= K * r_max and this
+    # loop is a guard. Rank clipped by full_rank is not given to other steps.
     while sum(sched) > K * r_max:
         i = max(range(K), key=lambda j: sched[j])
         sched[i] -= 1
