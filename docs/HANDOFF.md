@@ -157,6 +157,11 @@ cannot measure timing, and software rendering may need extra system libraries.
   installing. GPU nodes are cloud machines: `CF` (configuring) for several minutes, and one boot
   failed and was retried on another node. Proposed for `scripts/` (owned by the cloud session): drop
   the FAKEROOT advice and clear those variables in the script or start the container with `--cleanenv`.
+- **Headless rendering needs NVIDIA's EGL vendor file (Verified, job 57838).** The CUDA image registers
+  only Mesa with glvnd, so EGL's device 0 is Mesa on `/dev/dri/card0` (permission denied) and robosuite
+  fails with "Cannot initialize a EGL device display". `--nv` already binds `libEGL_nvidia.so.0`; set
+  `__EGL_VENDOR_LIBRARY_FILENAMES` to a JSON `{"file_format_version":"1.0.0","ICD":{"library_path":
+  "libEGL_nvidia.so.0"}}` and EGL sees one device, the A100. Every GPU job that renders needs this.
 
 ## Open items
 

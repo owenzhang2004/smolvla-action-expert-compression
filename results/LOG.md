@@ -80,3 +80,23 @@ Template:
   a EGL device display" (headless rendering), so no episode ran.
 - Notes: the log's start (GPU driver, checkpoint download, policy load) was not yet read; an EGL
   diagnostic job is next. Copied from Owen's terminal output by hand; not re-run here.
+
+## 2026-12-05  EGL fix verified; smoke test now fails after reset (job 57838)
+- What: one A100 job (node b-19-79) that probes EGL without and with an NVIDIA vendor file, then runs
+  `scripts/smoke_test.py` if the probe passes. Job script written ad hoc on scratch
+  (`/scratch/oz2048/aec/egl_fix_smoke.sbatch`, not in the repo).
+- Command: `sbatch /scratch/oz2048/aec/egl_fix_smoke.sbatch`
+- Code: b819f08 (as printed by the job). Config: none.
+- Environment: as the previous entry; driver 610.43.02, `CUDA_VISIBLE_DEVICES=0`.
+- Outputs: `/scratch/oz2048/aec/egl-smoke-57838.out` (scratch). No summary.json.
+- Result: without the vendor file, glvnd lists only `50_mesa.json`; EGL sees 2 devices, device 0 fails
+  `eglInitialize` (Mesa, `/dev/dri/card0: Permission denied`), device 1 initializes; robosuite picks
+  device 0 (from `CUDA_VISIBLE_DEVICES`) and fails. `--nv` does bind `libEGL_nvidia.so.0`. With
+  `__EGL_VENDOR_LIBRARY_FILENAMES` pointing at a JSON whose ICD is `libEGL_nvidia.so.0`: 1 device,
+  initializes, "robosuite EGL context OK". The smoke test then passed `env.reset()` and failed at
+  `smoke_test.py:213`: `env.call("init_state_id")` raises "Environment attribute is not exposed"
+  (LeRobot's `LocalVectorEnv.call` exposes only `_max_episode_steps`, `task`, `task_description`,
+  `render`, `sim/local_vector_env.py:362-376` at the pin). No episode ran. 1 min 34 s.
+- Notes: device 1 without the fix is probably Mesa's software renderer (names not printed;
+  Hypothesis). LIBERO assets were cached from job 57774 (`~/.cache/libero/assets`). Copied from
+  Owen's terminal output by hand.
