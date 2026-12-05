@@ -8,7 +8,7 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
 - **Presentation Dec 16, project complete before it; report Dec 20.** Behind schedule: the Dec 2–4 HPC
   tasks below have not started.
 - **Nothing has run on HPC, no model has been loaded through LeRobot, no episode has run.**
-- **Works on the laptop** (`.venv`, Python 3.12.0, torch 2.15.0; 123 CPU and 2 network tests pass):
+- **Works on the laptop** (`.venv`, Python 3.12.0, torch 2.15.0; 155 CPU and 2 network tests pass):
   byte arithmetic (`storage.py`), RTN and plain SVD (`rtn.py`, `svd.py`; stored bytes equal `storage.py`),
   whitened SVD (`whiten.py`, synthetic inputs only so far), per-decision noise (`eval/noise.py`),
   header-only manifest (`manifest.py`), power and latency scripts, pin consistency (`tests/test_pins.py`).
@@ -16,8 +16,9 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   (even) / cross (odd); E = 480, F = 1280; Q 480→960, O 960→480; K, V 480→320 (self), 320→320 (cross);
   604,934,176 parameters, 96,696,800 in `lm_expert`. Cross-attention K/V, the timestep path and the
   action/state projections are stored **F32**; whether LeRobot keeps them F32 at load is open (the byte
-  points are MLP-only and all-BF16, so they are unaffected). Ledger A17 not yet updated (needs the loaded
-  model).
+  points are MLP-only and all-BF16, so they are unaffected). Re-checked Dec 4:
+  `huggingface_hub.get_safetensors_metadata` at the pinned revision gives the same 788 tensors, dtypes and
+  shapes. Ledger A17 not yet updated (needs the loaded model).
 - **Real-weight error (Verified, Dec 3, `analysis/outputs/expert_weight_error.txt`, commit dda5ca7):** mean
   MLP block error over 32 layers, RTN 0.554 / 0.223 / 0.104 / 0.025 / 0.006 at 2/3/4/6/8 bits; plain SVD at
   the matched ranks 0.886 / 0.838 / 0.792 / 0.703 / 0.617. An i.i.d. Gaussian control gives nearly the same
@@ -28,8 +29,11 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   `src/aec/compress/whiten.py` (whitened SVD, same bf16 factor bytes as plain SVD) with tests on synthetic
   inputs. Part 2, the real measurement, needs activations: see "In parallel" below.
 - **Untested drafts:** `scripts/setup_env.sh`, `slurm/smoke_test.sbatch`, `scripts/smoke_test.py` (written
-  against LeRobot 0.7.0; the pin is 0.7.1). No pilot script exists. Seconds per episode is unknown (the
-  schedule uses a 60 s placeholder).
+  against LeRobot 0.7.0; the pin is 0.7.1). Dec 4 (Verified, source read, not run): every LeRobot import in
+  `smoke_test.py` exists at the pinned commit, and `select_action(noise=...)`, `validate_checkpoint`,
+  `make_policy`, `make_pre_post_processors`, `LiberoEnvConfig` and the LIBERO wrapper's attributes match
+  how the script calls them; its loop matches `lerobot_eval.py` at the pin. No pilot script exists.
+  Seconds per episode is unknown (the schedule uses a 60 s placeholder).
 - **Dec 4 housekeeping** (no decision changed; record §5 round 14): latency model moved to
   `analysis/svd_rank_budget.py`; legacy 720/2048 run removed; toy harness and record §3.1/§3.3 archived.
 
@@ -97,6 +101,11 @@ episode (the harness needs this too).
 
 - Log per episode: success, environment steps, cap hit (280 Spatial, 520 LIBERO-10), seconds split into
   policy, simulator and reset.
+- Run one extra warm-up episode first and leave it out of the means (CUDA start-up and the first
+  render are one-off costs).
+- Record environments per process (1 unless the pilot also tries more; design §6.1 asks for any env
+  parallelism), and per job the time from start to the first episode (container, model load) and the
+  queue wait (`sacct -j <id> --format=Submit,Start,End`), since the full runs pay these per job.
 - Project GPU time: expected = episodes × mean seconds per episode; worst case = episodes × cap × seconds
   per step (failed episodes run to the cap).
 - Done when `results/LOG.md` has those numbers for both suites. Owen then confirms the suite (§6.2 suite
