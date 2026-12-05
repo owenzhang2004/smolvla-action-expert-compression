@@ -146,6 +146,17 @@ cannot measure timing, and software rendering may need extra system libraries.
 - **Cloud sessions' network access is an environment setting.** It blocked Hugging Face and arxiv.org
   until Owen opened it to all domains on Dec 2, and it can change. If a download fails with 403, check
   the network policy first.
+- **NYU Cloud Bursting (Dec 5, first HPC session; Verified by Owen's terminal output).** Only a
+  JupyterLab terminal works: OOD's Files → Open in Terminal drops the connection, and Code Server's
+  terminal runs inside its own container (`Singularity>`, no `singularity`, no `sbatch`). The Jupyter
+  terminal is on the compute node itself, with `/usr/bin/singularity` (no `apptainer`), `sbatch` and
+  `git`. Run `setup_env.sh` **without** `FAKEROOT=1`: with it, singularity fails on a missing
+  `/tmp/singularity-cache-$USER`; without it the overlay mounts read-write. Jupyter sets conda variables
+  for `/share/apps/pyenv/py3.9`, which leak into the container, so `conda install` targets that
+  read-only environment: unset `CONDA*`, `_CE_*`, `PYTHONPATH`, `PYTHONHOME`, `VIRTUAL_ENV` before
+  installing. GPU nodes are cloud machines: `CF` (configuring) for several minutes, and one boot
+  failed and was retried on another node. Proposed for `scripts/` (owned by the cloud session): drop
+  the FAKEROOT advice and clear those variables in the script or start the container with `--cleanenv`.
 
 ## Open items
 

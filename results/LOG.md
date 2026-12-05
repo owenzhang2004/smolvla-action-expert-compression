@@ -64,3 +64,19 @@ Template:
 - Outputs: `analysis/outputs/expert_weight_error.json`, `analysis/outputs/expert_weight_error.txt` (committed). Weights stay in the Hugging Face cache, not the repository.
 - Result (block error, mean over 32 layers, from the .txt): RTN 0.554 / 0.223 / 0.104 / 0.025 / 0.006 at 2/3/4/6/8 bits; SVD at the matched ranks 0.886 / 0.838 / 0.792 / 0.703 / 0.617. Layers differ by under 0.01. Gaussian control: RTN 0.548 / 0.236 / 0.110 / 0.026 / 0.006, SVD 0.892 / 0.844 / 0.798 / 0.708 / 0.622. bf16 factors add under 0.0001 over the Eckart–Young floor. Stored bytes equal `storage.py` at every point. Before the new test: 103 CPU tests and 1 network test pass on the laptop; after: 110 CPU and 2 network.
 - Notes: weight space only, which does not predict closed-loop success (§8, C25). The expert's MLP spectra are as flat as a random matrix's at these ranks, so at matched bytes plain SVD has 7.6× the relative error of RTN at 4 bits (0.792 / 0.104). Not covered: attention projections, the F32 tensors, activations. The laptop's default Anaconda Python is 3.11 without torch; the project `.venv` had a broken pip (repaired with `ensurepip`). The pre-commit hook needs the `.venv` on PATH.
+
+## 2026-12-05  First HPC session: environment built, smoke test fails at EGL rendering
+- What: `scripts/setup_env.sh` on a CPU node (NYU Cloud Bursting, OOD JupyterLab terminal, job 57694,
+  node b-10-17), then `slurm/smoke_test.sbatch` on one A100 (job 57774, node b-19-106).
+- Command: `SIF=/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif bash scripts/setup_env.sh`
+  (without FAKEROOT, conda variables unset; see HANDOFF traps); `sbatch --export=ALL,SIF=$SIF slurm/smoke_test.sbatch`
+- Code: b819f08 (environment and tests); smoke test at the same commit. Config: none.
+- Environment: image above, overlay `/scratch/oz2048/aec/env/aec.ext3`; LeRobot 0.7.1 at commit
+  d490e472 (printed by setup_env.sh); torch 2.15.0+cu132; mujoco 3.8.1; robosuite 1.4.0; hf_libero 0.1.5;
+  full list `env/freeze-hpc.txt` (174 lines, committed).
+- Outputs: `/scratch/oz2048/aec/setup.log`, `slurm-aec-smoke-57774.out` (scratch). No summary.json.
+- Result: CPU tests 161 of 162 at b819f08's parent (the Gaussian-control tolerance, fixed in b819f08),
+  then all pass. Smoke test FAILED after 7 min 39 s: `env.reset()` raised robosuite's "Cannot initialize
+  a EGL device display" (headless rendering), so no episode ran.
+- Notes: the log's start (GPU driver, checkpoint download, policy load) was not yet read; an EGL
+  diagnostic job is next. Copied from Owen's terminal output by hand; not re-run here.
