@@ -81,3 +81,25 @@ def test_fetch_header_reads_exactly_the_header(monkeypatch):
 @pytest.mark.network
 def test_remote_header_matches(manifest):
     assert build_manifest(fetch_header()) == manifest
+
+
+def test_diff_loaded_reports_every_kind_of_difference():
+    import torch
+
+    manifest = {"tensors": [["a", "BF16", [2, 3], 12], ["b", "F32", [4], 16], ["c", "BF16", [1], 2]]}
+    same = {
+        "a": torch.zeros(2, 3, dtype=torch.bfloat16),
+        "b": torch.zeros(4, dtype=torch.float32),
+        "c": torch.zeros(1, dtype=torch.bfloat16),
+    }
+    assert man.diff_loaded(same, manifest) == []
+    changed = {
+        "a": torch.zeros(3, 2, dtype=torch.bfloat16),  # shape
+        "b": torch.zeros(4, dtype=torch.bfloat16),  # dtype
+        "d": torch.zeros(1),  # extra; c is missing
+    }
+    diffs = man.diff_loaded(changed, manifest)
+    assert len(diffs) == 4
+    assert any(d.startswith("only in the file: c") for d in diffs)
+    assert any(d.startswith("only in the loaded model: d") for d in diffs)
+    assert any(d.startswith("a:") for d in diffs) and any(d.startswith("b:") for d in diffs)

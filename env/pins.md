@@ -8,6 +8,7 @@ compression and nothing else.
 | --- | --- | --- |
 | LeRobot | commit `d490e472a5d1a207cfe0255caaaf74b6d66e4656`, version 0.7.1, dated Nov 6, 2026 | Verified: fetched from GitHub on Nov 10, 2026 (ledger A20) |
 | Checkpoint | `HuggingFaceVLA/smolvla_libero` at revision `6721902bc4d61e50a3bfdb11dfb4cb626f05d102` (last modified 2025-09-17) | Read from the Hub API through a fetch summary on Nov 10, 2026 (ledger A18). **Confirm at first download** |
+| Backbone | `HuggingFaceTB/SmolVLM2-500M-Instruct` at revision `4cde9d208e19519c36917aa170fffc7e381aa0ad` (last modified 2026-11-13) | Verified: Hub API, Dec 6, 2026. LeRobot loads it from `main` without a revision, so `scripts/run_eval.py` refuses to run if the cache resolved `main` to anything else. Whether HPC's Dec 5 download is this revision is checked by the first evaluation job |
 | Python | 3.12 or newer | Verified: LeRobot's `requires-python` at the pinned commit |
 | torch | LeRobot allows `>=2.7,<2.16`. The exact version is whatever the first working HPC install resolves; record it in `env/freeze-hpc.txt` | The toy scripts and the `torch.compile` claims (ledger C24) used 2.15.0 |
 | transformers | 5.22.x, pulled in by `lerobot[smolvla]` | Verified: `pyproject.toml` at the pinned commit |

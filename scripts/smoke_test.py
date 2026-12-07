@@ -14,8 +14,7 @@ It checks and records:
   5. seconds per episode and where they go.
 
 Writes summary.json to --out (on scratch; never committed by a job) and exits non-zero if a check fails.
-Written against LeRobot 0.7.0's public API. At the pinned commit on NYU HPC (Dec 5) it ran up to and
-through env.reset(); the end-to-end run is still pending.
+It passed end to end at the pinned commit on NYU HPC on Dec 5 (job 57867, results/LOG.md).
 
     python scripts/smoke_test.py --out /scratch/$USER/aec/smoke/manual
 """

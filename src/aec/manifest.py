@@ -2,7 +2,8 @@
 
 A .safetensors file starts with an 8-byte little-endian length N, then N bytes of JSON mapping each
 tensor name to {dtype, shape, data_offsets}. Two HTTP range requests read it without downloading
-the weights. The loaded-model part (named_parameters on HPC) is a later task.
+the weights. `diff_loaded` compares a loaded model's state_dict with that header; scripts/run_eval.py
+calls it before every run.
 
     python -m aec.manifest    # writes analysis/outputs/manifest_header.json
 """
@@ -19,9 +20,14 @@ from pathlib import Path
 
 REPO = "HuggingFaceVLA/smolvla_libero"
 REVISION = "6721902bc4d61e50a3bfdb11dfb4cb626f05d102"  # env/pins.md
+# LeRobot builds the VLM, its processor and its tokenizer from this repo's main branch
+# (smolvlm_with_expert.py:90-101, processor_smolvla.py:70 at the pin); run_eval.py checks what it got.
+BACKBONE = "HuggingFaceTB/SmolVLM2-500M-Instruct"
+BACKBONE_REVISION = "4cde9d208e19519c36917aa170fffc7e381aa0ad"  # env/pins.md
 URL = f"https://huggingface.co/{REPO}/resolve/{REVISION}/model.safetensors"
 MANIFEST_PATH = Path(__file__).resolve().parents[2] / "analysis" / "outputs" / "manifest_header.json"
 
+# vlm_with_expert.lm_expert.layers.{layer_index}.{mlp, self_attn}.{gate,up,down,q,k,v,o}_proj.weight
 EXPERT_LAYER = re.compile(r"model\.vlm_with_expert\.lm_expert\.layers\.(\d+)\.\w+\.(\w+)_proj\.weight")
 # Outside lm_expert but on the action path.
 TIMESTEP_PATH = ("model.action_time_mlp_in.", "model.action_time_mlp_out.")
@@ -123,6 +129,24 @@ def load_manifest(path: Path = MANIFEST_PATH) -> dict:
 
 def records_from_manifest(manifest: dict) -> list[TensorRecord]:
     return [TensorRecord(n, d, tuple(s), b) for n, d, s, b in manifest["tensors"]]
+
+
+TORCH_DTYPE = {"BF16": "torch.bfloat16", "F32": "torch.float32"}
+
+
+def diff_loaded(state: dict, manifest: dict | None = None) -> list[str]:
+    """Differences between a loaded model's state_dict and the header manifest; empty if they agree.
+
+    Compares names, shapes and dtypes (not values): the facts the byte points rest on.
+    """
+    records = {r.name: r for r in records_from_manifest(manifest or load_manifest())}
+    diffs = [f"only in the file: {n}" for n in sorted(records.keys() - state.keys())]
+    diffs += [f"only in the loaded model: {n}" for n in sorted(state.keys() - records.keys())]
+    for name in sorted(records.keys() & state.keys()):
+        r, t = records[name], state[name]
+        if tuple(t.shape) != r.shape or str(t.dtype) != TORCH_DTYPE.get(r.dtype, r.dtype):
+            diffs.append(f"{name}: file {r.dtype} {r.shape}, loaded {t.dtype} {tuple(t.shape)}")
+    return diffs
 
 
 def write_manifest(manifest: dict, path: Path = MANIFEST_PATH) -> None:

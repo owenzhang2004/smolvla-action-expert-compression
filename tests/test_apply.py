@@ -1,0 +1,113 @@
+"""Compressed weights go into the model's own Linear layers, at storage.py's bytes."""
+
+from types import SimpleNamespace
+
+import pytest
+import torch
+
+from aec.compress.apply import compress_block, compress_expert, expert_mlps, parse_arm
+from aec.compress.storage import MLPDims, matched_rank, mlp_lowrank_bytes, mlp_quant_bytes
+
+D = MLPDims(E=16, F=48, group_E=4, group_F=8)
+
+
+def fake_policy(n_layers: int = 3, d: MLPDims = D, seed: int = 0):
+    """An object with the attribute path of the real policy's expert, in bf16 like the checkpoint."""
+    torch.manual_seed(seed)
+
+    def layer():
+        mlp = SimpleNamespace(
+            gate_proj=torch.nn.Linear(d.E, d.F, bias=False, dtype=torch.bfloat16),
+            up_proj=torch.nn.Linear(d.E, d.F, bias=False, dtype=torch.bfloat16),
+            down_proj=torch.nn.Linear(d.F, d.E, bias=False, dtype=torch.bfloat16),
+        )
+        return SimpleNamespace(mlp=mlp)
+
+    expert = SimpleNamespace(layers=[layer() for _ in range(n_layers)])
+    return SimpleNamespace(model=SimpleNamespace(vlm_with_expert=SimpleNamespace(lm_expert=expert)))
+
+
+def weights(policy):
+    return {(i, n): lin.weight.clone() for i, b in expert_mlps(policy).items() for n, lin in b.items()}
+
+
+def test_parse_arm():
+    assert parse_arm("r0") == ("none", None)
+    assert parse_arm("rtn4") == ("rtn", 4)
+    assert parse_arm("svd-w8") == ("svd", 8)
+    for bad in ("", "rtn", "svd4", "gptq4", "rtn4 "):
+        with pytest.raises(ValueError):
+            parse_arm(bad)
+
+
+def test_r0_changes_nothing():
+    policy = fake_policy()
+    before = weights(policy)
+    report = compress_expert(policy, "r0", D)
+    assert report["method"] == "none"
+    assert all(torch.equal(before[k], w) for k, w in weights(policy).items())
+
+
+@pytest.mark.parametrize("arm", ["rtn2", "rtn4", "svd-w4", "svd-w8"])
+def test_every_block_is_replaced_at_the_stored_bytes(arm):
+    policy = fake_policy()
+    before = weights(policy)
+    report = compress_expert(policy, arm, D)
+    method, bits = parse_arm(arm)
+    expected = mlp_quant_bytes(D, bits) if method == "rtn" else mlp_lowrank_bytes(D, matched_rank(D, bits))
+    assert report["bytes_per_block"] == expected
+    assert report["layers"] == 3
+    after = weights(policy)
+    assert all(not torch.equal(before[k], after[k]) for k in before)  # all 9 matrices, none skipped
+    assert all(after[k].dtype == torch.bfloat16 and after[k].shape == before[k].shape for k in before)
+    assert 0 < report["relative_weight_error"] < 1
+
+
+def test_weights_are_the_compressors_reconstruction():
+    policy = fake_policy(n_layers=1)
+    ws = {n: lin.weight.clone() for n, lin in expert_mlps(policy)[0].items()}
+    approx, _ = compress_block(ws, "rtn", 4, D)
+    compress_expert(policy, "rtn4", D)
+    for n, lin in expert_mlps(policy)[0].items():
+        assert torch.equal(lin.weight, approx[n].to(torch.bfloat16))
+
+
+def test_svd_weights_have_the_matched_rank():
+    policy = fake_policy(n_layers=1)
+    report = compress_expert(policy, "svd-w4", D)
+    block = expert_mlps(policy)[0]
+    joint = torch.cat([block["gate"].weight, block["up"].weight]).double()
+    s = torch.linalg.svdvals(joint)
+    assert report["rank"] == matched_rank(D, 4)
+    # Rank r up to the bf16 rounding of the product: the tail is tiny next to the kept values.
+    assert s[report["rank"]] < 0.02 * s[0]
+    assert s[report["rank"] - 1] > 10 * s[report["rank"]]
+
+
+def test_error_falls_with_bits():
+    errors = [compress_expert(fake_policy(), f"rtn{b}", D)["relative_weight_error"] for b in (2, 4, 8)]
+    assert errors[0] > errors[1] > errors[2]
+
+
+def test_wrong_shapes_are_refused():
+    with pytest.raises(ValueError, match="MLP shapes"):
+        compress_expert(fake_policy(), "rtn4", MLPDims())  # real dims against the small fake
+
+
+@pytest.mark.network
+def test_real_policy_matches_the_offline_weight_error():
+    """On the pinned checkpoint, the applied error equals analysis/outputs/expert_weight_error.json's."""
+    import json
+    from pathlib import Path
+
+    from lerobot.policies.smolvla.modeling_smolvla import SmolVLAPolicy
+
+    from aec.manifest import REPO, REVISION
+
+    out = Path(__file__).resolve().parents[1] / "analysis" / "outputs" / "expert_weight_error.json"
+    layers = json.loads(out.read_text())["layers"]
+    policy = SmolVLAPolicy.from_pretrained(REPO, revision=REVISION)
+    report = compress_expert(policy, "rtn4")
+    assert report["layers"] == 32 and report["bytes_per_block"] == 951_680
+    mean = sum(lay["rtn"]["4"]["block"] for lay in layers.values()) / len(layers)
+    assert report["relative_weight_error"] == pytest.approx(mean, rel=0.02)

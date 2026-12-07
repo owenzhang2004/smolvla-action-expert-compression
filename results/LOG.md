@@ -120,3 +120,22 @@ Template:
 - Notes: one episode, and the first policy call includes CUDA start-up, so the timing is indicative;
   the throughput pilot measures properly. Policy time is 95% of the episode at n_action_steps = 1.
   Copied from Owen's terminal output by hand.
+
+## 2026-12-06  Loaded-model check and compression applied to the real policy (laptop, no episodes)
+- What: the pinned policy loaded with LeRobot on the laptop, compared with the header manifest and the
+  file; RTN-4 and SVD-W4 applied in place with `aec.compress.apply`.
+- Command: `SmolVLAPolicy.from_pretrained(REPO, revision=REVISION)`, then `aec.manifest.diff_loaded`,
+  a value comparison against `model.safetensors`, and `compress_expert(policy, arm)`; repeatable as
+  `python -m pytest -m network tests/test_apply.py` (the RTN-4 part).
+- Code: the commit that adds `src/aec/compress/apply.py`. Config: none.
+- Environment: MacBook (MPS), Python 3.12.0, torch 2.15.0, LeRobot d490e47, checkpoint 6721902b,
+  backbone SmolVLM2-500M-Instruct 4cde9d20 (what `main` resolved to on Dec 6).
+- Outputs: none saved; printed values below.
+- Result: 788 tensors, no name, shape or dtype difference from the header; 0 of 788 loaded tensors
+  differ in value from the file (so the checkpoint overwrites the backbone download; 746 bf16 and 42
+  F32 kept). RTN-4: 32 blocks, 951,680 B per block, relative weight error 0.1042 (offline mean
+  0.1042). SVD-W4: rank 99, 950,400 B per block, 0.7922 (offline mean 0.7922).
+- Notes: loaded with `from_pretrained`, not `make_policy` with a LIBERO config (no LIBERO on macOS);
+  the HPC smoke test loaded the same parameter count and dtypes through `make_policy`, and
+  `scripts/run_eval.py` repeats the manifest check on HPC. No forward pass or episode was run: the
+  simulator half of `run_eval.py` is untested until the pilot.

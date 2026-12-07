@@ -43,7 +43,7 @@ The Claude Doc the design came from is frozen. Do not treat it as current and do
 - Python 3.12 or newer.
 
 The model facts the design rests on (expert hidden 480, intermediate 1280, 32 layers) are confirmed from the
-checkpoint's safetensors header (`analysis/outputs/manifest_header.json`, Dec 2), not yet from a loaded model.
+checkpoint's safetensors header (`analysis/outputs/manifest_header.json`, Dec 2) and from the loaded model (Dec 6).
 
 ## Rules
 
@@ -89,8 +89,7 @@ python analysis/svd_rank_budget.py                  # two-term latency model at 
 ```
 
 There is no GPU and no LIBERO in a laptop or web session (LIBERO is Linux-only, ledger A20). Anything that
-loads the checkpoint or runs an episode runs on NYU HPC; see `env/pins.md` for the setup, which is still
-an untested draft.
+loads the checkpoint or runs an episode runs on NYU HPC; see `env/pins.md` for the setup.
 
 ## Layout
 
@@ -102,9 +101,11 @@ src/aec/                  the package ("action expert compression")
   compress/storage.py     byte arithmetic for matched-bytes points
   compress/rtn.py, svd.py RTN quantization and plain truncated SVD
   compress/whiten.py      activation-whitened SVD (P2); same factor bytes as plain SVD
+  compress/apply.py       puts RTN / SVD weights into the loaded policy (arms r0, rtn<b>, svd-w<b>)
   manifest.py             checkpoint tensors from the safetensors header (`python -m aec.manifest`)
   eval/noise.py           flow noise per decision from (seed, episode, step)
-scripts/                  setup_env.sh (HPC environment), smoke_test.py (one headless episode)
+  eval/harness.py         paired evaluation: episode identity, rollout loop, resumable records
+scripts/                  setup_env.sh (HPC environment), smoke_test.py (one episode), run_eval.py (an arm)
 slurm/                    job scripts; outputs go to scratch
 tests/                    one test file per checklist item; CPU by default
 analysis/                 scripts that produce committed numbers, outputs in analysis/outputs/
@@ -114,8 +115,8 @@ analysis/                 scripts that produce committed numbers, outputs in ana
 results/LOG.md            append-only run log
 ```
 
-Planned, created by the task that needs each one: the loaded-model part of `src/aec/manifest.py`,
-the rest of `src/aec/eval/` (paired evaluation harness), `src/aec/compress/{gptq,importance_svd}.py`,
+Planned, created by the task that needs each one: the paired-bootstrap analysis,
+`src/aec/compress/{gptq,importance_svd}.py`,
 `src/aec/inference/` and `src/aec/bench/` (latency, later), `arms/` (one YAML per configuration).
 
 ## Keeping the documents current

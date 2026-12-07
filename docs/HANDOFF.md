@@ -22,7 +22,10 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   action/state projections are stored **F32**; whether LeRobot keeps them F32 at load is open (the byte
   points are MLP-only and all-BF16, so they are unaffected). Re-checked Dec 4:
   `huggingface_hub.get_safetensors_metadata` at the pinned revision gives the same 788 tensors, dtypes and
-  shapes. Ledger A17 not yet updated (needs the loaded model).
+  shapes. **Loaded model (Verified, Dec 6, laptop, `results/LOG.md`):** same 788 names, shapes and dtypes,
+  and every loaded value equals the file's, so the checkpoint overwrites the SmolVLM2 download and
+  cross-attention K/V stay F32. Ledger A17 updated. `scripts/run_eval.py` repeats the name, shape and
+  dtype check on HPC before every run.
 - **Real-weight error (Verified, Dec 3, `analysis/outputs/expert_weight_error.txt`, commit dda5ca7):** mean
   MLP block error over 32 layers, RTN 0.554 / 0.223 / 0.104 / 0.025 / 0.006 at 2/3/4/6/8 bits; plain SVD at
   the matched ranks 0.886 / 0.838 / 0.792 / 0.703 / 0.617. An i.i.d. Gaussian control gives nearly the same
@@ -33,7 +36,7 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   `src/aec/compress/whiten.py` (whitened SVD, same bf16 factor bytes as plain SVD) with tests on synthetic
   inputs. Part 2, the real measurement, needs activations: see "In parallel" below.
 - **HPC scripts work** (`scripts/setup_env.sh`, `slurm/smoke_test.sbatch`, `scripts/smoke_test.py`),
-  after the Dec 5 fixes in the traps below. No pilot script exists. Seconds per episode: one data point
+  after the Dec 5 fixes in the traps below. The pilot is `scripts/run_eval.py` (task 2 below). Seconds per episode: one data point
   (56 s for a 78-step success); failed episodes run to the 280-step cap, so roughly 3.5 times longer
   at the same per-call time (Estimate). The schedule still uses a 60 s placeholder until the pilot.
 - **Dec 4 housekeeping** (no decision changed; record §5 round 14): latency model moved to
@@ -91,32 +94,44 @@ tail -n 60 slurm-aec-smoke-<job id>.out      # ends with SMOKE TEST PASSED / FAI
 builds, the model loads, EGL renders on the A100 with the vendor file, and `env.reset()` passes; the
 first full episode is the next run.
 
-### 2. Loaded-model manifest (HPC)
+### 2. Throughput pilot, then R0 stage 1 (HPC; the code is written, not yet run on HPC)
 
-Compare `named_parameters()` (names, shapes, dtypes after loading) with the committed header manifest.
-The smoke test already loads the model the way `lerobot-eval` does and logs the parameter count and
-dtypes; the per-tensor comparison is not written yet.
-**If anything differs, stop and report it**: the byte points, `tests/test_storage.py` and design §2.1 and §3
-rest on these numbers. Done when the test passes, ledger A17 says "Verified (loaded model)" with the
-commit, and the model card's training suites are read (A19).
+Written Dec 6: `src/aec/compress/apply.py` (arms `r0`, `rtn<bits>`, `svd-w<bits>`: expert MLP weights
+overwritten in place with their reconstruction, bytes checked against `storage.py`),
+`src/aec/eval/harness.py` (episode identity, rollout loop, resumable JSONL, Wilson summary),
+`scripts/run_eval.py` and `slurm/eval.sbatch`. Tested on the laptop: CPU tests, and on the real
+checkpoint the applied error equals the offline one (RTN-4 0.1042, SVD rank 99 0.7922).
+**Not verified: the simulator half of `run_eval.py`** (LIBERO is Linux-only): setting
+`init_state_id` before `env.reset()`, one environment per task, timing. The pilot is its first run.
 
-### 3. Throughput pilot (HPC)
+```bash
+cd /scratch/$USER/smolvla-action-expert-compression && git pull
+SIF=/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif
+# Pilot: 10 tasks x 1 episode per suite, plus one warm-up episode (about 30 min each, Estimate)
+sbatch --export=ALL,SIF=$SIF,OUT=/scratch/$USER/aec/pilot,EVAL_ARGS="--arm r0 --suite libero_spatial --tasks all --init-states 1 --warmup" slurm/eval.sbatch
+sbatch --export=ALL,SIF=$SIF,OUT=/scratch/$USER/aec/pilot,EVAL_ARGS="--arm r0 --suite libero_10 --tasks all --init-states 1 --warmup" slurm/eval.sbatch
+cat /scratch/$USER/aec/pilot/r0/*.summary.json /scratch/$USER/aec/pilot/r0/*.meta.json
+sacct -j <ids> --format=JobID,Submit,Start,End,Elapsed,State     # queue wait and job overhead
+# After Owen confirms the suite and stage-1 size: R0 stage 1 (tasks 1, 2, 4, 6, 8; 50 episodes each)
+sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm r0 --suite libero_spatial --tasks stage1" slurm/eval.sbatch
+```
 
-Ten episodes each on `libero_spatial` and `libero_10`: eager path, 256 px, one policy call per step. Write
-the pilot script after the smoke test passes, reusing its loop; it must set the initial-state index per
-episode (the harness needs this too).
-
-- Log per episode: success, environment steps, cap hit (280 Spatial, 520 LIBERO-10), seconds split into
-  policy, simulator and reset.
-- Run one extra warm-up episode first and leave it out of the means (CUDA start-up and the first
-  render are one-off costs).
-- Record environments per process (1 unless the pilot also tries more; design §6.1 asks for any env
-  parallelism), and per job the time from start to the first episode (container, model load) and the
-  queue wait (`sacct -j <id> --format=Submit,Start,End`), since the full runs pay these per job.
+- The summary gives success with a Wilson interval, cap hits, and mean seconds split into policy,
+  simulator and reset, for successes and failures separately; `meta.json` gives seconds from process
+  start to the first measured episode. Environments per process: 1.
 - Project GPU time: expected = episodes × mean seconds per episode; worst case = episodes × cap × seconds
   per step (failed episodes run to the cap).
-- Done when `results/LOG.md` has those numbers for both suites. Owen then confirms the suite (§6.2 suite
-  rule; Spatial is the provisional default) and the stage-1 size (50 per task, provisional).
+- Pilot done when `results/LOG.md` has those numbers for both suites. Owen then confirms the suite (§6.2
+  suite rule; Spatial is the provisional default) and the stage-1 size (50 per task, provisional).
+- A job continues from its episode file when resubmitted. Never run two jobs on the same arm and
+  suite at once: both would append to one `<arm>/<suite>.jsonl`.
+- Model card's training suites still to read (A19).
+
+### 3. Compressed arms (after R0 stage 1 starts)
+
+`--arm svd-w4` is S-W4 (plain SVD, rank 99). `--arm rtn4` is RTN at G4's bytes: design §8's fallback
+if GPTQ slips, and the open-loop floor otherwise; running it closed loop in G4's place is Owen's call.
+GPTQ itself (G4) is not written: it needs the calibration set and activation capture below.
 
 ### In parallel on the laptop
 
@@ -178,10 +193,10 @@ cannot measure timing, and software rendering may need extra system libraries.
 | Do course GPU-hours expire at term end? Is a 2-GPU job billed per GPU-hour? | Owen asks NYU HPC | Sizing episodes per arm |
 | Scratch purge policy | Owen asks NYU HPC | Where run outputs live |
 | Resolved Dec 5: both exist on Cloud Bursting; image `cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif`; A100 driver 610.43.02 (job 57774 log) | — | Task 1 |
-| **Unpinned download (found Dec 5, job 57774 log):** building the policy prints `Loading HuggingFaceTB/SmolVLM2-500M-Instruct weights`. At the pin, `smolvlm_with_expert.py:90-101` downloads that repo's weights (overwritten by the checkpoint, Hypothesis until task 2) and its `AutoProcessor`, and `processor_smolvla.py:70` takes the tokenizer from it, all at the repo's latest revision, not a pinned one | Pin its revision (e.g. pre-download at a fixed revision into `HF_HOME`) before R0 | Same tokenizer and processor in every arm and every run |
+| Resolved Dec 6: the SmolVLM2 backbone, processor and tokenizer are pinned at revision `4cde9d20` (`env/pins.md`); `run_eval.py` refuses to run if the cache resolved `main` to anything else. The checkpoint overwrites the downloaded weights (Verified Dec 6: all loaded values equal the file's). Whether HPC's Dec 5 download is that revision shows in the first evaluation job | — | Same tokenizer and processor in every arm |
 | Which LIBERO suites the checkpoint was trained on (Unverified, ledger A19) | Read the model card at download | Calibration data comes from suites other than the evaluated one (§3.1) |
-| Config values were read through a fetch summary, not verbatim (ledger A17, A18). Shapes now Verified from the header; the loaded model and A17's row are still to do | Manifest task, loaded-model part | Everything in §2.1 |
-| Cross-attention K/V and the timestep path are F32 in the file: kept F32 at load? Which dense baseline for their bytes? | Loaded-model manifest | Byte accounting if attention is compressed (P1) |
+| Resolved Dec 6: config values read verbatim from `config.json` at the pinned revision, and the loaded model matches the header (ledger A17) | — | §2.1 |
+| Cross-attention K/V and the timestep path stay F32 after loading (Verified Dec 6). Which dense baseline for their bytes is open only if attention is compressed (P1) | Owen, with P1 | Byte accounting if attention is compressed |
 | The SmolVLM2-500M-Instruct text config is assumed equal to the Video-Instruct variant's | Manifest task | A17 |
 | Dataset revision of `lerobot/libero` | Whoever first downloads it | `env/pins.md` |
 | Fused W4A16 kernel that accepts 480 / 1280 / 960 shapes; GPTQ library for a non-LLM expert | Dec 4–5 | Group size; §7.1, §7.3 |
