@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: Dec 4, 2026. Three things only: where things stand, what to do next, what is open.
+Last updated: Dec 14, 2026 (night). Three things only: where things stand, what to do next, what is open.
 Decisions live in `course-design.md` (history in `research-record.md` §5); rules in `CLAUDE.md`.
 
 ## Where things stand
@@ -9,6 +9,17 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   were not submitted between Dec 6 and Dec 14. Everything for R0, RTN-4, S-W4 and G4 is written; the
   HPC runs start the night of Dec 14 ("Next, in order"). Slides will carry whatever stage-1 episodes
   exist on Dec 15; the rest goes into the Dec 20 report.
+- **Night of Dec 14: stage 1 is running on HPC** (Verified from Owen's pasted logs; nothing logged in
+  `results/LOG.md` until the files are summarized). Five jobs on LIBERO-Spatial, stage-1 tasks,
+  `--init-states 20` (100 paired episodes per arm), all at commit `fa6b2ad`: `r0`, `rtn4`, `svd-w4`,
+  `gptq4`, `wsvd-w4`. The capture job wrote `/scratch/$USER/aec/calibration/moments.pt` (256 frames,
+  128,000 rows per layer). The harness's first run failed on reading the task sentence before a
+  reset; fixed in `fa6b2ad`. Next: `analysis/paired_summary.py` on the five files, a LOG entry, then
+  resubmit each arm without `--init-states 20` to reach 50 per task.
+- **HPC facts learned Dec 14:** the course account is accepted only on the A100 partitions (L4 and
+  V100 submissions are rejected). A100 nodes boot per job and often fail to (state CF, then PD with
+  reason BeginTime); jobs retry on their own. A job shown as "user env retrieval failed requeued
+  held" cannot be released by the user: `scancel` it and submit it again.
 - **Owen's decisions, Dec 14:** P1 approved (core arms compress the MLPs only; one attention ablation
   after stage 1); RTN-4 runs closed loop beside G4 (`--arm rtn4`); calibration set and GPTQ started.
 - **Smoke test PASSED on HPC (Dec 5, job 57867, commit 957f020, `results/LOG.md`).** One LIBERO-Spatial
