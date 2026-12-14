@@ -166,10 +166,9 @@ def main() -> int:
         env_cfg = env_config(task)
         env = next(e for by_task in make_env(env_cfg, n_envs=1).values() for e in by_task.values())
         env_pre, env_post = make_env_pre_post_processors(env_cfg=env_cfg, policy_cfg=policy_cfg)
+        max_steps = int(env.call("_max_episode_steps")[0])  # this call builds the simulator
         libero = env._envs[0].unwrapped  # LocalVectorEnv.call() does not expose init_state_id
         seconds_env_build = round(time.perf_counter() - t_build, 2)
-        description = list(env.call("task_description"))
-        max_steps = int(env.call("_max_episode_steps")[0])
         if args.max_steps is not None:
             max_steps = min(max_steps, args.max_steps)
         canonical = env.metadata.get("canonical_observations", False)
@@ -177,7 +176,8 @@ def main() -> int:
 
         def decide(observation, noise):
             observation = prepare(observation)
-            observation["task"] = description
+            # Readable only after a reset (LocalVectorEnv.latest), so read here as the smoke test does.
+            observation["task"] = list(env.call("task_description"))
             batch = preprocessor(env_pre(observation))
             action = transition_to_policy_action(
                 policy_output_to_transition(policy.select_action(batch, noise=noise))
