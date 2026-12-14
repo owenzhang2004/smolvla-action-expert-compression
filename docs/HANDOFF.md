@@ -16,6 +16,12 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   128,000 rows per layer). The harness's first run failed on reading the task sentence before a
   reset; fixed in `fa6b2ad`. Next: `analysis/paired_summary.py` on the five files, a LOG entry, then
   resubmit each arm without `--init-states 20` to reach 50 per task.
+- **Open check on the running results (Unverified):** whether episodes of one task really start
+  from different scenes. `run_eval.py` checks that `reset()` consumed the requested `init_state_id`,
+  not that the scene differs; in the first `wsvd-w4` lines, initial states 0 and 2 both succeeded in
+  exactly 91 steps. Check: step counts by initial state in the `r0` file, and that the pilot's
+  warm-up and measured run of initial state 0 took the same number of steps. If scenes do not
+  differ, fix and rerun stage 1.
 - **HPC facts learned Dec 14:** the course account is accepted only on the A100 partitions (L4 and
   V100 submissions are rejected). A100 nodes boot per job and often fail to (state CF, then PD with
   reason BeginTime); jobs retry on their own. A job shown as "user env retrieval failed requeued
@@ -109,7 +115,7 @@ tail -n 60 slurm-aec-smoke-<job id>.out      # ends with SMOKE TEST PASSED / FAI
 builds, the model loads, EGL renders on the A100 with the vendor file, and `env.reset()` passes; the
 first full episode is the next run.
 
-### 2. Throughput pilot, then R0 stage 1 (HPC; the code is written, not yet run on HPC)
+### 2. Throughput pilot, then R0 stage 1 (HPC; first run Dec 14, see "Where things stand")
 
 Written Dec 6: `src/aec/compress/apply.py` (arms `r0`, `rtn<bits>`, `svd-w<bits>`: expert MLP weights
 overwritten in place with their reconstruction, bytes checked against `storage.py`),
@@ -142,7 +148,7 @@ sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm r0 --suite libero_spatial --tasks 
   suite at once: both would append to one `<arm>/<suite>.jsonl`.
 - Model card's training suites still to read (A19).
 
-### 3. Compressed arms and G4's calibration (HPC; written Dec 14, not yet run on HPC)
+### 3. Compressed arms and G4's calibration (HPC; first run Dec 14)
 
 ```bash
 # Calibration moments for GPTQ (a few minutes on one A100; writes /scratch/$USER/aec/calibration/moments.pt)
@@ -176,8 +182,8 @@ sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm wsvd-w4 --moments /scratch/$USER/a
 
 ### Still to write
 
-1. **Paired-bootstrap analysis** (§5.1: per-arm Wilson interval, paired difference against R0
-   stratified by task, discordance, the futility bound of §6.2). Needed for the slides.
+1. Done Dec 14: the paired-bootstrap analysis (`src/aec/eval/paired.py`,
+   `analysis/paired_summary.py`), tested on synthetic episodes only; not yet run on real files.
 2. The attention ablation (approved Dec 14, after stage 1): arm scope as a list of matrices in
    `apply.py`; byte arithmetic for q, o and self k/v.
 3. Figures and slides (Dec 15). Stage 2 for every non-futile arm, for the Dec 20 report.

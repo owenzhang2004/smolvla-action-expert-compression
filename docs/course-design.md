@@ -117,6 +117,7 @@ Reading the expert's weights takes \~0.12 ms per step on the A100 vs \~0.71 ms o
 | S-x | Importance-aware SVD | nominal, full chunk | chosen after the open-loop screen | — | Cut Dec 2 (scope cut 2) |
 | S3 | Importance-aware SVD with executed-prefix calibration | nominal, prefix (Q4) | the SVD point the screen places between collapse and lossless | — | Cut Dec 2 (scope cut 1); Q4 deferred |
 | R4 | RTN (added Dec 14; record §5 round 16) | — | 4-bit, G4's bytes | 250 | Runs beside G4 |
+| S-WW4 | Whitened SVD, arm `wsvd-w4` (added Dec 14 by Owen's decision; plain SVD stays as S-W4) | as G4 | rank 99, S-W4's bytes | 250 | Runs beside S-W4 |
 | A4 | 4-bit on MLP + q + o + self-attention K/V, cross K/V dense (added Dec 14, proposal P1) | as G4 | its own byte total (expert 3.26× smaller) | 250 | After stage 1 |
 | Screen | RTN 2–8 bit; GPTQ 6, 8 bit; plain SVD at every point; importance-aware SVD at ≈ 0.8E (if built) | as above | all points | open loop only | Core; kept Dec 2 |
 | H1 | Residual hybrid (bf16 branch + sub-4-bit residual) | nominal, full chunk | W4-matched | 500 | Gated |
