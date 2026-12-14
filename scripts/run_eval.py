@@ -8,8 +8,8 @@ the loaded model against the header manifest, then compresses the expert MLPs fo
     python scripts/run_eval.py --arm r0 --suite libero_spatial --tasks stage1 --out /scratch/$USER/aec/eval
     python scripts/run_eval.py --arm r0 --suite libero_10 --tasks all --init-states 1 --warmup   # pilot
 
-Arms: r0 (dense reference), rtn<bits>, gptq<bits> (needs --moments), svd-w<bits>
-(src/aec/compress/apply.py).
+Arms: r0 (dense reference), rtn<bits>, svd-w<bits>, and gptq<bits> and wsvd-w<bits> (both need
+--moments) (src/aec/compress/apply.py).
 Writes <out>/<arm>/<suite>.jsonl (one line per episode) and <suite>.meta.json. Rerunning the same
 command continues where the file stops. Nothing is committed by a job (CLAUDE.md rule 7).
 """
@@ -25,7 +25,7 @@ from pathlib import Path
 
 from smoke_test import LEROBOT_COMMIT, episode_success, installed_commit, package_version
 
-from aec.compress.apply import compress_expert, parse_arm
+from aec.compress.apply import NEEDS_MOMENTS, compress_expert, parse_arm
 from aec.eval import harness
 from aec.manifest import BACKBONE, BACKBONE_REVISION, REPO, REVISION, diff_loaded
 
@@ -44,8 +44,8 @@ def git_sha() -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--arm", required=True, help="r0, rtn<bits>, gptq<bits> or svd-w<bits>")
-    parser.add_argument("--moments", type=Path, help="gptq only: the file from capture_activations.py")
+    parser.add_argument("--arm", required=True, help="r0, rtn<bits>, gptq<bits>, svd-w<bits> or wsvd-w<bits>")
+    parser.add_argument("--moments", type=Path, help="gptq and wsvd: the file from capture_activations.py")
     parser.add_argument("--suite", default="libero_spatial")
     parser.add_argument("--tasks", default="stage1", help="stage1, stage2, all, or a list such as 0,3")
     parser.add_argument("--init-states", type=int, default=harness.INIT_STATES_PER_TASK, help="per task")
@@ -54,8 +54,8 @@ def main() -> int:
     parser.add_argument("--max-steps", type=int, default=None, help="cap episodes (debugging only)")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    if (parse_arm(args.arm)[0] == "gptq") != (args.moments is not None):
-        parser.error("--moments is required for gptq arms and only for them")
+    if (parse_arm(args.arm)[0] in NEEDS_MOMENTS) != (args.moments is not None):
+        parser.error("--moments is required for gptq and wsvd arms and only for them")
     tasks = harness.select_tasks(args.tasks, args.seed)
     out_dir = args.out / args.arm
     out_dir.mkdir(parents=True, exist_ok=True)

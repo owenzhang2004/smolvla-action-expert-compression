@@ -140,6 +140,7 @@ sbatch --export=ALL,SIF=$SIF slurm/capture.sbatch
 sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm rtn4 --suite libero_spatial --tasks stage1" slurm/eval.sbatch
 sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm svd-w4 --suite libero_spatial --tasks stage1" slurm/eval.sbatch
 sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm gptq4 --moments /scratch/$USER/aec/calibration/moments.pt --suite libero_spatial --tasks stage1" slurm/eval.sbatch
+sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm wsvd-w4 --moments /scratch/$USER/aec/calibration/moments.pt --suite libero_spatial --tasks stage1" slurm/eval.sbatch
 ```
 
 - `svd-w4` is S-W4 (plain SVD, rank 99). `gptq4` is G4. `rtn4` is RTN at G4's bytes (Owen, Dec 14).
@@ -244,5 +245,6 @@ The core arms (R0, G4, S-W4, and RTN-4) compress the expert MLPs only (gate, up,
 **Open, follows P2 (approved Dec 4):** whether whitened SVD may replace plain SVD in the closed-loop
 S-W4 arm (like the Dec 8 rule for importance-aware SVD). Decide when part 2's numbers exist. The numbers
 exist since Dec 14 (above): whitening cuts SVD's output error at rank 99 from 0.627 to 0.166 on
-gate+up and from 0.633 to 0.397 on down. Awaiting Owen's decision; no whitened arm is written in
-`apply.py` yet.
+gate+up and from 0.633 to 0.397 on down. **Owen's decision, Dec 14:** plain SVD stays as S-W4; whitened SVD is
+its own arm, `wsvd-w4` (written Dec 14 in `apply.py`, same rank 99 and 950,400 B per block, needs
+`--moments` like `gptq4`; CPU tests only, no episode run).

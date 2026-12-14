@@ -101,7 +101,7 @@ src/aec/                  the package ("action expert compression")
   compress/storage.py     byte arithmetic for matched-bytes points
   compress/rtn.py, svd.py RTN quantization and plain truncated SVD
   compress/whiten.py      activation-whitened SVD (P2); same factor bytes as plain SVD
-  compress/apply.py       puts RTN / SVD weights into the loaded policy (arms r0, rtn<b>, svd-w<b>)
+  compress/apply.py       puts RTN / SVD weights into the loaded policy (arms r0, rtn<b>, gptq<b>, svd-w<b>, wsvd-w<b>)
   manifest.py             checkpoint tensors from the safetensors header (`python -m aec.manifest`)
   eval/noise.py           flow noise per decision from (seed, episode, step)
   eval/harness.py         paired evaluation: episode identity, rollout loop, resumable records

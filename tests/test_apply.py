@@ -36,7 +36,8 @@ def test_parse_arm():
     assert parse_arm("rtn4") == ("rtn", 4)
     assert parse_arm("svd-w8") == ("svd", 8)
     assert parse_arm("gptq4") == ("gptq", 4)
-    for bad in ("", "rtn", "svd4", "gptq", "rtn4 "):
+    assert parse_arm("wsvd-w4") == ("wsvd", 4)
+    for bad in ("", "rtn", "svd4", "gptq", "rtn4 ", "wsvd4", "gptq-w4"):
         with pytest.raises(ValueError):
             parse_arm(bad)
 
@@ -116,11 +117,34 @@ def test_gptq_arm_stores_rtn_bytes_and_lowers_the_output_error():
     assert errors["gptq4"] < 0.7 * errors["rtn4"]
 
 
-def test_gptq_arm_needs_moments_for_every_layer():
+def test_wsvd_arm_stores_svd_bytes_and_lowers_the_output_error():
+    from aec.compress.gptq import output_error
+
+    moments = fake_moments()
+    errors, weight_errors = {}, {}
+    for arm in ("svd-w4", "wsvd-w4"):
+        policy = fake_policy()
+        before = weights(policy)
+        report = compress_expert(policy, arm, D, moments if arm == "wsvd-w4" else None)
+        assert report["bytes_per_block"] == mlp_lowrank_bytes(D, matched_rank(D, 4))
+        assert report["rank"] == matched_rank(D, 4)
+        after = weights(policy)
+        assert all(not torch.equal(before[k], after[k]) for k in before)
+        errors[arm] = sum(
+            output_error(before[i, n], w, moments["down" if n == "down" else "gate_up"][i])
+            for (i, n), w in after.items()
+        )
+        weight_errors[arm] = report["relative_weight_error"]
+    assert errors["wsvd-w4"] < 0.7 * errors["svd-w4"]
+    assert weight_errors["wsvd-w4"] > weight_errors["svd-w4"]  # plain SVD is the best fit to the weights
+
+
+@pytest.mark.parametrize("arm", ["gptq4", "wsvd-w4"])
+def test_arms_fitted_on_inputs_need_moments_for_every_layer(arm):
     with pytest.raises(ValueError, match="moments"):
-        compress_expert(fake_policy(), "gptq4", D)
+        compress_expert(fake_policy(), arm, D)
     with pytest.raises(ValueError, match="moments"):
-        compress_expert(fake_policy(), "gptq4", D, fake_moments(n_layers=2))
+        compress_expert(fake_policy(), arm, D, fake_moments(n_layers=2))
 
 
 def test_error_falls_with_bits():
