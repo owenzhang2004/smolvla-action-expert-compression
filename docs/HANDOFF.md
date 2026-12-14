@@ -5,8 +5,12 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
 
 ## Where things stand
 
-- **Presentation Dec 16, project complete before it; report Dec 20.** Behind schedule: the Dec 2–4 HPC
-  task 1 finished on Dec 5.
+- **Presentation Dec 16; report Dec 20. As of Dec 14 no evaluation episode has run:** the pilot and R0
+  were not submitted between Dec 6 and Dec 14. Everything for R0, RTN-4, S-W4 and G4 is written; the
+  HPC runs start the night of Dec 14 ("Next, in order"). Slides will carry whatever stage-1 episodes
+  exist on Dec 15; the rest goes into the Dec 20 report.
+- **Owen's decisions, Dec 14:** P1 approved (core arms compress the MLPs only; one attention ablation
+  after stage 1); RTN-4 runs closed loop beside G4 (`--arm rtn4`); calibration set and GPTQ started.
 - **Smoke test PASSED on HPC (Dec 5, job 57867, commit 957f020, `results/LOG.md`).** One LIBERO-Spatial
   episode, eager, 256 px, pinned LeRobot and checkpoint: success in 78 steps, 78 policy calls (H = 1,
   ledger A4 now Verified at runtime), 56.12 s of which policy 53.06 s, 680 ms per policy call (one
@@ -48,8 +52,8 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   runs `pytest` from PATH, so commit with `.venv` activated.
 - **HPC** only through the OOD browser terminal: Owen runs `git pull`, `scripts/setup_env.sh` and `sbatch`
   and pastes the output back. Push from the laptop first.
-- **One writer per file.** The laptop session owns `src/aec/compress/` and the manifest; a cloud session
-  owns `scripts/` and `slurm/`. Both pull first and commit to `main` in small commits.
+- **One session, the laptop one, writes everything** (`scripts/` and `slurm/` included, since Dec 5).
+  Pull first; commit to `main` in small commits.
 
 ## Next, in order
 
@@ -127,35 +131,41 @@ sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm r0 --suite libero_spatial --tasks 
   suite at once: both would append to one `<arm>/<suite>.jsonl`.
 - Model card's training suites still to read (A19).
 
-### 3. Compressed arms (after R0 stage 1 starts)
+### 3. Compressed arms and G4's calibration (HPC; written Dec 14, not yet run on HPC)
 
-`--arm svd-w4` is S-W4 (plain SVD, rank 99). `--arm rtn4` is RTN at G4's bytes: design §8's fallback
-if GPTQ slips, and the open-loop floor otherwise; running it closed loop in G4's place is Owen's call.
-GPTQ itself (G4) is not written: it needs the calibration set and activation capture below.
+```bash
+# Calibration moments for GPTQ (a few minutes on one A100; writes /scratch/$USER/aec/calibration/moments.pt)
+sbatch --export=ALL,SIF=$SIF slurm/capture.sbatch
+# Stage 1 of each arm: its own job and its own file, so they run side by side
+sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm rtn4 --suite libero_spatial --tasks stage1" slurm/eval.sbatch
+sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm svd-w4 --suite libero_spatial --tasks stage1" slurm/eval.sbatch
+sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm gptq4 --moments /scratch/$USER/aec/calibration/moments.pt --suite libero_spatial --tasks stage1" slurm/eval.sbatch
+```
 
-### In parallel on the laptop
+- `svd-w4` is S-W4 (plain SVD, rank 99). `gptq4` is G4. `rtn4` is RTN at G4's bytes (Owen, Dec 14).
+- Short on time: add `--init-states 20` for 100 episodes per arm over all 5 tasks, then resubmit
+  without it; the job continues to 50 per task. Episodes run task by task, so a job stopped early
+  without this leaves whole tasks missing.
+- Written Dec 14: `src/aec/calibration.py` and the committed index
+  `analysis/outputs/calibration_libero_spatial.json` (256 frames, 30 non-Spatial tasks, 8 or 9 each);
+  `scripts/capture_activations.py` (X^T X of each MLP input, all denoising steps, per-decision
+  noise); `src/aec/compress/gptq.py` (RTN's scales, codes format and bytes; only the rounding
+  differs); `analysis/expert_output_error.py` (P2 part 2: RTN, GPTQ, plain and whitened SVD by output
+  error). The capture ran on the laptop (MPS); `slurm/capture.sbatch` is untested.
+- **GPTQ uses groups of 120 and 128**, the design's stated fallback (§3.1): the W4A16 kernel check that
+  could have set another group size (§7.1, planned Dec 4–5) was not done.
+- GPTQ here reads every layer's inputs from the uncompressed model (one capture pass), not from the
+  already-quantized earlier layers as sequential GPTQ does.
 
-GPTQ code and CPU tests (calibrated only after the kernel check sets the group size); the seeded
-calibration-set file (§3.1 Calibration; needs `lerobot/libero`).
-P2 part 2: with the calibration set and a loaded model (HPC, after task 1), record each layer's MLP input
-second moments (gate/up input, 480 wide; down input, 1280 wide) with forward hooks over all denoising
-steps with per-decision noise, then report whitened SVD, plain SVD and RTN by output error at the
-matched ranks (an analysis script next to `expert_weight_error.py`).
-Optional, untested: a CPU dry run of `scripts/smoke_test.py` in a Linux cloud session (CPU torch, the
-LIBERO extra, a few steps via `--max-steps`, `MUJOCO_GL=osmesa`) to catch script errors before HPC; it
-cannot measure timing, and software rendering may need extra system libraries.
+### Still to write
 
-### After that (`course-design.md` §6.1)
-
-1. **Dec 4–5:** W4A16 kernel compatibility (§7.1, GPU): sets the group size, so it comes before GPTQ is
-   calibrated. Weight spectra.
-2. **Dec 5–6:** paired evaluation harness (`src/aec/eval/`: seed manifest fixing initial state and noise per
-   decision; per-episode JSONL with git SHA, config hash and pins; resumable after preemption) and its
-   Slurm job; **R0** stage 1 (250 episodes, eager); calibration set; GPTQ calibration.
-3. **Dec 7–11:** open-loop screen; **G4 and S-W4** stage 1; then stage 2 for R0 and every non-futile arm
-   (§6.2). Importance-aware SVD replaces plain SVD only if ready by Dec 8. **Q5 microbenchmarks** as
-   separate jobs (dense bf16, W4A16, SVD rank sweep; eager and CUDA graphs; kernel counts).
-4. **Dec 12–13:** analysis and figures. **Dec 14–15:** slides. **Dec 16:** presentation.
+1. **Paired-bootstrap analysis** (§5.1: per-arm Wilson interval, paired difference against R0
+   stratified by task, discordance, the futility bound of §6.2). Needed for the slides.
+2. The attention ablation (approved Dec 14, after stage 1): arm scope as a list of matrices in
+   `apply.py`; byte arithmetic for q, o and self k/v.
+3. Figures and slides (Dec 15). Stage 2 for every non-futile arm, for the Dec 20 report.
+4. Not done and now future work unless time remains: W4A16 kernel check, Q5 microbenchmarks, weight
+   spectra, the model card's training suites (A19).
 
 ## Traps not written down elsewhere
 
@@ -198,7 +208,7 @@ cannot measure timing, and software rendering may need extra system libraries.
 | Resolved Dec 6: config values read verbatim from `config.json` at the pinned revision, and the loaded model matches the header (ledger A17) | — | §2.1 |
 | Cross-attention K/V and the timestep path stay F32 after loading (Verified Dec 6). Which dense baseline for their bytes is open only if attention is compressed (P1) | Owen, with P1 | Byte accounting if attention is compressed |
 | The SmolVLM2-500M-Instruct text config is assumed equal to the Video-Instruct variant's | Manifest task | A17 |
-| Dataset revision of `lerobot/libero` | Whoever first downloads it | `env/pins.md` |
+| Resolved Dec 14: `lerobot/libero` pinned at revision `a1aaacb7` (`env/pins.md`) | — | Calibration |
 | Fused W4A16 kernel that accepts 480 / 1280 / 960 shapes; GPTQ library for a non-LLM expert | Dec 4–5 | Group size; §7.1, §7.3 |
 | A100 memory bandwidth from the datasheet (ledger B6) | Any session with web access | §3.2 predictions |
 | Unopened related work (ledger C23, C25–C29), D12 in full, C8, D9, D11. LoopQ (C25) first | Before the report; cloud sessions can reach arxiv.org since Dec 2 | Related work; gated additions |
@@ -210,13 +220,21 @@ cannot measure timing, and software rendering may need extra system libraries.
 "straddles −5", priority when both G4 and S-W4 straddle, and whether a large G4 vs S-W4 gap should
 trigger extension.
 
-**P1 (Dec 2): RTN/GPTQ group size for inputs of width 960 and 320.** Design §3.1 fixes groups only
-along 480 (120) and 1280 (128). If quantization also covers attention, two inputs have no group size:
-O reads 960 (proposal: 120, so every 480- and 960-wide input uses 120) and cross-attention K/V read 320
-(120 and 128 do not divide it; proposal: 64, or 80, or leave cross K/V in bf16). The W4A16 kernel check
-(§7.1) may override all of these. Tests use 120 and 64 as placeholders. Related open point: `storage.py`
-matches bytes per MLP block only; whether attention projections are compressed in the closed-loop arms,
-and at which matched point, is not written down in §3.1 or §3.3.
+**P1: approved Dec 14 (was: which matrices are compressed, and group sizes for 960 and 320).**
+The core arms (R0, G4, S-W4, and RTN-4) compress the expert MLPs only (gate, up, down), which is what
+`storage.py` matches. Evidence (Dec 6; record §5 round 16):
+- Expert bytes at 4 bits, from `storage.quant_bytes`: dense 199,947,200; MLP-only 112,436,160 (1.78×);
+  all 7 matrices 50,033,600 (4.00×); all but cross K/V 61,400,000 (3.26×).
+- Prior work (Secondary report: read by a research agent, not re-opened): HoloQ-VLA reports GPTQ W4A16
+  on π0.5 falling from 81.8 to 16.0 when DiT attention is quantized; VLAQuantBench isolates π0.5 and
+  X-VLA head groups; FoldQuantVLA reports whole-model W4A4 SmolVLA at 27.1% vs 71.1%. If both core
+  arms collapsed because of attention, SVD vs quantization would have no answer.
+- **Gap claim, corrected:** attention-vs-MLP sensitivity is already measured on π0.5. Still open, as
+  far as the search found: expert-only compression of SmolVLA, and SVD against quantization at matched
+  bytes inside an action expert.
+- **One ablation after stage 1:** 4 bits on MLP + q + o + self K/V (groups of 120), cross K/V left
+  dense (their 320-wide input has no group size, and they are F32), 250 episodes. Not yet written.
+  Matched bytes stay per MLP block; the ablation is reported at its own byte total.
 
 **Open, follows P2 (approved Dec 4):** whether whitened SVD may replace plain SVD in the closed-loop
 S-W4 arm (like the Dec 8 rule for importance-aware SVD). Decide when part 2's numbers exist.

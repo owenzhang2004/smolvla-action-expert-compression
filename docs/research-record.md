@@ -448,6 +448,15 @@ Round 15 (activation-whitened spectra, Dec 4). Approved by Owen (HANDOFF proposa
 | --- | --- | --- | --- |
 | Dec 4 | Activation covariance ran "only if time remains" (course-design §3.1 Spectral analysis) | Real-weight run, commit dda5ca7: MLP weight spectra are as flat as an i.i.d. Gaussian matrix's (plain SVD 0.792 vs 0.798 at rank 99), so plain SVD's weight error says little about what the output loses | Per-layer activation covariance and whitened spectra run as soon as the calibration set exists (Dec 5–6), with whitened SVD's open-loop error next to plain SVD's. Whether whitened SVD replaces plain SVD closed loop is a separate decision |
 
+Round 16 (compression scope and the G4 stand-in, Dec 14). Approved by Owen (HANDOFF proposal P1).
+
+| Date | Claim as it stood | Caught by | Replacement |
+| --- | --- | --- | --- |
+| Dec 14 | §3.1 says "weight-only quantization" of the expert without listing the matrices; `storage.py` matches bytes for the MLP block only | P1 analysis, Dec 6: MLP-only 4-bit shrinks the expert 1.78×, all 7 matrices 4.00× (`storage.quant_bytes` on the header manifest); HoloQ-VLA and VLAQuantBench report 4-bit action-head attention collapsing π0.5 (Secondary report) | Core arms compress gate, up and down only. One ablation after stage 1 adds q, o and self-attention K/V at 4 bits, cross K/V dense, 250 episodes |
+| Dec 14 | "No published work measures expert-attention quantization directly" (Owen's notes) | Related-work search, Dec 6: VLAQuantBench (2609.25376) and HoloQ-VLA (2605.28803) do, on π0.5 (Secondary report) | Open gaps are expert-only compression of SmolVLA and SVD vs quantization at matched bytes inside an action expert |
+| Dec 14 | RTN is an open-loop floor only (§3.1, §3.3) | Schedule: GPTQ was unwritten on Dec 14, two days before the presentation | RTN-4 also runs closed loop (`--arm rtn4`), beside G4, not in its place |
+| Dec 14 | Group size "set by the fastest fused W4A16 kernel" (§3.1) | The kernel check (§7.1) was not done by Dec 14 | GPTQ and RTN use the stated fallback, 120 along 480 and 128 along 1280 |
+
 ## 6. Toy experiments
 
 Both scripts were run on Nov 5, 2026 on CPU with torch 2.15.0, float64, `torch.manual_seed(0)`. `compounding_harness.py` and its outputs are archived under `docs/archive/toy/` (Dec 4); `svd_rank_budget.py` is `analysis/svd_rank_budget.py`. They exercise a synthetic model and are evidence about the mechanism's plausibility, not about SmolVLA. All arithmetic is float64; by default the SVD factors and RTN scales are not rounded to bf16, so "W4A16 vs bf16 SVD" names the storage budget matched, not the numerics performed. A rerun with the harness's --round flag (factors and scales rounded to bf16 before reconstruction) produced small numerical changes (for example the d = 0.5 quantized conditioning-shift endpoint error, 0.2856 → 0.2842) without changing the qualitative conclusions. Neither script measures deployment memory or speed. GPT review 4 ran both scripts independently on the same environment and reproduced the reported conclusions, with small differences at d = 0 (see 6.1).

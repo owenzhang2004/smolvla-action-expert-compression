@@ -116,10 +116,14 @@ Reading the expert's weights takes \~0.12 ms per step on the A100 vs \~0.71 ms o
 | S-0.6 | Importance-aware SVD | nominal, full chunk | rank ≈ 0.6E (≈ 12 bits-equivalent) | — | Cut Dec 2 from closed loop; open-loop screen only |
 | S-x | Importance-aware SVD | nominal, full chunk | chosen after the open-loop screen | — | Cut Dec 2 (scope cut 2) |
 | S3 | Importance-aware SVD with executed-prefix calibration | nominal, prefix (Q4) | the SVD point the screen places between collapse and lossless | — | Cut Dec 2 (scope cut 1); Q4 deferred |
+| R4 | RTN (added Dec 14; record §5 round 16) | — | 4-bit, G4's bytes | 250 | Runs beside G4 |
+| A4 | 4-bit on MLP + q + o + self-attention K/V, cross K/V dense (added Dec 14, proposal P1) | as G4 | its own byte total (expert 3.26× smaller) | 250 | After stage 1 |
 | Screen | RTN 2–8 bit; GPTQ 6, 8 bit; plain SVD at every point; importance-aware SVD at ≈ 0.8E (if built) | as above | all points | open loop only | Core; kept Dec 2 |
 | H1 | Residual hybrid (bf16 branch + sub-4-bit residual) | nominal, full chunk | W4-matched | 500 | Gated |
 | S4 | Importance-aware SVD with perturbed-state calibration | perturbed states | W4-matched | 500 | Gated (Q4, recovery) |
 | S5 | Importance-aware SVD with recovery-sensitive allocation | perturbed states | W4-matched | 500 | Gated (Q4, recovery) |
+
+**Dec 14:** every row above compresses the expert MLPs only (gate, up, down), except A4; group sizes are 120 and 128 because the kernel check was not done (record §5 round 16).
 
 **Dec 2:** the never-cut rows (R0, G4, S-W4) total 750 episodes in stage 1 and 1,500 with stage 2: 750 × 60 / 3,600 = 12.5 and 1,500 × 60 / 3,600 = 25 GPU-hours at a placeholder 60 s per episode (Estimate); calendar time, not GPU-hours, is the binding constraint. Gated rows (H1, S4, S5) are not planned before Dec 16. Before Dec 2: the core closed-loop rows totalled 4,500 episodes, 75 GPU-hours at 60 s per episode; with week-1 checks, spectra and the open-loop screen, about 91 GPU-hours, leaving about 149 of the 240 usable for the reserve-funded extensions in record §3.1–3.3 (§3.1 and §3.3 archived Dec 4 to `docs/archive/research-record-extensions.md`). The throughput pilot sets which rows fit.
 
