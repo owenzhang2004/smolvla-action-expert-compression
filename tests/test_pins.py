@@ -11,6 +11,7 @@ import re
 import tomllib
 from pathlib import Path
 
+from aec.calibration import DATASET, DATASET_REVISION
 from aec.manifest import BACKBONE, BACKBONE_REVISION, REPO, REVISION
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +41,7 @@ CHECKPOINT_REPO = one(r"`([\w-]+/[\w-]+)` at revision", row("Checkpoint"), "env/
 CHECKPOINT_REVISION = one(rf"revision `({SHA})`", row("Checkpoint"), "env/pins.md Checkpoint row")
 BACKBONE_REPO = one(r"`([\w-]+/[\w.-]+)` at revision", row("Backbone"), "env/pins.md Backbone row")
 BACKBONE_PIN = one(rf"revision `({SHA})`", row("Backbone"), "env/pins.md Backbone row")
+DATASET_PIN = one(rf"revision `({SHA})`", row("Calibration dataset"), "env/pins.md dataset row")
 PYTHON_MIN = one(r"(\d+\.\d+) or newer", row("Python"), "env/pins.md Python row")
 
 
@@ -67,9 +69,14 @@ def test_backbone_everywhere():
     assert (BACKBONE, BACKBONE_REVISION) == (BACKBONE_REPO, BACKBONE_PIN)  # aec.manifest
 
 
+def test_calibration_dataset_everywhere():
+    assert f"`{DATASET}` at revision `{DATASET_REVISION}`" in row("Calibration dataset")
+    assert DATASET_REVISION == DATASET_PIN
+
+
 def test_no_other_commit_hashes_in_pin_files():
     """A stale second hash in a pin file (e.g. an old revision left in a comment) is drift too."""
-    allowed = {LEROBOT_COMMIT, CHECKPOINT_REVISION, BACKBONE_PIN}
+    allowed = {LEROBOT_COMMIT, CHECKPOINT_REVISION, BACKBONE_PIN, DATASET_PIN}
     for rel in ("env/pins.md", "env/requirements-hpc.txt", "scripts/smoke_test.py", "src/aec/manifest.py"):
         assert set(re.findall(SHA, text(rel))) <= allowed, rel
 

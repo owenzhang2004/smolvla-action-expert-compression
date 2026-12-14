@@ -12,7 +12,7 @@ compression and nothing else.
 | Python | 3.12 or newer | Verified: LeRobot's `requires-python` at the pinned commit |
 | torch | LeRobot allows `>=2.7,<2.16`. The exact version is whatever the first working HPC install resolves; record it in `env/freeze-hpc.txt` | The toy scripts and the `torch.compile` claims (ledger C24) used 2.15.0 |
 | transformers | 5.22.x, pulled in by `lerobot[smolvla]` | Verified: `pyproject.toml` at the pinned commit |
-| Calibration dataset | `lerobot/libero` (1.9 GB, video) at a revision **to be recorded** | Dataset located in LeRobot's docs (ledger A19); revision not yet read |
+| Calibration dataset | `lerobot/libero` at revision `a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4` (last modified 2026-06-08; 1,693 episodes, 40 tasks: the four 10-task suites) | Verified: Hub API and the parquet metadata, Dec 14, 2026 (`analysis/calibration_set.py`) |
 | Container image | **to be recorded** | Not built yet |
 
 The checkpoint is public and not gated, so downloading it needs no Hugging Face token.
