@@ -35,7 +35,8 @@ def test_parse_arm():
     assert parse_arm("r0") == ("none", None)
     assert parse_arm("rtn4") == ("rtn", 4)
     assert parse_arm("svd-w8") == ("svd", 8)
-    for bad in ("", "rtn", "svd4", "gptq4", "rtn4 "):
+    assert parse_arm("gptq4") == ("gptq", 4)
+    for bad in ("", "rtn", "svd4", "gptq", "rtn4 "):
         with pytest.raises(ValueError):
             parse_arm(bad)
 
@@ -82,6 +83,44 @@ def test_svd_weights_have_the_matched_rank():
     # Rank r up to the bf16 rounding of the product: the tail is tiny next to the kept values.
     assert s[report["rank"]] < 0.02 * s[0]
     assert s[report["rank"] - 1] > 10 * s[report["rank"]]
+
+
+def fake_moments(n_layers: int = 3, d: MLPDims = D, seed: int = 0) -> dict:
+    """X^T X of correlated inputs, one per layer, in the capture script's format."""
+    g = torch.Generator().manual_seed(seed)
+
+    def moment(width: int) -> torch.Tensor:
+        x = torch.randn(256, 3, generator=g, dtype=torch.float64) @ torch.randn(
+            3, width, generator=g, dtype=torch.float64
+        )
+        x = x + 0.1 * torch.randn(256, width, generator=g, dtype=torch.float64)
+        return x.T @ x
+
+    return {"gate_up": [moment(d.E) for _ in range(n_layers)], "down": [moment(d.F) for _ in range(n_layers)]}
+
+
+def test_gptq_arm_stores_rtn_bytes_and_lowers_the_output_error():
+    from aec.compress.gptq import output_error
+
+    moments = fake_moments()
+    errors = {}
+    for arm in ("rtn4", "gptq4"):
+        policy = fake_policy()
+        before = weights(policy)
+        report = compress_expert(policy, arm, D, moments)
+        assert report["bytes_per_block"] == mlp_quant_bytes(D, 4)
+        errors[arm] = sum(
+            output_error(before[i, n], w, moments["down" if n == "down" else "gate_up"][i])
+            for (i, n), w in weights(policy).items()
+        )
+    assert errors["gptq4"] < 0.7 * errors["rtn4"]
+
+
+def test_gptq_arm_needs_moments_for_every_layer():
+    with pytest.raises(ValueError, match="moments"):
+        compress_expert(fake_policy(), "gptq4", D)
+    with pytest.raises(ValueError, match="moments"):
+        compress_expert(fake_policy(), "gptq4", D, fake_moments(n_layers=2))
 
 
 def test_error_falls_with_bits():

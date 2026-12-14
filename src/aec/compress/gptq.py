@@ -23,7 +23,7 @@ DAMP = 0.01  # added to H's diagonal as a fraction of its mean, as in the paper
 
 def output_error(w: torch.Tensor, approx: torch.Tensor, hessian: torch.Tensor) -> float:
     """tr((W - W_hat) H (W - W_hat)^T) in float64: the squared output error over the inputs behind H."""
-    d = w.double() - approx.double()
+    d = w.detach().double() - approx.detach().double()
     return float(((d @ hessian.double()) * d).sum())
 
 
