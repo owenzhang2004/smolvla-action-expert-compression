@@ -139,3 +139,24 @@ Template:
   the HPC smoke test loaded the same parameter count and dtypes through `make_policy`, and
   `scripts/run_eval.py` repeats the manifest check on HPC. No forward pass or episode was run: the
   simulator half of `run_eval.py` is untested until the pilot.
+
+## 2026-12-14  Activation capture and open-loop output error (laptop, no episodes)
+- What: X^T X of every expert MLP input on the 256 calibration frames, then the relative output error
+  of RTN, GPTQ, plain SVD and whitened SVD at the five byte points.
+- Command: `python scripts/capture_activations.py --out <scratchpad>/moments.pt`, then
+  `python analysis/expert_output_error.py --moments <scratchpad>/moments.pt`
+- Code: capture at c3e0f7d; analysis at the commit that adds this entry. Config: none.
+- Environment: MacBook (MPS), Python 3.12.0, torch 2.15.0, LeRobot d490e47, checkpoint 6721902b,
+  backbone 4cde9d20, dataset lerobot/libero a1aaacb7.
+- Outputs: the moments file (478 MB) stays off the repository; committed
+  `analysis/outputs/expert_output_error.{json,txt}`.
+- Result: 256 frames, 128,000 input rows per layer (256 x 10 steps x 50 tokens, as expected), 726 s.
+  At the 4-bit point, mean over 32 layers of ||(W - W_hat) X|| / ||W X||, gate+up / down:
+  RTN 0.092 / 0.085; GPTQ 0.033 / 0.051; plain SVD rank 99 0.627 / 0.633; whitened SVD rank 99
+  0.166 / 0.397. Full table in the .txt.
+- Notes: in-sample: GPTQ and whitened SVD are fitted on the same frames the error is measured on, so
+  their numbers are optimistic; no held-out frames were captured. Captured on MPS in bf16, not on the
+  HPC GPU; the HPC capture (`slurm/capture.sbatch`) is what the G4 arm will use and may differ in the
+  last digits. The first saved file did not read back with `torch.load` (the report held a
+  TorchVersion object); the script now stores a string and reloads the file before exiting, and the
+  laptop file was re-saved with that one field converted. No episode was run.

@@ -152,6 +152,11 @@ sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm gptq4 --moments /scratch/$USER/aec
   noise); `src/aec/compress/gptq.py` (RTN's scales, codes format and bytes; only the rounding
   differs); `analysis/expert_output_error.py` (P2 part 2: RTN, GPTQ, plain and whitened SVD by output
   error). The capture ran on the laptop (MPS); `slurm/capture.sbatch` is untested.
+- **Open-loop result, Dec 14 (Verified, in-sample; `analysis/outputs/expert_output_error.txt`,
+  `results/LOG.md`):** relative output error at the 4-bit point, mean over 32 layers, gate+up / down:
+  RTN 0.092 / 0.085, GPTQ 0.033 / 0.051, plain SVD rank 99 0.627 / 0.633, whitened SVD rank 99
+  0.166 / 0.397. GPTQ and whitened SVD were fitted on the frames they are scored on, so their numbers
+  are optimistic. Whitened SVD stays above RTN at every byte point.
 - **GPTQ uses groups of 120 and 128**, the design's stated fallback (§3.1): the W4A16 kernel check that
   could have set another group size (§7.1, planned Dec 4–5) was not done.
 - GPTQ here reads every layer's inputs from the uncompressed model (one capture pass), not from the
@@ -237,4 +242,7 @@ The core arms (R0, G4, S-W4, and RTN-4) compress the expert MLPs only (gate, up,
   Matched bytes stay per MLP block; the ablation is reported at its own byte total.
 
 **Open, follows P2 (approved Dec 4):** whether whitened SVD may replace plain SVD in the closed-loop
-S-W4 arm (like the Dec 8 rule for importance-aware SVD). Decide when part 2's numbers exist.
+S-W4 arm (like the Dec 8 rule for importance-aware SVD). Decide when part 2's numbers exist. The numbers
+exist since Dec 14 (above): whitening cuts SVD's output error at rank 99 from 0.627 to 0.166 on
+gate+up and from 0.633 to 0.397 on down. Awaiting Owen's decision; no whitened arm is written in
+`apply.py` yet.

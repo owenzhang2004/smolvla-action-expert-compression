@@ -135,7 +135,7 @@ def main() -> int:
         "rows_expected": rows_expected,  # frames x denoising steps x action tokens
         "seconds": round(time.perf_counter() - t0, 1),
         "device": str(policy.config.device),
-        "torch": torch.__version__,
+        "torch": str(torch.__version__),  # a TorchVersion object would not load back
         "pins": {"checkpoint": REVISION, "backbone": BACKBONE_REVISION, "dataset": DATASET_REVISION},
         "index_seed": index["seed"],
         "min_diagonal": min(
@@ -145,6 +145,7 @@ def main() -> int:
     if set(moments["rows"]) != {rows_expected}:
         raise SystemExit(f"hooks saw {sorted(set(moments['rows']))} rows per layer, expected {rows_expected}")
     torch.save({"gate_up": moments["gate_up"], "down": moments["down"], "report": report}, args.out)
+    torch.load(args.out)  # the file must read back with torch's default safe loader, as run_eval.py reads it
     args.out.with_suffix(".json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
     return 0
