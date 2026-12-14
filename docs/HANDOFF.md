@@ -16,12 +16,15 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   128,000 rows per layer). The harness's first run failed on reading the task sentence before a
   reset; fixed in `fa6b2ad`. Next: `analysis/paired_summary.py` on the five files, a LOG entry, then
   resubmit each arm without `--init-states 20` to reach 50 per task.
-- **Open check on the running results (Unverified):** whether episodes of one task really start
-  from different scenes. `run_eval.py` checks that `reset()` consumed the requested `init_state_id`,
-  not that the scene differs; in the first `wsvd-w4` lines, initial states 0 and 2 both succeeded in
-  exactly 91 steps. Check: step counts by initial state in the `r0` file, and that the pilot's
-  warm-up and measured run of initial state 0 took the same number of steps. If scenes do not
-  differ, fix and rerun stage 1.
+- **Checked on the running results, Dec 14 (Verified from Owen's pasted file contents, task 1):**
+  scenes differ by initial state (R0's first 10 episodes: 8 successes taking 100 to 115 steps, 2
+  failures). **Episodes are not bit-reproducible:** R0 on initial state 0 took 105, 106 and 105
+  steps in three runs (pilot warm-up, pilot measured, stage-1 job), and initial state 1 took 104 and
+  105. The cause is not identified (candidates: `cudnn.benchmark`, TF32, simulator state carried
+  between episodes). Pairing still fixes the initial state and the noise, and the paired bootstrap
+  stays valid, but the write-up must not say paired episodes are identical, and a borderline
+  episode can flip between runs. A second R0 run into another folder would measure that flip rate
+  (the noise floor for discordant pairs); not run.
 - **HPC facts learned Dec 14:** the course account is accepted only on the A100 partitions (L4 and
   V100 submissions are rejected). A100 nodes boot per job and often fail to (state CF, then PD with
   reason BeginTime); jobs retry on their own. A job shown as "user env retrieval failed requeued
