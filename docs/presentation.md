@@ -19,9 +19,9 @@ background, methodology, evaluation, conclusion. Report: Dec 20, NeurIPS format,
 **Sources of every number.** Bytes: `python -m aec.compress.storage` (Verified). Open loop:
 `analysis/outputs/expert_output_error.txt` and `expert_spectra.txt` (Verified; in-sample for GPTQ and
 whitened SVD). Closed
-loop: `results/stage1_libero_spatial.json`, **interim** as of the night of Dec 14 (Verified from the
-script's output pasted by Owen): r0, rtn4 and gptq4 at 100 episodes, svd-w4 at 72, wsvd-w4 at 83.
-Replace it and redraw `results/figures/` when every job has finished; the numbers below then change.
+loop: `results/stage1_libero_spatial.json`, **final** (Verified: `analysis/paired_summary.py` run on
+Dec 15 on Owen's archive of the HPC episode files, all at commit `fa6b2ad`; `results/LOG.md`).
+Figures in `results/figures/`, one pair per episode set.
 
 ---
 
@@ -90,11 +90,10 @@ Replace it and redraw `results/figures/` when every job has finished; the number
 only the action expert's MLP weights, at one storage budget, the 4-bit point, on LIBERO-Spatial with
 one action executed per decision; they are about task success, not speed."
 
-**Which episodes each number covers.** Report from the summary's fixed sets, never from mixed
-totals: `stage1_20` (5 tasks x 20 initial states, all five arms), `stage1_50` (5 tasks x 50; r0,
-rtn4, gptq4), `all_50` (10 tasks x 50; the same three, if stage 2 finishes). Plan the slides on
-`stage1_20` for the five-arm comparison and `stage1_50` for the three close arms; `all_50` is a
-bonus. If the three sets disagree for an arm, show all three.
+**Which episodes each number covers.** Never mix totals. Five-arm comparison: `stage1_20` (5 tasks
+x 20 initial states, 100 episodes, every arm). Quantization against dense: `all_50` (10 tasks x 50,
+500 episodes; r0, rtn4, gptq4), with `stage1_50` (250) as a check. The three sets agree for RTN and
+GPTQ: the difference from dense is within about 3 points in each.
 
 ### 10. Open loop: error at each layer's output (1.5 min)
 - Relative output error at the 4-bit point, mean of 32 layers, gate+up / down:
@@ -108,24 +107,33 @@ bonus. If the three sets disagree for an arm, show all three.
   0.178 / 0.408, and the order is unchanged. On Spatial frames (the evaluated suite, never used to
   fit) the out-of-suite fit gives GPTQ 0.039 / 0.057 and whitened SVD 0.215 / 0.430.
 
-### 11. Closed loop: success (1.5 min)
-- Figure `results/figures/success.png`.
-- Interim: dense 85/100, RTN 85/100, GPTQ 82/100, whitened SVD 41/83, SVD 14/72.
+### 11. Closed loop: all five arms on the same 100 episodes (1.5 min)
+- Figures `results/figures/success_stage1_20.png` and `paired_stage1_20.png` (5 tasks x 20 initial
+  states).
+- Dense 85/100, RTN 85/100, GPTQ 82/100, whitened SVD 51/100, SVD 16/100.
+- Arm minus dense (one-sided 95% bounds): whitened SVD -34 points (-42 to -26), SVD -69 (-76 to
+  -62). SVD solved no episode that dense failed (0 against 69); whitened SVD solved 3 (against 37).
+- Both low-rank arms were stopped here by the design's futility rule (upper bound below -5).
 
-### 12. Closed loop: paired difference (1.5 min)
-- Figure `results/figures/paired.png`.
-- Interim, arm minus dense on the same episodes (one-sided 95% bounds): RTN 0 (-4 to +4), GPTQ -3
-  (-8 to +2), whitened SVD -37 (-45 to -30), SVD -65 (-74 to -57).
-- SVD solved no episode that dense failed (0 against 47); whitened SVD solved 1 (against 32).
-- Noise floor: two runs of the dense model disagree on [fill from the r0 repeat] of 100 episodes;
-  RTN disagrees with dense on 6, GPTQ on 9.
+### 12. Closed loop: quantization against dense on 500 episodes (1.5 min)
+- Figures `results/figures/success_all_50.png` and `paired_all_50.png` (all 10 tasks x 50 initial
+  states).
+- Dense 382/500 (76.4%), RTN 387/500 (77.4%), GPTQ 378/500 (75.6%).
+- Arm minus dense: RTN +1.0 points (-1.0 to +3.0), GPTQ -0.8 (-3.0 to +1.4). Both lower bounds are
+  above the -5 margin: both are non-inferior at the design's 500-pair test. GPTQ at 4 bits was the
+  pre-registered prediction (P1); RTN is reported as an estimate.
+- The same holds on the 250 stage-1 episodes: RTN -0.8 (-4.0 to +2.4), GPTQ -1.6 (-4.4 to +1.6).
+  Dense is 82.8% there; the other five tasks are harder (task 5: 24/50).
+- Noise floor: two runs of the dense model, same episodes and noise, disagree on 6 of 100 episodes
+  (3 each way). RTN disagrees with dense on 6 of those 100 and GPTQ on 9; over 500, 7.4% and 8.8%.
+  Compressing to 4 bits changes outcomes about as much as rerunning the dense model.
 
 ### 13. What the results say (1 min)
 - At matched bytes, 4-bit quantization keeps the policy's success and rank-99 low rank does not.
 - The open-loop ranking of the two families carried over to closed loop. Inside quantization it did
   not: GPTQ's lower layer error bought no measurable success over RTN (Hypothesis: RTN's error is
-  already below what the closed loop can feel).
-- Whitening is worth about 30 points for low rank, and is still far from dense.
+  already below what the closed loop can feel; the noise floor supports this).
+- Whitening is worth 35 points for low rank (51 against 16 of 100), and is still 34 below dense.
 - Why low rank loses: figure `results/figures/spectra.png`. The weights have a flat spectrum: rank
   99 keeps 35% of the weight energy on gate+up and 41% on down, and 90% would need rank 377 and 340.
   On real inputs rank 99 keeps 97% of the output energy on gate+up and 83% on down (in-sample), and
@@ -134,8 +142,8 @@ bonus. If the three sets disagree for an arm, show all three.
 ## Conclusion (1.5 min)
 
 ### 14. Limits
-- One suite, 5 of its 10 tasks, one seed, about 100 episodes per arm: enough to show a collapse, too
-  few to claim an arm is within 5 points of dense (the design's test needs about 500 pairs).
+- One suite and one seed. The quantized arms ran all 10 tasks (500 episodes); the low-rank arms ran
+  5 tasks (100 episodes) and were stopped as futile.
 - MLPs only; attention is dense. GPTQ here is not sequential. Runs are not bit-reproducible.
 - No speed result: every arm runs dense reconstructed weights, so the saving shown is storage.
 - One execution horizon: every episode executed one action per decision (the checkpoint's setting);
@@ -149,4 +157,4 @@ bonus. If the three sets disagree for an arm, show all three.
   are, and at the 4-bit budget quantization keeps success while low rank does not.
 - For this action expert at this byte budget: spend bytes on bits, not rank.
 - Layer error ranks the families correctly and is cheap; it does not replace closed-loop episodes.
-- Report: 250 episodes for the close arms, the remaining 5 tasks, the attention ablation.
+- Report: the attention ablation; a smaller budget (3 bits), where the two families may cross.

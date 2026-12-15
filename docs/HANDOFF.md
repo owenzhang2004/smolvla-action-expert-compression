@@ -1,10 +1,21 @@
 # Handoff
 
-Last updated: Dec 14, 2026 (night). Three things only: where things stand, what to do next, what is open.
+Last updated: Dec 15, 2026. Three things only: where things stand, what to do next, what is open.
 Decisions live in `course-design.md` (history in `research-record.md` §5); rules in `CLAUDE.md`.
 
 ## Where things stand
 
+- **Final closed-loop result, Dec 15 (Verified, `results/stage1_libero_spatial.json`,
+  `results/LOG.md`, figures in `results/figures/`):**
+  - Same 100 episodes, all five arms: r0 85, rtn4 85, gptq4 82, wsvd-w4 51, svd-w4 16. Against r0:
+    wsvd-w4 -0.34 (-0.42, -0.26), svd-w4 -0.69 (-0.76, -0.62); both futile.
+  - All 500 episodes: r0 382, rtn4 387, gptq4 378. Against r0: rtn4 +0.010 (-0.010, +0.030),
+    gptq4 -0.008 (-0.030, +0.014). Both non-inferior at the 500-pair test; P1 (GPTQ non-inferior
+    at 4 bits) holds.
+  - Noise floor: the r0 repeat changed 6 of 100 outcomes (3 each way).
+  - Per-episode files are archived by Owen outside the repository
+    (`~/Documents/aec-runs/final` on the laptop, `$HOME/aec-runs-1215-1551.tgz` on HPC).
+  - Next: build the deck (below), then the report (Dec 20, NeurIPS format, 4 to 7 pages).
 - **Presentation Dec 16; report Dec 20. As of Dec 14 no evaluation episode has run:** the pilot and R0
   were not submitted between Dec 6 and Dec 14. Everything for R0, RTN-4, S-W4 and G4 is written; the
   HPC runs start the night of Dec 14 ("Next, in order"). Slides will carry whatever stage-1 episodes
@@ -16,37 +27,22 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   128,000 rows per layer). The harness's first run failed on reading the task sentence before a
   reset; fixed in `fa6b2ad`. Next: `analysis/paired_summary.py` on the five files, a LOG entry, then
   resubmit each arm without `--init-states 20` to reach 50 per task.
-- **Interim closed-loop result (Verified, `results/stage1_libero_spatial.json`, `results/LOG.md`):**
-  r0 85/100, rtn4 85/100, gptq4 82/100, wsvd-w4 41/83, svd-w4 14/72. r0, rtn4 and gptq4 are being
-  extended to 50 initial states (jobs 78561 to 78563). Slides plan: `docs/presentation.md` (20
-  minutes, the course's required parts and rubric); Q&A preparation: `docs/study-notes.md`. To do
-  when all jobs end: rerun `paired_summary.py` with `--repeat`, replace the JSON, redraw the
-  figures, fill the noise-floor line on slide 12.
-- **Spectra, Dec 14 (Verified, `analysis/outputs/expert_spectra.txt`, figure
-  `results/figures/spectra.png`; whitened numbers in-sample):** rank 99 keeps 35.2% of the weight
-  energy on gate+up and 41.3% on down (mean of 32 layers); on real inputs it keeps 97.0% and 83.0%
-  of the output energy. Keeping 90% of the weight energy needs rank 377 and 340.
 - **Planned, not started (Owen, Dec 15): build the deck after the final results are in.** A .pptx
   from `docs/presentation.md`: 15 slides, about 20 minutes, speaker notes on every slide drawn from
   `docs/study-notes.md`; the figures in `results/figures/`; two new diagrams (model overview for
   slide 4, bits against factors for slide 7); closed-loop numbers marked interim; built by a script
   so a rerun refreshes numbers and figures from `results/stage1_libero_spatial.json`. Report where
   the file is and how to regenerate it. Do not start before Owen says so.
-- **When the final HPC summary arrives, update together:** `results/stage1_libero_spatial.json`,
-  `results/figures/`, the LOG entry, and every interim number in `docs/presentation.md` and
-  `docs/study-notes.md` (both are marked interim).
-- **Queued by Owen late Dec 14 (from his terminal paste; HPC repository still at `fa6b2ad`):**
-  extensions to 50 initial states on the stage-1 tasks: r0 78561, rtn4 78562, gptq4 78563. Stage 2
-  (tasks 0, 3, 5, 7, 9, 50 initial states) for the same three arms, each waiting on its arm's
-  extension: r0 78642 (afterany:78561), rtn4 78643 (afterany:78562), gptq4 78644 (afterany:78563).
-  No stage 2 for svd-w4 or wsvd-w4 (futile on the interim bounds). wsvd-w4 finished at 51/100 and
-  the r0 repeat at 85/100 (counts from his terminal; not summarized yet). svd-w4 was still running.
+- **Jobs, Dec 14 to 15 (all completed, all at `fa6b2ad`):** first 100 episodes: r0 78294, rtn4
+  78335, gptq4 78389, svd-w4 78296, wsvd-w4 78298; r0 repeat 78412; extensions to 50 initial
+  states: r0 78561, rtn4 78562, gptq4 78563; stage 2 (tasks 0, 3, 5, 7, 9): r0 78642, rtn4 78643,
+  gptq4 78644. No stage 2 for svd-w4 or wsvd-w4 (futile).
   - **Rule:** a stage-2 job must never run while another job of the same arm runs (one file per arm
     and suite). If an extension job is cancelled and resubmitted, cancel its stage-2 job and
     resubmit it with `--dependency=afterany:<new job id>`.
   - **Duplicate jobs:** r0 78576 and rtn4 78577 were submitted by mistake and cancelled after 58
-    seconds. Before the final summary, check that neither wrote a line and that no
-    (task, initial state) appears twice; `paired_summary.py` reports `duplicates` per arm and uses
+    seconds. Checked Dec 15 on the archive (Verified): no line from either job, no
+    (task, initial state) twice in any arm's file; `paired_summary.py` reports `duplicates` per arm and uses
     the first occurrence.
   - **Do not `git pull` in the HPC run repository until every evaluation job has started** (a job
     records the commit it finds when it starts). Analysis runs from a second clone,

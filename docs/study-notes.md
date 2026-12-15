@@ -1,8 +1,8 @@
 # Study notes for the presentation
 
 What Owen must be able to explain without the slides, and the questions most likely to be asked.
-Numbers are from the same sources as `docs/presentation.md`. **Closed-loop numbers are interim**
-(night of Dec 14) and are replaced, here and in the slides, when the final summary is in.
+Numbers are from the same sources as `docs/presentation.md`. Closed-loop numbers are final
+(`results/stage1_libero_spatial.json`, Dec 15).
 
 ## Scope, in one sentence
 
@@ -12,16 +12,16 @@ task success, not speed."
 
 ## Main findings, and the original question each one answers
 
-Closed-loop numbers are interim until the final summary replaces them.
-
 1. **At matched bytes, quantization keeps the policy and low rank does not** (design Q1, at the
-   4-bit point only). Dense 85/100, RTN 85/100, GPTQ 82/100, whitened SVD 41/83, SVD 14/72.
+   4-bit point only). On the same 100 episodes: dense 85, RTN 85, GPTQ 82, whitened SVD 51, SVD 16.
+   On all 500: dense 382, RTN 387, GPTQ 378; both quantized arms are non-inferior to dense at the
+   5-point margin (lower bounds -1.0 and -3.0 points).
 2. **The weights are not low rank, but the layer's outputs partly are** (the proposal's title
    question and its spectrum item; the design's exploratory question). Rank 99 keeps 35% and 41% of
    the weight energy (gate+up, down) and 97% and 83% of the output energy on real inputs. Covers the
    96 MLP matrices, not attention, and has no rescaling controls.
 3. **Using the layer's inputs helps both families, but does not close the gap** (the proposal's
-   method comparison, in part). Whitening is worth about 30 points of success for low rank; GPTQ's
+   method comparison, in part). Whitening is worth 35 points of success for low rank; GPTQ's
    lower layer error gives no measurable success over RTN, because RTN already matches dense. Of the
    proposal's four methods, quantization and plain SVD ran; importance-aware SVD and the
    low-rank-plus-quantized hybrid did not; whitened SVD was added.
@@ -57,8 +57,8 @@ behavior (Q4), the execution horizon, other byte points in closed loop, attentio
    effect of the weights. The noise matters because flow matching starts each decision from random
    noise; it is drawn from (seed, episode, step) and passed in, so no arm gets a luckier draw.
 5. **What the results do not show.** Speed (not measured; every arm runs dense weights); attention
-   (not compressed); other suites, other seeds; non-inferiority, which the design tests at about
-   500 pairs; the execution horizon (every episode executed one action per decision, so nothing
+   (not compressed); other suites, other seeds; the low-rank arms beyond 5 tasks and 100 episodes
+   (stopped as futile); the execution horizon (every episode executed one action per decision, so nothing
    is known about longer executed chunks, where errors have longer to act before the next
    observation); and other byte points (only the 4-bit point ran closed loop; 2, 3, 6 and 8 bits
    exist open loop only, so where each family starts to fail is not located).
@@ -84,9 +84,10 @@ behavior (Q4), the execution horizon, other byte points in closed loop, attentio
 ## Likely questions
 
 - **Why is GPTQ not better than RTN in closed loop?** Its layer error is lower (0.033 against 0.092
-  on gate+up), but RTN already matches dense (85 and 85 of 100), so there is nothing left to gain
-  that 100 episodes can show. GPTQ's -3 is inside the bounds (-8 to +2) and close to the number of
-  episodes that differ between arms by chance (compare with the r0 repeat).
+  on gate+up), but RTN already matches dense (387 against 382 of 500), so there is nothing left to
+  gain. Over 500 episodes GPTQ is -0.8 points from dense and RTN +1.0, each inside its bounds.
+  Two runs of the dense model already differ on 6 of 100 episodes; RTN differs from dense on 6
+  and GPTQ on 9 of the same 100, so 4-bit compression is at the noise floor.
 - **Is the compressed model faster?** Not measured. Every arm multiplies full-size reconstructed
   matrices, so time per decision is the same across arms. Speed needs a kernel that runs 4-bit
   weights or thin factors directly; that was deferred on Dec 2.
@@ -110,16 +111,22 @@ behavior (Q4), the execution horizon, other byte points in closed loop, attentio
   work suggests attention in action heads is fragile under quantization (Secondary report), so
   including it could have made every arm fail for a reason unrelated to the question. One ablation
   with attention is planned.
-- **Is 85% the right baseline?** It is this checkpoint on these 5 tasks with one action executed per
+- **Is the baseline right?** Dense is 85% on the first 100 episodes and 76.4% on all 500 (the other
+  five tasks are harder; task 5 is 24/50). It is this checkpoint with one action executed per
   decision, measured here, not a published number. What matters is that every arm is compared with
   it on the same episodes.
 - **Are the runs deterministic?** No. The same dense episode took 105, 106 and 105 steps in three
-  runs. A second full dense run measures how many outcomes change; that count is the noise floor.
+  runs. A second dense run on the same 100 episodes changed 6 outcomes (3 successes became
+  failures, 3 the reverse), with the same 85% overall. That 6% is the noise floor.
 - **Would the answer change at another budget?** Unknown in closed loop. Open loop, quantization
   degrades fast below 4 bits (RTN 0.206 at 3 bits, 0.675 at 2 on gate+up) while whitened SVD
   degrades slowly (0.203 at the 3-bit rank, 0.282 at the 2-bit rank), so the families could cross at
   very small budgets; that was not run.
 - **Why one action per decision?** It is the checkpoint's own setting and the authors' best one. The
   proposal treated the horizon as an axis; it was cut for time.
-- **What would you do with more time?** 250 to 500 pairs for RTN and GPTQ, the other 5 tasks, the
-  attention ablation, a higher-rank or mixed low-rank point, and a real 4-bit kernel for speed.
+- **What does non-inferior mean here, and is it proven?** The lower one-sided 95% bound of arm minus
+  dense is above -5 points: -1.0 for RTN and -3.0 for GPTQ on 500 paired episodes, the size the
+  design fixed in advance. It says neither is worse by 5 points or more; it does not say they are
+  equal, and it holds for this suite and seed.
+- **What would you do with more time?** The attention ablation, a 3-bit pair where RTN and GPTQ
+  should separate, a higher-rank or mixed low-rank point, and a real 4-bit kernel for speed.

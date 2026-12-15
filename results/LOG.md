@@ -240,3 +240,39 @@ Template:
   inputs, so the mismatch does not explain GPTQ's lack of a closed-loop gain over RTN. The mismatch
   is larger for whitened SVD. Open loop, uncompressed-model inputs, laptop captures.
 
+## 2026-12-15  LIBERO-Spatial, final: five arms, r0 repeat, 500 pairs for the quantized arms
+- What: replaces the Dec 14 interim entry. r0, rtn4, gptq4 on all 10 tasks x 50 initial states;
+  svd-w4 and wsvd-w4 on the 5 stage-1 tasks x 20; a second r0 run on those 100 episodes.
+- Command: `slurm/eval.sbatch` with `--arm <arm> --suite libero_spatial --tasks stage1
+  [--init-states 20]`, then `--tasks stage2` (gptq4 and wsvd-w4 with `--moments`); the repeat with
+  `OUT=/scratch/$USER/aec/eval_repeat`. Summary: `python analysis/paired_summary.py
+  ~/Documents/aec-runs/final/eval --suite libero_spatial --repeat
+  ~/Documents/aec-runs/final/eval_repeat`, run on the laptop on Owen's archive of the scratch files.
+- Code: every episode record carries commit fa6b2ad; the summary script at the commit that adds
+  this entry. Config: none.
+- Environment: NYU Burst, partition c12m85-a100-1, A100-SXM4-40GB, torch 2.15.0+cu132, LeRobot
+  d490e47, checkpoint 6721902b, backbone 4cde9d20. Jobs: 78294, 78335, 78389, 78296, 78298 (first
+  100), 78412 (repeat), 78561 to 78563 (to 50 initial states), 78642 to 78644 (stage 2).
+- Outputs: per-episode files on `/scratch/$USER/aec/{eval,eval_repeat}` and in Owen's archive
+  (`aec-runs-1215-1551.tgz`), not in the repository. Committed:
+  `results/stage1_libero_spatial.json` (the script's output) and
+  `results/figures/{success,paired}_{stage1_20,stage1_50,all_50}.png`.
+- Result:
+  - 5 tasks x 20 (100 episodes, all arms): r0 85, rtn4 85, gptq4 82, wsvd-w4 51, svd-w4 16. Paired
+    against r0, one-sided 95% bounds: rtn4 0.00 (-0.04, +0.04), gptq4 -0.03 (-0.08, +0.02),
+    wsvd-w4 -0.34 (-0.42, -0.26), svd-w4 -0.69 (-0.76, -0.62). Episodes only r0 solved / only the
+    arm solved: wsvd-w4 37 / 3, svd-w4 69 / 0.
+  - 5 tasks x 50 (250): r0 207, rtn4 205, gptq4 203. rtn4 -0.008 (-0.040, +0.024), gptq4 -0.016
+    (-0.044, +0.016).
+  - 10 tasks x 50 (500): r0 382 (Wilson 72.5 to 79.9%), rtn4 387 (73.5 to 80.9%), gptq4 378 (71.7
+    to 79.2%). rtn4 +0.010 (-0.010, +0.030), discordant 7.4%; gptq4 -0.008 (-0.030, +0.014),
+    discordant 8.8%. Both lower bounds are above -0.05: non-inferior at the design's 500-pair test.
+  - r0 repeat: 6 of 100 outcomes changed (3 success to failure, 3 the reverse); 85 successes in
+    both runs.
+- Notes: the low-rank arms stopped at 100 episodes (futility rule, upper bound below -0.05), so
+  they cover 5 tasks, not 10. Checked on the archive: no duplicate (task, initial state) in any
+  file and no line from the cancelled duplicate jobs 78576 and 78577. Measured discordance (7 to 9%)
+  is well below the 20% the power estimate assumed. One suite, one seed, MLP-only compression, one
+  action per decision; no speed measured (mean seconds per episode differ between arms only through
+  episode length).
+

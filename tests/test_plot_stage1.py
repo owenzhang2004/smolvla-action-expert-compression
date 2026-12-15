@@ -121,6 +121,13 @@ def test_subsets_restrict_every_arm_to_the_same_episodes(tmp_path):
     assert out["subsets"]["stage1_50"]["paired_vs_r0"]["svd-w4"]["pairs"] == 100
     names = [r["name"] for r in success_rows(out["subsets"]["stage1_50"])]
     assert names[0].endswith("(n = 250)") and names[-1].endswith("(n = 100)")
+    # A figure of one set draws only the arms that ran all of it.
+    from plot_stage1 import complete, paired_rows
+
+    assert [r["arm"] for r in success_rows(complete(out["subsets"]["stage1_50"]))] == ["r0", "rtn4"]
+    assert [r["arm"] for r in paired_rows(complete(out["subsets"]["stage1_50"]))] == ["rtn4"]
+    assert [r["arm"] for r in success_rows(complete(out["subsets"]["stage1_20"]))] == ["r0", "rtn4", "svd-w4"]
+    assert [r["arm"] for r in success_rows(complete(out["subsets"]["all_50"]))] == ["r0"]
 
 
 def test_an_episode_written_twice_is_counted_once(tmp_path):

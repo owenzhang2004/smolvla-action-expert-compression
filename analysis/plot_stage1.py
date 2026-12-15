@@ -8,8 +8,9 @@ Writes two PNGs:
   success.png  success rate of each arm with its 95% Wilson interval
   paired.png   each arm minus the dense model on the same episodes, with the one-sided 95% bootstrap
                bounds, the zero line and the -5 point non-inferiority margin
-Every row is labelled with the number of episodes (or pairs) behind it, because arms may have run
-different numbers. The input is the committed summary, not the per-episode files (CLAUDE.md rule 7).
+Every row is labelled with the number of episodes (or pairs) behind it. With --subset, only the arms
+that ran every episode of that set are drawn, so all rows of a figure cover the same episodes.
+The input is the committed summary, not the per-episode files (CLAUDE.md rule 7).
 """
 
 import argparse
@@ -57,6 +58,14 @@ def paired_rows(summary: dict) -> list[dict]:
         for arm, name in ARMS.items()
         if (c := summary["paired_vs_r0"].get(arm))
     ]
+
+
+def complete(subset: dict) -> dict:
+    """The subset with only the arms that ran all of its episodes, so every row covers the same set."""
+    full = len(subset["tasks"]) * subset["init_states"]
+    arms = {a: s for a, s in subset["arms"].items() if s["episodes"] == full}
+    paired = {a: c for a, c in subset["paired_vs_r0"].items() if a in arms and c["pairs"] == full}
+    return subset | {"arms": arms, "paired_vs_r0": paired}
 
 
 def _axes(rows: list[dict], title: str, xlabel: str):
@@ -114,7 +123,7 @@ def plot_paired(summary: dict, path: Path) -> list[dict]:
     rows = paired_rows(summary)
     fig, ax = _axes(
         rows,
-        f"Success against the dense model on the same episodes, {summary['suite']}{summary.get('label', '')}",
+        f"Arm minus dense on the same episodes, {summary['suite']}{summary.get('label', '')}",
         "Arm minus dense (points), with one-sided 95% bootstrap bounds",
     )
     ax.axvline(0, color=MUTED, linewidth=1, zorder=1)
@@ -159,7 +168,7 @@ if __name__ == "__main__":
     if args.subset:
         chosen = data["subsets"][args.subset]
         label = f": {len(chosen['tasks'])} tasks x {chosen['init_states']} initial states"
-        data, suffix = chosen | {"suite": data["suite"], "label": label}, f"_{args.subset}"
+        data, suffix = complete(chosen) | {"suite": data["suite"], "label": label}, f"_{args.subset}"
     args.out.mkdir(parents=True, exist_ok=True)
     plot_success(data, args.out / f"success{suffix}.png")
     plot_paired(data, args.out / f"paired{suffix}.png")
