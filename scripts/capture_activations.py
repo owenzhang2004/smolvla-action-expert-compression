@@ -96,7 +96,12 @@ def main() -> int:
     )
 
     episodes = sorted({episode for _, episode, _ in frames})
-    dataset = LeRobotDataset(DATASET, revision=DATASET_REVISION, episodes=episodes)
+    try:
+        dataset = LeRobotDataset(DATASET, revision=DATASET_REVISION, episodes=episodes)
+    except ValueError:
+        # The local copy holds only the files of episodes asked for before; LeRobot then finds no
+        # rows for new episodes and raises instead of downloading. Ask it to sync first.
+        dataset = LeRobotDataset(DATASET, revision=DATASET_REVISION, episodes=episodes, force_cache_sync=True)
     # With `episodes=`, items are indexed over the kept episodes in order; each item says which
     # (episode, frame) it is, and that is checked below.
     start, position = {}, 0

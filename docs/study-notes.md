@@ -67,8 +67,9 @@ Numbers are from the same sources as `docs/presentation.md`. **Closed-loop numbe
   99 that keeps 97% of the output energy for gate and up (error 0.166) but only 83% for down
   (error 0.397), whose 1280-wide input is more evenly used.
 - **Is the calibration data leaking into the test?** No. The 256 frames come from 30 tasks outside
-  LIBERO-Spatial. The open-loop errors are in-sample (fitted and scored on the same frames), which
-  flatters GPTQ and whitened SVD; the closed-loop results are not affected by that.
+  LIBERO-Spatial. The headline open-loop errors are in-sample (fitted and scored on the same
+  frames); on held-out frames from other episodes they barely move (GPTQ 0.033 to 0.034, whitened
+  SVD 0.166 to 0.178 on gate+up), so the optimism is small. Closed-loop results are not affected.
 - **Why only the MLPs?** They are the largest group and the comparison needs one byte budget. Prior
   work suggests attention in action heads is fragile under quantization (Secondary report), so
   including it could have made every arm fail for a reason unrelated to the question. One ablation

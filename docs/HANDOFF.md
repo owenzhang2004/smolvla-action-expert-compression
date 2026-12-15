@@ -26,8 +26,8 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   `results/figures/spectra.png`; whitened numbers in-sample):** rank 99 keeps 35.2% of the weight
   energy on gate+up and 41.3% on down (mean of 32 layers); on real inputs it keeps 97.0% and 83.0%
   of the output energy. Keeping 90% of the weight energy needs rank 377 and 340.
-- **Running on the laptop, Dec 14 night (P3, P4):** captures of `calibration_heldout`,
-  `spatial_fit` and `spatial_heldout` into the session scratchpad (not durable), then three runs of
+- **Running on the laptop, Dec 14 night (P4; P3 is done, see its entry below):** captures of
+  `spatial_fit` and `spatial_heldout` into the session scratchpad (not durable), then two runs of
   `expert_output_error.py --score`. Results not in yet.
 - **When the final HPC summary arrives, update together:** `results/stage1_libero_spatial.json`,
   `results/figures/`, the LOG entry, and every interim number in `docs/presentation.md` and
@@ -267,7 +267,11 @@ trigger extension.
 **P3: approved Dec 14 (held-out open-loop error).** A second set of 256 frames from the same 30
 tasks and from other episodes (`analysis/outputs/calibration_heldout.json`); GPTQ and whitened SVD
 fitted on the first set, every method scored on the second
-(`analysis/expert_output_error.py --score ... --tag heldout`). Laptop only.
+(`analysis/expert_output_error.py --score ... --tag heldout`). Laptop only. **Done Dec 14
+(Verified, `analysis/outputs/expert_output_error_heldout.txt`, `results/LOG.md`):** the in-sample
+optimism is small. At 4 bits, held out against in-sample, gate+up / down: GPTQ 0.034 against 0.033 /
+0.054 against 0.051; whitened SVD 0.178 against 0.166 / 0.408 against 0.397. The order of the
+methods does not change at any byte point.
 
 **P4: approved Dec 14 in its open-loop form only; the closed-loop arm is not approved.** On held-out
 LIBERO-Spatial frames (`spatial_heldout.json`), compare GPTQ and whitened SVD fitted out-of-suite

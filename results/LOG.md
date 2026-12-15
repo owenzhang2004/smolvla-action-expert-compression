@@ -199,3 +199,23 @@ Template:
   energy: 48 and 155 (means over layers; ranges in the .txt).
 - Notes: the whitened spectrum is in-sample (same frames). Laptop moments, not the HPC capture.
 
+## 2026-12-14  Held-out open-loop output error (P3, laptop)
+- What: GPTQ and whitened SVD fitted on the 256 calibration frames, every method scored on 256 other
+  frames of the same 30 tasks from other episodes.
+- Command: `python analysis/calibration_set.py --seed 1 --exclude calibration_libero_spatial.json
+  --out calibration_heldout.json`; `python scripts/capture_activations.py --index
+  analysis/outputs/calibration_heldout.json --out <scratchpad>/calibration_heldout.pt`;
+  `python analysis/expert_output_error.py --moments <scratchpad>/moments.pt --score
+  <scratchpad>/calibration_heldout.pt --tag heldout`
+- Code: 9317483. Config: none.
+- Environment: MacBook (MPS capture, CPU analysis), torch 2.15.0, checkpoint 6721902b, backbone
+  4cde9d20, dataset a1aaacb7.
+- Outputs: committed `analysis/outputs/calibration_heldout.json` and
+  `analysis/outputs/expert_output_error_heldout.{json,txt}`; the moments stay off the repository.
+- Result: at the 4-bit point, held out (in-sample in brackets), gate+up / down: GPTQ 0.034 (0.033) /
+  0.054 (0.051); whitened SVD 0.178 (0.166) / 0.408 (0.397); RTN 0.092 / 0.085 and SVD 0.628 / 0.633
+  (they use no inputs, so only the scoring frames changed). The order of the four methods is the
+  same at every byte point.
+- Notes: both captures are on the laptop (MPS), fitted and scored with the uncompressed model's
+  inputs. Same tasks, other episodes: not a test of other tasks (that is P4).
+

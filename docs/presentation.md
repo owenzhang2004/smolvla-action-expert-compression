@@ -90,6 +90,9 @@ Replace it and redraw `results/figures/` when every job has finished; the number
 - Relative output error at the 4-bit point, mean of 32 layers, gate+up / down:
   GPTQ 0.033 / 0.051, RTN 0.092 / 0.085, whitened SVD 0.166 / 0.397, SVD 0.627 / 0.633.
 - Using the inputs helps both families; even the best low rank is behind the simplest quantization.
+- These are in-sample for GPTQ and whitened SVD. On 256 held-out frames (other episodes, same
+  tasks; `expert_output_error_heldout.txt`) they move little: GPTQ 0.034 / 0.054, whitened SVD
+  0.178 / 0.408, and the order is unchanged.
 
 ### 11. Closed loop: success (1.5 min)
 - Figure `results/figures/success.png`.
