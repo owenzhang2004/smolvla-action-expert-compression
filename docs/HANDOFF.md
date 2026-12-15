@@ -26,6 +26,12 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   `results/figures/spectra.png`; whitened numbers in-sample):** rank 99 keeps 35.2% of the weight
   energy on gate+up and 41.3% on down (mean of 32 layers); on real inputs it keeps 97.0% and 83.0%
   of the output energy. Keeping 90% of the weight energy needs rank 377 and 340.
+- **Planned, not started (Owen, Dec 15): build the deck after the final results are in.** A .pptx
+  from `docs/presentation.md`: 15 slides, about 20 minutes, speaker notes on every slide drawn from
+  `docs/study-notes.md`; the figures in `results/figures/`; two new diagrams (model overview for
+  slide 4, bits against factors for slide 7); closed-loop numbers marked interim; built by a script
+  so a rerun refreshes numbers and figures from `results/stage1_libero_spatial.json`. Report where
+  the file is and how to regenerate it. Do not start before Owen says so.
 - **When the final HPC summary arrives, update together:** `results/stage1_libero_spatial.json`,
   `results/figures/`, the LOG entry, and every interim number in `docs/presentation.md` and
   `docs/study-notes.md` (both are marked interim).
