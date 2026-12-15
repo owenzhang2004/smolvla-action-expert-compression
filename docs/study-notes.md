@@ -4,6 +4,34 @@ What Owen must be able to explain without the slides, and the questions most lik
 Numbers are from the same sources as `docs/presentation.md`. **Closed-loop numbers are interim**
 (night of Dec 14) and are replaced, here and in the slides, when the final summary is in.
 
+## Scope, in one sentence
+
+"These results compare four ways of compressing only the action expert's MLP weights, at one storage
+budget, the 4-bit point, on LIBERO-Spatial with one action executed per decision; they are about
+task success, not speed."
+
+## Main findings, and the original question each one answers
+
+Closed-loop numbers are interim until the final summary replaces them.
+
+1. **At matched bytes, quantization keeps the policy and low rank does not** (design Q1, at the
+   4-bit point only). Dense 85/100, RTN 85/100, GPTQ 82/100, whitened SVD 41/83, SVD 14/72.
+2. **The weights are not low rank, but the layer's outputs partly are** (the proposal's title
+   question and its spectrum item; the design's exploratory question). Rank 99 keeps 35% and 41% of
+   the weight energy (gate+up, down) and 97% and 83% of the output energy on real inputs. Covers the
+   96 MLP matrices, not attention, and has no rescaling controls.
+3. **Using the layer's inputs helps both families, but does not close the gap** (the proposal's
+   method comparison, in part). Whitening is worth about 30 points of success for low rank; GPTQ's
+   lower layer error gives no measurable success over RTN, because RTN already matches dense. Of the
+   proposal's four methods, quantization and plain SVD ran; importance-aware SVD and the
+   low-rank-plus-quantized hybrid did not; whitened SVD was added.
+4. **Layer error ranks the two families correctly and is robust.** The order of the four methods is
+   the same in-sample, on held-out frames of the same tasks, and on frames of the evaluated suite.
+   It did not predict the tie between GPTQ and RTN in closed loop.
+
+Not answered at all: speed (Q5), recovery from disturbances (Q2, Q3), calibrating to deployed
+behavior (Q4), the execution horizon, other byte points in closed loop, attention.
+
 ## The five things to explain in your own words
 
 1. **What the expert's MLP does and why those 96 matrices.** Each of the 32 expert layers has an

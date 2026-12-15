@@ -85,3 +85,26 @@ def test_held_out_scoring_fits_on_one_capture_and_measures_on_another():
         }
     )
     assert "Scored on b.json" in table and "fitted on a.json (held out)" in table and "on 3 frames" in table
+
+
+def test_open_loop_figure_plots_the_layer_means(tmp_path):
+    import pytest
+
+    pytest.importorskip("matplotlib")
+    spec = importlib.util.spec_from_file_location(
+        "plot_open_loop", Path(__file__).resolve().parents[1] / "analysis" / "plot_open_loop.py"
+    )
+    pol = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pol)
+    points = [{"bits": b, "matched_rank": matched_rank(D, b)} for b in (2, 4)]
+    layers = {}
+    for i in (0, 1):
+        ws, moments = block(seed=i)
+        layers[str(i)] = {
+            str(p["bits"]): eoe.block_errors(ws, moments, p["bits"], p["matched_rank"], D) for p in points
+        }
+    data = pol.plot({"byte_points": points, "layers": layers}, tmp_path / "open_loop.png")
+    assert (tmp_path / "open_loop.png").stat().st_size > 10_000
+    expected = (layers["0"]["4"]["gptq"]["down"] + layers["1"]["4"]["gptq"]["down"]) / 2
+    assert data["down"]["gptq"][1] == pytest.approx(expected)
+    assert set(data) == {"gate_up", "down"} and set(data["down"]) == {"svd", "wsvd", "rtn", "gptq"}

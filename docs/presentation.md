@@ -99,6 +99,9 @@ bonus. If the three sets disagree for an arm, show all three.
 ### 10. Open loop: error at each layer's output (1.5 min)
 - Relative output error at the 4-bit point, mean of 32 layers, gate+up / down:
   GPTQ 0.033 / 0.051, RTN 0.092 / 0.085, whitened SVD 0.166 / 0.397, SVD 0.627 / 0.633.
+- Figure `results/figures/open_loop.png`: error against bytes for the four methods, all five byte
+  points. Low rank improves slowly with bytes; quantization improves fast. Below 4 bits they meet
+  (RTN and whitened SVD cross near 3 bits on gate+up).
 - Using the inputs helps both families; even the best low rank is behind the simplest quantization.
 - These are in-sample for GPTQ and whitened SVD. On 256 held-out frames (other episodes, same
   tasks; `expert_output_error_heldout.txt`) they move little: GPTQ 0.034 / 0.054, whitened SVD
@@ -141,6 +144,9 @@ bonus. If the three sets disagree for an arm, show all three.
   matched ranks exist open loop only.
 
 ### 15. Takeaways and next
+- The proposal asked two things: is the action expert low rank, and which compression keeps
+  closed-loop success at matched bytes. Answers: the weights are not low rank, the outputs partly
+  are, and at the 4-bit budget quantization keeps success while low rank does not.
 - For this action expert at this byte budget: spend bytes on bits, not rank.
 - Layer error ranks the families correctly and is cheap; it does not replace closed-loop episodes.
 - Report: 250 episodes for the close arms, the remaining 5 tasks, the attention ablation.
