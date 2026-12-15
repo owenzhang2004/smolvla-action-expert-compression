@@ -32,6 +32,30 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
 - **When the final HPC summary arrives, update together:** `results/stage1_libero_spatial.json`,
   `results/figures/`, the LOG entry, and every interim number in `docs/presentation.md` and
   `docs/study-notes.md` (both are marked interim).
+- **Queued by Owen late Dec 14 (from his terminal paste; HPC repository still at `fa6b2ad`):**
+  extensions to 50 initial states on the stage-1 tasks: r0 78561, rtn4 78562, gptq4 78563. Stage 2
+  (tasks 0, 3, 5, 7, 9, 50 initial states) for the same three arms, each waiting on its arm's
+  extension: r0 78642 (afterany:78561), rtn4 78643 (afterany:78562), gptq4 78644 (afterany:78563).
+  No stage 2 for svd-w4 or wsvd-w4 (futile on the interim bounds). wsvd-w4 finished at 51/100 and
+  the r0 repeat at 85/100 (counts from his terminal; not summarized yet). svd-w4 was still running.
+  - **Rule:** a stage-2 job must never run while another job of the same arm runs (one file per arm
+    and suite). If an extension job is cancelled and resubmitted, cancel its stage-2 job and
+    resubmit it with `--dependency=afterany:<new job id>`.
+  - **Duplicate jobs:** r0 78576 and rtn4 78577 were submitted by mistake and cancelled after 58
+    seconds. Before the final summary, check that neither wrote a line and that no
+    (task, initial state) appears twice; `paired_summary.py` reports `duplicates` per arm and uses
+    the first occurrence.
+  - **Do not `git pull` in the HPC run repository until every evaluation job has started** (a job
+    records the commit it finds when it starts). Analysis runs from a second clone,
+    `/scratch/$USER/aec-analysis`, with `PYTHONPATH=src`.
+  - **Reporting:** arms cover different episodes. Use the summary's `subsets` (`stage1_20`,
+    `stage1_50`, `all_50`); slides are planned on the first two, 500 pairs is a bonus (expected
+    midday Dec 15 or later, Estimate).
+- **Keeping the run data:** per-episode files stay out of git. Owen archives
+  `/scratch/$USER/aec/{eval,eval_repeat,pilot}` (jsonl, meta, summary), `calibration/moments.json`,
+  the Slurm logs and the sha256 of `moments.pt` into `$HOME/aec-runs-<date>.tgz` on HPC and
+  downloads a copy to the laptop outside the repository. NYU's scratch purge policy for Burst was
+  not checked (Unverified).
 - **Checked on the running results, Dec 14 (Verified from Owen's pasted file contents, task 1):**
   scenes differ by initial state (R0's first 10 episodes: 8 successes taking 100 to 115 steps, 2
   failures). **Episodes are not bit-reproducible:** R0 on initial state 0 took 105, 106 and 105

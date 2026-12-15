@@ -29,8 +29,11 @@ Numbers are from the same sources as `docs/presentation.md`. **Closed-loop numbe
    effect of the weights. The noise matters because flow matching starts each decision from random
    noise; it is drawn from (seed, episode, step) and passed in, so no arm gets a luckier draw.
 5. **What the results do not show.** Speed (not measured; every arm runs dense weights); attention
-   (not compressed); other suites, the other 5 tasks, other seeds; and non-inferiority, which the
-   design tests at about 500 pairs.
+   (not compressed); other suites, other seeds; non-inferiority, which the design tests at about
+   500 pairs; the execution horizon (every episode executed one action per decision, so nothing
+   is known about longer executed chunks, where errors have longer to act before the next
+   observation); and other byte points (only the 4-bit point ran closed loop; 2, 3, 6 and 8 bits
+   exist open loop only, so where each family starts to fail is not located).
 
 ## Concepts to have ready
 
@@ -79,5 +82,11 @@ Numbers are from the same sources as `docs/presentation.md`. **Closed-loop numbe
   it on the same episodes.
 - **Are the runs deterministic?** No. The same dense episode took 105, 106 and 105 steps in three
   runs. A second full dense run measures how many outcomes change; that count is the noise floor.
+- **Would the answer change at another budget?** Unknown in closed loop. Open loop, quantization
+  degrades fast below 4 bits (RTN 0.206 at 3 bits, 0.675 at 2 on gate+up) while whitened SVD
+  degrades slowly (0.203 at the 3-bit rank, 0.282 at the 2-bit rank), so the families could cross at
+  very small budgets; that was not run.
+- **Why one action per decision?** It is the checkpoint's own setting and the authors' best one. The
+  proposal treated the horizon as an axis; it was cut for time.
 - **What would you do with more time?** 250 to 500 pairs for RTN and GPTQ, the other 5 tasks, the
   attention ablation, a higher-rank or mixed low-rank point, and a real 4-bit kernel for speed.

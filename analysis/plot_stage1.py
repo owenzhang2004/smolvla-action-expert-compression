@@ -1,12 +1,15 @@
 """Figures for the closed-loop comparison, from the JSON that analysis/paired_summary.py prints.
 
     python analysis/plot_stage1.py results/stage1_libero_spatial.json --out results/figures
+    python analysis/plot_stage1.py results/stage1_libero_spatial.json --out results/figures \\
+        --subset stage1_50      # one of the summary's fixed episode sets; files get that suffix
 
 Writes two PNGs:
   success.png  success rate of each arm with its 95% Wilson interval
   paired.png   each arm minus the dense model on the same episodes, with the one-sided 95% bootstrap
                bounds, the zero line and the -5 point non-inferiority margin
-The input is the committed summary, not the per-episode files (CLAUDE.md rule 7).
+Every row is labelled with the number of episodes (or pairs) behind it, because arms may have run
+different numbers. The input is the committed summary, not the per-episode files (CLAUDE.md rule 7).
 """
 
 import argparse
@@ -29,7 +32,7 @@ def success_rows(summary: dict) -> list[dict]:
     return [
         {
             "arm": arm,
-            "name": name,
+            "name": f"{name}  (n = {s['episodes']})",
             "episodes": s["episodes"],
             "rate": 100 * s["success_rate"],
             "low": 100 * s["wilson95"][0],
@@ -45,7 +48,7 @@ def paired_rows(summary: dict) -> list[dict]:
     return [
         {
             "arm": arm,
-            "name": name,
+            "name": f"{name}  (n = {c['pairs']})",
             "pairs": c["pairs"],
             "difference": 100 * c["difference"],
             "low": 100 * c["lower95_one_sided"],
@@ -84,11 +87,9 @@ def _interval(ax, y: int, low: float, mid: float, high: float, color: str) -> No
 
 def plot_success(summary: dict, path: Path) -> list[dict]:
     rows = success_rows(summary)
-    n = sorted({r["episodes"] for r in rows})
-    count = f"{n[0]}" if len(n) == 1 else f"{n[0]} to {n[-1]}"
     fig, ax = _axes(
         rows,
-        f"Closed-loop success, {summary['suite']} ({count} episodes per arm)",
+        f"Closed-loop success, {summary['suite']}{summary.get('label', '')}",
         "Success rate (%), with 95% Wilson interval",
     )
     for y, r in enumerate(rows):
@@ -113,7 +114,7 @@ def plot_paired(summary: dict, path: Path) -> list[dict]:
     rows = paired_rows(summary)
     fig, ax = _axes(
         rows,
-        f"Success against the dense model on the same episodes ({summary['suite']})",
+        f"Success against the dense model on the same episodes, {summary['suite']}{summary.get('label', '')}",
         "Arm minus dense (points), with one-sided 95% bootstrap bounds",
     )
     ax.axvline(0, color=MUTED, linewidth=1, zorder=1)
@@ -151,9 +152,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("summary", type=Path, help="JSON printed by analysis/paired_summary.py")
     parser.add_argument("--out", type=Path, required=True, help="folder for the PNGs")
+    parser.add_argument("--subset", help="a key of the summary's 'subsets', e.g. stage1_50")
     args = parser.parse_args()
     data = json.loads(args.summary.read_text())
+    suffix = ""
+    if args.subset:
+        chosen = data["subsets"][args.subset]
+        label = f": {len(chosen['tasks'])} tasks x {chosen['init_states']} initial states"
+        data, suffix = chosen | {"suite": data["suite"], "label": label}, f"_{args.subset}"
     args.out.mkdir(parents=True, exist_ok=True)
-    plot_success(data, args.out / "success.png")
-    plot_paired(data, args.out / "paired.png")
-    print(f"wrote {args.out / 'success.png'} and {args.out / 'paired.png'}")
+    plot_success(data, args.out / f"success{suffix}.png")
+    plot_paired(data, args.out / f"paired{suffix}.png")
+    print(f"wrote success{suffix}.png and paired{suffix}.png in {args.out}")

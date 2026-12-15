@@ -95,3 +95,40 @@ def test_figures_show_the_summary_numbers(tmp_path):
     del summary["arms"]["gptq4"], summary["paired_vs_r0"]["gptq4"]
     assert "gptq4" not in [r["arm"] for r in success_rows(summary)]
     assert "gptq4" not in [r["arm"] for r in paired_rows(summary)]
+
+
+def test_subsets_restrict_every_arm_to_the_same_episodes(tmp_path):
+    """Arms that ran different numbers of episodes are compared only on fixed sets."""
+    from paired_summary import build
+    from plot_stage1 import success_rows
+
+    rng = random.Random(1)
+    full = [(t, i) for t in range(10) for i in range(50)]
+    stage1 = [(t, i) for t in (1, 2, 4, 6, 8) for i in range(50)]
+    write_arm(tmp_path, "r0", {e: rng.random() < 0.85 for e in full})
+    write_arm(tmp_path, "rtn4", {e: rng.random() < 0.85 for e in stage1})
+    write_arm(tmp_path, "svd-w4", {e: rng.random() < 0.2 for e in stage1 if e[1] < 20})
+    out = build(tmp_path, "libero_spatial")
+    assert out["arms"]["r0"]["episodes"] == 500  # the top level is everything in the files
+    counts = {
+        name: {arm: s["episodes"] for arm, s in sub["arms"].items()} for name, sub in out["subsets"].items()
+    }
+    assert counts["stage1_20"] == {"r0": 100, "rtn4": 100, "svd-w4": 100}
+    assert counts["stage1_50"] == {"r0": 250, "rtn4": 250, "svd-w4": 100}
+    assert counts["all_50"] == {"r0": 500, "rtn4": 250, "svd-w4": 100}
+    assert out["subsets"]["stage1_20"]["tasks"] == [1, 2, 4, 6, 8]
+    assert out["subsets"]["stage1_50"]["paired_vs_r0"]["rtn4"]["pairs"] == 250
+    assert out["subsets"]["stage1_50"]["paired_vs_r0"]["svd-w4"]["pairs"] == 100
+    names = [r["name"] for r in success_rows(out["subsets"]["stage1_50"])]
+    assert names[0].endswith("(n = 250)") and names[-1].endswith("(n = 100)")
+
+
+def test_an_episode_written_twice_is_counted_once(tmp_path):
+    from paired_summary import build
+
+    outcomes = {(1, i): True for i in range(5)}
+    write_arm(tmp_path, "r0", outcomes)
+    append_record(tmp_path / "r0" / "libero_spatial.jsonl", rec(1, 0, False))  # a second job's copy
+    out = build(tmp_path, "libero_spatial")
+    assert out["duplicates"] == {"r0": 1}
+    assert (out["arms"]["r0"]["episodes"], out["arms"]["r0"]["successes"]) == (5, 5)

@@ -86,6 +86,16 @@ Replace it and redraw `results/figures/` when every job has finished; the number
 
 ## Evaluation (5.5 min)
 
+**Scope, said once at the start of the results:** "These results compare four ways of compressing
+only the action expert's MLP weights, at one storage budget, the 4-bit point, on LIBERO-Spatial with
+one action executed per decision; they are about task success, not speed."
+
+**Which episodes each number covers.** Report from the summary's fixed sets, never from mixed
+totals: `stage1_20` (5 tasks x 20 initial states, all five arms), `stage1_50` (5 tasks x 50; r0,
+rtn4, gptq4), `all_50` (10 tasks x 50; the same three, if stage 2 finishes). Plan the slides on
+`stage1_20` for the five-arm comparison and `stage1_50` for the three close arms; `all_50` is a
+bonus. If the three sets disagree for an arm, show all three.
+
 ### 10. Open loop: error at each layer's output (1.5 min)
 - Relative output error at the 4-bit point, mean of 32 layers, gate+up / down:
   GPTQ 0.033 / 0.051, RTN 0.092 / 0.085, whitened SVD 0.166 / 0.397, SVD 0.627 / 0.633.
@@ -124,6 +134,10 @@ Replace it and redraw `results/figures/` when every job has finished; the number
   few to claim an arm is within 5 points of dense (the design's test needs about 500 pairs).
 - MLPs only; attention is dense. GPTQ here is not sequential. Runs are not bit-reproducible.
 - No speed result: every arm runs dense reconstructed weights, so the saving shown is storage.
+- One execution horizon: every episode executed one action per decision (the checkpoint's setting);
+  longer executed chunks were not tested.
+- One byte point in closed loop: only the 4-bit point ran episodes; 2, 3, 6 and 8 bits and their
+  matched ranks exist open loop only.
 
 ### 15. Takeaways and next
 - For this action expert at this byte budget: spend bytes on bits, not rank.
