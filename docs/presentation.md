@@ -17,7 +17,8 @@ background, methodology, evaluation, conclusion. Report: Dec 20, NeurIPS format,
 | Time management | 10 | 15 slides, the minutes below add to 20 |
 
 **Sources of every number.** Bytes: `python -m aec.compress.storage` (Verified). Open loop:
-`analysis/outputs/expert_output_error.txt` (Verified; in-sample for GPTQ and whitened SVD). Closed
+`analysis/outputs/expert_output_error.txt` and `expert_spectra.txt` (Verified; in-sample for GPTQ and
+whitened SVD). Closed
 loop: `results/stage1_libero_spatial.json`, **interim** as of the night of Dec 14 (Verified from the
 script's output pasted by Owen): r0, rtn4 and gptq4 at 100 episodes, svd-w4 at 72, wsvd-w4 at 83.
 Replace it and redraw `results/figures/` when every job has finished; the numbers below then change.
@@ -108,9 +109,10 @@ Replace it and redraw `results/figures/` when every job has finished; the number
   not: GPTQ's lower layer error bought no measurable success over RTN (Hypothesis: RTN's error is
   already below what the closed loop can feel).
 - Whitening is worth about 30 points for low rank, and is still far from dense.
-- Why low rank loses (Estimate, from the errors above): the MLP weights have a flat spectrum, so
-  rank 99 keeps about 37% of the weight energy; whitening raises the kept output energy to about
-  97% on gate+up and 84% on down, and the down matrix is where it stays weak.
+- Why low rank loses: figure `results/figures/spectra.png`. The weights have a flat spectrum: rank
+  99 keeps 35% of the weight energy on gate+up and 41% on down, and 90% would need rank 377 and 340.
+  On real inputs rank 99 keeps 97% of the output energy on gate+up and 83% on down (in-sample), and
+  the down matrix is where whitened SVD stays weak.
 
 ## Conclusion (1.5 min)
 

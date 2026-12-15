@@ -59,3 +59,29 @@ def test_table_has_a_row_per_byte_point():
     table = eoe.format_table(result)
     rows = [line for line in table.splitlines() if "[" in line]
     assert len(rows) == 2 * len(points) and "wsvd" in table  # one row per input and byte point
+
+
+def test_held_out_scoring_fits_on_one_capture_and_measures_on_another():
+    ws, fit = block(seed=0)
+    _, other = block(seed=1)  # inputs along other directions
+    rank = matched_rank(D, 4)
+    inside = eoe.block_errors(ws, fit, 4, rank, D)
+    outside = eoe.block_errors(ws, fit, 4, rank, D, score=other)
+    refit = eoe.block_errors(ws, other, 4, rank, D)
+    for name in ("gate_up", "down"):
+        # Fitted to the first inputs, so worse on inputs it never saw, and worse than a fit to those.
+        assert outside["wsvd"][name] > inside["wsvd"][name]
+        assert outside["wsvd"][name] > refit["wsvd"][name]
+        assert outside["gptq"][name] > refit["gptq"][name]
+    # A method that uses no inputs is the same weights either way: only the scoring inputs differ.
+    assert outside["svd"] != inside["svd"]
+    assert eoe.block_errors(ws, other, 4, rank, D, score=other)["svd"] == refit["svd"]
+    table = eoe.format_table(
+        {
+            "moments": {"frames": 2, "rows_per_layer": 10, "device": "cpu", "index": "a.json"},
+            "scored_on": {"frames": 3, "rows_per_layer": 15, "device": "cpu", "index": "b.json"},
+            "byte_points": [{"bits": 4, "matched_rank": rank}],
+            "layers": {"0": {"kind": "self", "4": outside}},
+        }
+    )
+    assert "Scored on b.json" in table and "fitted on a.json (held out)" in table and "on 3 frames" in table

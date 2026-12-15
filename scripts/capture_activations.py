@@ -66,6 +66,7 @@ def attach_hooks(policy) -> tuple[dict, list]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--out", type=Path, required=True, help="the .pt file to write")
+    parser.add_argument("--index", type=Path, default=INDEX, help="index file from calibration_set.py")
     parser.add_argument("--limit", type=int, default=None, help="use only the first N frames (testing)")
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -76,7 +77,7 @@ def main() -> int:
     from lerobot.policies import make_pre_post_processors
     from lerobot.policies.smolvla.modeling_smolvla import SmolVLAPolicy
 
-    index = json.loads(INDEX.read_text())
+    index = json.loads(args.index.read_text())
     if (index["dataset"], index["revision"]) != (DATASET, DATASET_REVISION):
         raise SystemExit("the index file was drawn from another dataset revision")
     frames = index["frames"][: args.limit]
@@ -130,6 +131,7 @@ def main() -> int:
 
     rows_expected = len(frames) * policy.config.num_steps * policy.config.chunk_size
     report = {
+        "index": args.index.name,
         "frames": len(frames),
         "rows_per_layer": moments["rows"][0],
         "rows_expected": rows_expected,  # frames x denoising steps x action tokens

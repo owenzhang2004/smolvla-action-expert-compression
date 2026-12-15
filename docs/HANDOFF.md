@@ -22,6 +22,16 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   minutes, the course's required parts and rubric); Q&A preparation: `docs/study-notes.md`. To do
   when all jobs end: rerun `paired_summary.py` with `--repeat`, replace the JSON, redraw the
   figures, fill the noise-floor line on slide 12.
+- **Spectra, Dec 14 (Verified, `analysis/outputs/expert_spectra.txt`, figure
+  `results/figures/spectra.png`; whitened numbers in-sample):** rank 99 keeps 35.2% of the weight
+  energy on gate+up and 41.3% on down (mean of 32 layers); on real inputs it keeps 97.0% and 83.0%
+  of the output energy. Keeping 90% of the weight energy needs rank 377 and 340.
+- **Running on the laptop, Dec 14 night (P3, P4):** captures of `calibration_heldout`,
+  `spatial_fit` and `spatial_heldout` into the session scratchpad (not durable), then three runs of
+  `expert_output_error.py --score`. Results not in yet.
+- **When the final HPC summary arrives, update together:** `results/stage1_libero_spatial.json`,
+  `results/figures/`, the LOG entry, and every interim number in `docs/presentation.md` and
+  `docs/study-notes.md` (both are marked interim).
 - **Checked on the running results, Dec 14 (Verified from Owen's pasted file contents, task 1):**
   scenes differ by initial state (R0's first 10 episodes: 8 successes taking 100 to 115 steps, 2
   failures). **Episodes are not bit-reproducible:** R0 on initial state 0 took 105, 106 and 105
@@ -254,27 +264,39 @@ sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm wsvd-w4 --moments /scratch/$USER/a
 "straddles −5", priority when both G4 and S-W4 straddle, and whether a large G4 vs S-W4 gap should
 trigger extension.
 
-**P3 (proposed Dec 14, for the Dec 20 report; awaiting Owen): held-out open-loop error.**
-Capture a second set of 256 frames (another seed, the same 30 non-Spatial tasks), fit GPTQ and
-whitened SVD on the first set as now, and score all four methods on the second. Turns the in-sample
-caveat on 0.033 and 0.166 (`analysis/outputs/expert_output_error.txt`) into a measured gap.
-Cost (Estimate): no HPC; about 12 minutes of capture and 4 minutes of analysis on the laptop, plus a
-change to `analysis/expert_output_error.py` to score on moments other than the fitted ones, with its
-test. Recommendation: do it.
+**P3: approved Dec 14 (held-out open-loop error).** A second set of 256 frames from the same 30
+tasks and from other episodes (`analysis/outputs/calibration_heldout.json`); GPTQ and whitened SVD
+fitted on the first set, every method scored on the second
+(`analysis/expert_output_error.py --score ... --tag heldout`). Laptop only.
 
-**P4 (proposed Dec 14, for the Dec 20 report; awaiting Owen): calibration-match ablation.**
-As asked: a closed-loop GPTQ-4 arm calibrated on LIBERO-Spatial frames, against the current
-out-of-suite calibration. Cost (Estimate): a Spatial index and capture (minutes), then about 2.8
-GPU-hours per 100 episodes on an A100 (gptq4's measured 99.8 s per episode). Recommendation: not
-the closed-loop arm. Reasons: (1) RTN-4 already equals R0 on the interim 100 pairs (85 and 85), so
-GPTQ has no headroom at 4 bits and a calibration mismatch cannot be what hides a gain; (2) the
-difference to detect is a few points, which 100 to 250 pairs cannot resolve (interim bounds on
-gptq4 are -0.08 to +0.02); (3) it calibrates on demonstrations of the evaluated tasks, which the
-design avoided. Recommended instead, open loop and free: capture Spatial frames on the laptop and
-report the output error on them of GPTQ fitted out-of-suite against GPTQ fitted on Spatial; this
-measures the mismatch directly and reuses P3's code. If GPU hours remain, the closed-loop test that
-can show whether GPTQ's rounding matters is a 3-bit pair (rtn3 and gptq3: open-loop 0.206 against
-0.070 on gate+up), which would be a new byte point and needs its own approval.
+**P4: approved Dec 14 in its open-loop form only; the closed-loop arm is not approved.** On held-out
+LIBERO-Spatial frames (`spatial_heldout.json`), compare GPTQ and whitened SVD fitted out-of-suite
+(the set every arm uses) with the same methods fitted on other Spatial episodes (`spatial_fit.json`).
+Measures the calibration mismatch directly. Laptop only; no compressor used in an episode reads
+these sets. Reasons the closed-loop arm was not recommended: RTN-4 already equals R0 on the interim
+100 pairs, the difference to detect is a few points, and it would calibrate on demonstrations of the
+evaluated tasks. A 3-bit closed-loop pair (rtn3, gptq3) would be the informative test of GPTQ's
+rounding; it is a new byte point and has no proposal yet.
+
+**P5 (idea recorded Dec 14 for the Dec 20 report; NOT approved, no work started): open-loop rank
+allocation for whitened SVD.** Instead of rank 99 in every MLP block, allocate rank across the 32
+layers from the whitened spectra (more rank where the dropped output energy is larger), at the same
+total bytes over the expert, and report layer output error against uniform rank 99. Laptop only, no
+episodes. **It changes byte matching from per block to whole expert, so it needs Owen's approval
+before any work.** What exists: `whiten.py` already computes each layer's whitened spectrum
+(`whitened_spectrum`) and factorizes at any rank per call; `analysis/expert_spectra.py` (Dec 14)
+already saves the per-layer kept-energy curves. What is missing: the allocation rule (how energies
+of different layers are compared is a design choice), whole-expert byte arithmetic in `storage.py`
+(it takes one rank per block today), and a per-factorization rank in
+`expert_output_error.block_errors` (it takes one rank for gate+up and down). Cost (Estimate): about
+2 hours of code and tests, minutes of laptop compute, no GPU. Evidence that it could matter
+(Verified, `analysis/outputs/expert_spectra.txt`): at rank 99 the kept output share ranges over
+layers from 0.948 to 0.998 on gate+up and from 0.724 to 0.989 on down.
+
+**Importance-aware (QSVD-style) SVD was not written.** The design allowed it to replace plain SVD
+in the closed-loop arms only if it worked and passed its tests by Dec 8 (course-design.md section
+3.1); that date passed with no implementation. Whitened SVD (P2) ran as its own arm instead. P5 is
+a different, activation-based allocation, not QSVD's gradient-based one.
 
 **P1: approved Dec 14 (was: which matrices are compressed, and group sizes for 960 and 320).**
 The core arms (R0, G4, S-W4, and RTN-4) compress the expert MLPs only (gate, up, down), which is what

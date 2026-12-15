@@ -186,3 +186,16 @@ Template:
   three runs); a second r0 run is in `/scratch/$USER/aec/eval_repeat` and not summarized yet.
   Extension to 50 initial states was submitted for r0, rtn4 and gptq4. Below 500 pairs the
   non-inferiority flag in the file is an estimate, not the design's test.
+
+## 2026-12-14  Weight and whitened spectra of the expert MLPs (laptop)
+- What: share of energy a rank-r copy keeps, for gate+up and down in each of the 32 layers.
+- Command: `python analysis/expert_spectra.py --moments <scratchpad>/moments.pt`
+- Code: the commit that adds this entry. Config: none.
+- Environment: MacBook (CPU), torch 2.15.0, checkpoint 6721902b; moments from the Dec 14 laptop
+  capture (256 frames, MPS).
+- Outputs: committed `analysis/outputs/expert_spectra.{json,txt}` and `results/figures/spectra.png`.
+- Result: at rank 99, weight energy kept 0.352 (gate+up) and 0.413 (down); output energy kept on
+  real inputs 0.970 and 0.830. Rank that keeps 90% of the weight energy: 377 and 340; of the output
+  energy: 48 and 155 (means over layers; ranges in the .txt).
+- Notes: the whitened spectrum is in-sample (same frames). Laptop moments, not the HPC capture.
+

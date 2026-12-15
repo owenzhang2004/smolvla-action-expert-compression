@@ -1,0 +1,22 @@
+Share of energy a rank-r copy keeps, mean over the 32 expert layers (min to max in brackets).
+weight: share of ||W||^2 (plain SVD). whitened: share of the output ||W X||^2 on 256 calibration frames (in-sample).
+
+gate_up (full rank 480):   bits / rank                  weight                whitened
+                          2 / 51      0.201 [0.198, 0.205]    0.910 [0.841, 0.996]
+                          3 / 75      0.280 [0.276, 0.283]    0.955 [0.920, 0.998]
+                          4 / 99      0.352 [0.349, 0.356]    0.970 [0.948, 0.998]
+                          6 / 147     0.482 [0.478, 0.485]    0.983 [0.970, 0.999]
+                          8 / 195     0.595 [0.592, 0.598]    0.989 [0.981, 0.999]
+   rank that keeps 50%                     155 [153, 156]               6 [1, 10]
+   rank that keeps 90%                     377 [376, 378]             48 [17, 66]
+   rank that keeps 99%                     467 [466, 467]           194 [38, 272]
+
+down (full rank 480):   bits / rank                  weight                whitened
+                          2 / 51      0.241 [0.235, 0.254]    0.731 [0.588, 0.977]
+                          3 / 75      0.332 [0.325, 0.343]    0.789 [0.665, 0.985]
+                          4 / 99      0.413 [0.407, 0.423]    0.830 [0.724, 0.989]
+                          6 / 147     0.554 [0.549, 0.561]    0.885 [0.810, 0.993]
+                          8 / 195     0.669 [0.665, 0.675]    0.922 [0.869, 0.996]
+   rank that keeps 50%                     128 [125, 130]              16 [1, 32]
+   rank that keeps 90%                     340 [338, 341]           155 [25, 228]
+   rank that keeps 99%                     456 [455, 456]          363 [112, 418]

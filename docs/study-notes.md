@@ -1,7 +1,8 @@
 # Study notes for the presentation
 
 What Owen must be able to explain without the slides, and the questions most likely to be asked.
-Numbers are from the same sources as `docs/presentation.md`; closed-loop numbers are interim.
+Numbers are from the same sources as `docs/presentation.md`. **Closed-loop numbers are interim**
+(night of Dec 14) and are replaced, here and in the slides, when the final summary is in.
 
 ## The five things to explain in your own words
 
@@ -59,11 +60,12 @@ Numbers are from the same sources as `docs/presentation.md`; closed-loop numbers
   matrices, so time per decision is the same across arms. Speed needs a kernel that runs 4-bit
   weights or thin factors directly; that was deferred on Dec 2.
 - **Why does SVD fail so badly?** Rank 99 of 480 discards 381 directions, and the weights spread
-  their energy evenly across directions (weight error 0.79). Rounding keeps all 480 directions.
+  their energy evenly across directions: rank 99 keeps only 35% (gate+up) and 41% (down) of the
+  weight energy, and keeping 90% would need rank 377 and 340. Rounding keeps all 480 directions.
 - **Why does whitening help, and why is it not enough?** Real inputs use some directions far more
-  than others, so the output has a few dominant directions even when the weights do not. That works
-  well for gate and up (error 0.166) and less for down (0.397), whose 1280-wide input is more evenly
-  used.
+  than others, so the output has a few dominant directions even when the weights do not. At rank
+  99 that keeps 97% of the output energy for gate and up (error 0.166) but only 83% for down
+  (error 0.397), whose 1280-wide input is more evenly used.
 - **Is the calibration data leaking into the test?** No. The 256 frames come from 30 tasks outside
   LIBERO-Spatial. The open-loop errors are in-sample (fitted and scored on the same frames), which
   flatters GPTQ and whitened SVD; the closed-loop results are not affected by that.

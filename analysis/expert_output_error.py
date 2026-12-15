@@ -17,6 +17,10 @@ error does not predict closed-loop success (course-design.md section 8; ledger C
 
     python analysis/expert_output_error.py --moments <moments.pt>
     # writes analysis/outputs/expert_output_error.{json,txt}
+
+With `--score <other.pt> --tag <name>`, GPTQ and whitened SVD are still fitted on `--moments`, and
+every method is scored on the inputs of the other capture (held-out frames, or another suite's).
+That writes expert_output_error_<name>.{json,txt}.
 """
 
 import argparse
@@ -35,8 +39,15 @@ METHODS = ("rtn", "gptq", "svd", "wsvd")
 OUT_DIR = Path(__file__).resolve().parent / "outputs"
 
 
-def block_errors(ws: dict, moments: dict, bits: int, rank: int, d: MLPDims = MLPDims()) -> dict:
-    """{method: {"gate_up": e, "down": e}} for one MLP block at one byte point."""
+def block_errors(
+    ws: dict, moments: dict, bits: int, rank: int, d: MLPDims = MLPDims(), score: dict | None = None
+) -> dict:
+    """{method: {"gate_up": e, "down": e}} for one MLP block at one byte point.
+
+    GPTQ and whitened SVD are fitted on `moments`; the error is measured on `score` (the same
+    moments when not given, which is in-sample for those two methods).
+    """
+    score = moments if score is None else score
     inputs = {
         "gate_up": (("gate", "up"), moments["gate_up"], d.group_E),
         "down": (("down",), moments["down"], d.group_F),
@@ -51,32 +62,40 @@ def block_errors(ws: dict, moments: dict, bits: int, rank: int, d: MLPDims = MLP
             "wsvd": whitened_svd(mats, c, rank).reconstruct(),
         }
         for method in METHODS:
-            out[method][name] = output_error(mats, approx[method], c)
+            out[method][name] = output_error(mats, approx[method], score[name])
     return out
 
 
-def run(moments_path: Path) -> dict:
+def run(moments_path: Path, score_path: Path | None = None) -> dict:
     from expert_weight_error import download, load_layers
 
     moments = torch.load(moments_path)
+    scored = torch.load(score_path) if score_path else None
     layers = load_layers(download())
     points = byte_points()
     result = {"moments": moments["report"], "byte_points": points, "layers": {}}
+    if scored:
+        result["scored_on"] = scored["report"]
     for i, (kind, ws) in layers.items():
         m = {"gate_up": moments["gate_up"][i], "down": moments["down"][i]}
+        s = {"gate_up": scored["gate_up"][i], "down": scored["down"][i]} if scored else None
         result["layers"][str(i)] = {
             "kind": kind,
-            **{str(p["bits"]): block_errors(ws, m, p["bits"], p["matched_rank"]) for p in points},
+            **{str(p["bits"]): block_errors(ws, m, p["bits"], p["matched_rank"], score=s) for p in points},
         }
         print(f"layer {i} done", flush=True)
     return result
 
 
 def format_table(result: dict) -> str:
-    report, layers = result["moments"], result["layers"]
+    fitted, layers = result["moments"], result["layers"]
+    report = result.get("scored_on", fitted)
     lines = [
-        f"Relative output error ||(W - W_hat) X|| / ||W X|| on {report['frames']} calibration frames "
+        f"Relative output error ||(W - W_hat) X|| / ||W X|| on {report['frames']} frames "
         f"({report['rows_per_layer']:,} input rows per layer, captured on {report['device']}).",
+        f"Scored on {report.get('index', 'calibration_libero_spatial.json')}; gptq and wsvd fitted on "
+        f"{fitted.get('index', 'calibration_libero_spatial.json')}"
+        + (" (held out)." if "scored_on" in result else " (the same frames: in-sample)."),
         "Mean over the 32 expert layers (min to max in brackets). Columns pair by stored bytes.",
         "",
     ]
@@ -97,9 +116,14 @@ def format_table(result: dict) -> str:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--moments", type=Path, required=True)
+    parser.add_argument("--moments", type=Path, required=True, help="gptq and wsvd are fitted on these")
+    parser.add_argument("--score", type=Path, help="score on this capture instead (needs --tag)")
+    parser.add_argument("--tag", help="suffix of the output files when --score is given")
     args = parser.parse_args()
-    result = run(args.moments)
-    (OUT_DIR / "expert_output_error.json").write_text(json.dumps(result, indent=1) + "\n")
-    (OUT_DIR / "expert_output_error.txt").write_text(format_table(result))
+    if (args.score is None) != (args.tag is None):
+        parser.error("--score and --tag go together")
+    result = run(args.moments, args.score)
+    stem = "expert_output_error" + (f"_{args.tag}" if args.tag else "")
+    (OUT_DIR / f"{stem}.json").write_text(json.dumps(result, indent=1) + "\n")
+    (OUT_DIR / f"{stem}.txt").write_text(format_table(result))
     print(format_table(result))

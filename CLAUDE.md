@@ -112,6 +112,7 @@ analysis/                 scripts that produce committed numbers, outputs in ana
   noninferiority_power.py sample-size arithmetic (§5.1)
   svd_rank_budget.py      two-term latency model (§3.2, label: Estimate)
   expert_weight_error.py  RTN and SVD weight error on the real expert MLPs
+  expert_spectra.py       energy a rank-r copy keeps: weight and whitened spectra, with figure
   paired_summary.py       per-arm success, paired difference against r0, r0 repeat flips
   plot_stage1.py          the two closed-loop figures, from the committed summary
 results/LOG.md            append-only run log
