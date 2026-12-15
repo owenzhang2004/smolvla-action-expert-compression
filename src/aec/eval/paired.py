@@ -57,3 +57,25 @@ def compare(pairs: dict[int, list[tuple[bool, bool]]], resamples: int = RESAMPLE
         "non_inferior": lower > MARGIN,
         "futile": upper < MARGIN,
     }
+
+
+def repeatability(pairs: dict[int, list[tuple[bool, bool]]]) -> dict:
+    """Two runs of ONE arm on the same episodes: how many episodes changed outcome ("flips").
+
+    With the same weights, initial state and noise, a flip comes only from run-to-run numerical
+    differences. The flip rate is the floor under any arm-against-reference discordance.
+    """
+    flat = [p for task in pairs.values() for p in task]
+    if not flat:
+        raise ValueError("no episode was run by both runs")
+    lost, gained = sum(a and not b for a, b in flat), sum(b and not a for a, b in flat)
+    return {
+        "pairs": len(flat),
+        "flips": lost + gained,
+        "flip_rate": (lost + gained) / len(flat),
+        "success_to_failure": lost,
+        "failure_to_success": gained,
+        "first_success": sum(a for a, _ in flat) / len(flat),
+        "second_success": sum(b for _, b in flat) / len(flat),
+        "flips_per_task": {t: sum(a != b for a, b in ps) for t, ps in sorted(pairs.items())},
+    }

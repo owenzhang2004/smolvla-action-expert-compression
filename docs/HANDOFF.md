@@ -189,7 +189,9 @@ sbatch --export=ALL,SIF=$SIF,EVAL_ARGS="--arm wsvd-w4 --moments /scratch/$USER/a
    `analysis/paired_summary.py`), tested on synthetic episodes only; not yet run on real files.
 2. The attention ablation (approved Dec 14, after stage 1): arm scope as a list of matrices in
    `apply.py`; byte arithmetic for q, o and self k/v.
-3. Figures and slides (Dec 15). Stage 2 for every non-futile arm, for the Dec 20 report.
+3. Written Dec 14: `analysis/plot_stage1.py` (tested on synthetic episodes), the r0 repeat flip
+   count (`paired_summary.py --repeat`), and the slide skeleton `docs/presentation.md`. Still to do
+   Dec 15: save the summary as `results/stage1_libero_spatial.json`, draw the figures, fill the slides. Stage 2 for every non-futile arm, for the Dec 20 report.
 4. Not done and now future work unless time remains: W4A16 kernel check, Q5 microbenchmarks, weight
    spectra, the model card's training suites (A19).
 

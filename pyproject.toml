@@ -15,6 +15,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "pre-commit>=3.7"]
+plot = ["matplotlib>=3.8"]  # analysis/plot_stage1.py only
 
 [tool.setuptools.packages.find]
 where = ["src"]
