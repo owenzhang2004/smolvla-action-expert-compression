@@ -73,6 +73,11 @@ Numbers are from the same sources as `docs/presentation.md`. **Closed-loop numbe
   LIBERO-Spatial. The headline open-loop errors are in-sample (fitted and scored on the same
   frames); on held-out frames from other episodes they barely move (GPTQ 0.033 to 0.034, whitened
   SVD 0.166 to 0.178 on gate+up), so the optimism is small. Closed-loop results are not affected.
+- **Does calibrating on other tasks hurt?** Measured open loop on held-out Spatial frames: a little
+  for GPTQ (0.039 fitted out-of-suite, 0.031 fitted on Spatial, gate+up at 4 bits; RTN is 0.092) and
+  more for whitened SVD (0.215 against 0.152). So it does not explain why GPTQ shows no gain over
+  RTN in closed loop, and whitened SVD's closed-loop number may be somewhat pessimistic
+  (Hypothesis; an in-suite calibrated arm was not run).
 - **Why only the MLPs?** They are the largest group and the comparison needs one byte budget. Prior
   work suggests attention in action heads is fragile under quantization (Secondary report), so
   including it could have made every arm fail for a reason unrelated to the question. One ablation

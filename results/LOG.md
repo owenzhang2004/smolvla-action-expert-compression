@@ -219,3 +219,24 @@ Template:
 - Notes: both captures are on the laptop (MPS), fitted and scored with the uncompressed model's
   inputs. Same tasks, other episodes: not a test of other tasks (that is P4).
 
+## 2026-12-14  Calibration mismatch, open loop (P4, laptop)
+- What: on 256 held-out LIBERO-Spatial frames, the output error of GPTQ and whitened SVD fitted
+  out-of-suite (the set every closed-loop arm uses) against the same methods fitted on 256 frames of
+  other Spatial episodes.
+- Command: `python analysis/calibration_set.py --suite spatial --out spatial_fit.json`; the same
+  with `--seed 1 --exclude spatial_fit.json --out spatial_heldout.json`; a capture of each with
+  `scripts/capture_activations.py --index`; then `python analysis/expert_output_error.py --moments
+  <fit>.pt --score <scratchpad>/spatial_heldout.pt --tag spatial_from_outofsuite` (fit = the
+  original moments) and `--tag spatial_from_spatial` (fit = spatial_fit).
+- Code: a63606d. Config: none.
+- Environment: MacBook (MPS capture, CPU analysis), torch 2.15.0, checkpoint 6721902b, backbone
+  4cde9d20, dataset a1aaacb7.
+- Outputs: committed the two index files and
+  `analysis/outputs/expert_output_error_spatial_from_{outofsuite,spatial}.{json,txt}`.
+- Result: at the 4-bit point on Spatial frames, fitted out-of-suite against fitted on Spatial,
+  gate+up / down: GPTQ 0.039 against 0.031 / 0.057 against 0.050; whitened SVD 0.215 against 0.152 /
+  0.430 against 0.390. RTN on the same frames 0.092 / 0.085, SVD 0.627 / 0.637.
+- Notes: no closed-loop arm reads these sets. Out-of-suite GPTQ is still well below RTN on Spatial
+  inputs, so the mismatch does not explain GPTQ's lack of a closed-loop gain over RTN. The mismatch
+  is larger for whitened SVD. Open loop, uncompressed-model inputs, laptop captures.
+

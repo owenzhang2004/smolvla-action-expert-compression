@@ -102,7 +102,8 @@ bonus. If the three sets disagree for an arm, show all three.
 - Using the inputs helps both families; even the best low rank is behind the simplest quantization.
 - These are in-sample for GPTQ and whitened SVD. On 256 held-out frames (other episodes, same
   tasks; `expert_output_error_heldout.txt`) they move little: GPTQ 0.034 / 0.054, whitened SVD
-  0.178 / 0.408, and the order is unchanged.
+  0.178 / 0.408, and the order is unchanged. On Spatial frames (the evaluated suite, never used to
+  fit) the out-of-suite fit gives GPTQ 0.039 / 0.057 and whitened SVD 0.215 / 0.430.
 
 ### 11. Closed loop: success (1.5 min)
 - Figure `results/figures/success.png`.

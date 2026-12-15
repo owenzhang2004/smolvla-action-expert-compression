@@ -26,9 +26,6 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   `results/figures/spectra.png`; whitened numbers in-sample):** rank 99 keeps 35.2% of the weight
   energy on gate+up and 41.3% on down (mean of 32 layers); on real inputs it keeps 97.0% and 83.0%
   of the output energy. Keeping 90% of the weight energy needs rank 377 and 340.
-- **Running on the laptop, Dec 14 night (P4; P3 is done, see its entry below):** captures of
-  `spatial_fit` and `spatial_heldout` into the session scratchpad (not durable), then two runs of
-  `expert_output_error.py --score`. Results not in yet.
 - **When the final HPC summary arrives, update together:** `results/stage1_libero_spatial.json`,
   `results/figures/`, the LOG entry, and every interim number in `docs/presentation.md` and
   `docs/study-notes.md` (both are marked interim).
@@ -301,7 +298,13 @@ methods does not change at any byte point.
 LIBERO-Spatial frames (`spatial_heldout.json`), compare GPTQ and whitened SVD fitted out-of-suite
 (the set every arm uses) with the same methods fitted on other Spatial episodes (`spatial_fit.json`).
 Measures the calibration mismatch directly. Laptop only; no compressor used in an episode reads
-these sets. Reasons the closed-loop arm was not recommended: RTN-4 already equals R0 on the interim
+these sets. **Done Dec 14 (Verified, `expert_output_error_spatial_from_{outofsuite,spatial}.txt`,
+`results/LOG.md`):** at 4 bits on Spatial frames, fitted out-of-suite against fitted on Spatial,
+gate+up / down: GPTQ 0.039 against 0.031 / 0.057 against 0.050; whitened SVD 0.215 against 0.152 /
+0.430 against 0.390. The mismatch is real and is larger for whitened SVD; out-of-suite GPTQ is
+still well below RTN (0.092 / 0.085), so it does not explain GPTQ's missing closed-loop gain.
+Hypothesis, not tested: whitened SVD's closed-loop result would improve with in-suite
+calibration. Reasons the closed-loop arm was not recommended: RTN-4 already equals R0 on the interim
 100 pairs, the difference to detect is a few points, and it would calibrate on demonstrations of the
 evaluated tasks. A 3-bit closed-loop pair (rtn3, gptq3) would be the informative test of GPTQ's
 rounding; it is a new byte point and has no proposal yet.
