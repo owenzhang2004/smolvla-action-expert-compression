@@ -131,7 +131,7 @@ def plot_paired(summary: dict, path: Path) -> list[dict]:
     for y, r in enumerate(rows):
         _interval(ax, y, r["low"], r["difference"], r["high"], SERIES)
         ax.annotate(
-            f"{r['difference']:+.0f}",
+            "0" if round(r["difference"]) == 0 else f"{r['difference']:+.0f}",
             (r["high"], y),
             xytext=(8, 0),
             textcoords="offset points",

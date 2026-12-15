@@ -1,61 +1,126 @@
-# Presentation skeleton (Dec 16)
+# Presentation plan (Dec 16)
 
-One slide per heading. Numbers marked `[stage 1]` are filled from `results/stage1_libero_spatial.json`
-(the output of `analysis/paired_summary.py`) once every job has finished; nothing closed-loop is typed
-here before that. Open-loop numbers are Verified from `analysis/outputs/expert_output_error.txt`
-(in-sample for GPTQ and whitened SVD). Byte numbers are Verified from `python -m aec.compress.storage`.
+**Format (from the course's "Final Presentation and Final Report" slides):** about 20 minutes for a
+single student, then 5 minutes of questions; a timer is used. Required parts: introduction,
+background, methodology, evaluation, conclusion. Report: Dec 20, NeurIPS format, 4 to 7 pages.
 
-## 1. Question
+**Rubric, and where each part is earned:**
+
+| Criterion | Points | Slides |
+| --- | --- | --- |
+| Problem definition and motivation | 10 | 1 to 3 |
+| Technical approach and understanding | 15 | 5 to 9 |
+| Technical depth, independent thinking | 15 | 6, 8, 10, 13 |
+| Experimental results and analysis | 10 | 10 to 13 |
+| Organization and clarity | 25 | one idea per slide, a figure wherever there is a number |
+| Q&A | 15 | `docs/study-notes.md` |
+| Time management | 10 | 15 slides, the minutes below add to 20 |
+
+**Sources of every number.** Bytes: `python -m aec.compress.storage` (Verified). Open loop:
+`analysis/outputs/expert_output_error.txt` (Verified; in-sample for GPTQ and whitened SVD). Closed
+loop: `results/stage1_libero_spatial.json`, **interim** as of the night of Dec 14 (Verified from the
+script's output pasted by Owen): r0, rtn4 and gptq4 at 100 episodes, svd-w4 at 72, wsvd-w4 at 83.
+Replace it and redraw `results/figures/` when every job has finished; the numbers below then change.
+
+---
+
+## Introduction (3 min)
+
+### 1. Title
+- Low rank or low bit? Compressing SmolVLA's action expert at matched bytes.
+
+### 2. Why this matters (1 min)
+- Robot policies run on the robot: memory is limited and every decision is a full model call.
+- Vision-language-action models are compressed like language models, but they are judged
+  differently: by whether the task gets done, with the model acting on its own outputs.
+
+### 3. The question (1.5 min)
 - At the same stored bytes, is it better to keep fewer bits per weight (quantization) or fewer
   directions per matrix (low rank)?
-- Tested where it has not been: the action expert of SmolVLA, judged by closed-loop task success.
+- Asked of the action expert, the part that produces the motion, and answered by closed-loop
+  success.
+- What is new: prior work quantizes whole VLAs or their backbones; no study found compares low rank
+  with quantization at matched bytes inside a flow-matching action expert (Secondary report: papers
+  read by a subagent, `docs/research-record.md` section 2).
 
-## 2. The model and what is compressed
-- SmolVLA: a vision-language backbone plus a 97M-parameter action expert that turns noise into a
-  50-action chunk in 10 flow-matching steps.
-- The expert has 32 layers; each has an MLP (gate, up: 1280 x 480; down: 480 x 1280). The MLPs hold
-  61% of the expert's parameters, and they are the only weights compressed here.
-- Why closed loop: the policy acts on its own outputs, so a small error per step can grow.
+## Background (4 min)
 
-## 3. Matched bytes
-- One MLP block: 3,686,400 B in bf16. 4-bit quantization (with its scales): 951,680 B.
-  SVD at rank 99: 950,400 B. The rank is chosen so SVD never stores more than quantization.
-- Diagram: a matrix as 4-bit codes plus per-group scales, beside the same matrix as two thin factors.
+### 4. SmolVLA and flow matching (2 min)
+- A vision-language backbone reads the cameras and the instruction; a 97M-parameter action expert
+  turns random noise into a chunk of 50 actions in 10 denoising steps.
+- This checkpoint executes one action per decision, so the expert runs 10 times per robot step.
+- Diagram: backbone, then expert (32 layers), then action; a loop arrow from action back to cameras.
 
-## 4. The four methods
-- RTN: round each weight to the nearest of 16 levels per group.
-- GPTQ: the same 16 levels and bytes; rounds one column at a time and corrects the remaining
-  columns, using the inputs the layer really sees.
-- SVD: keep the 99 largest singular directions of the weights.
-- Whitened SVD: the same rank and bytes; keeps the 99 directions that matter most for the layer's
-  output on real inputs.
-- GPTQ and whitened SVD use 256 calibration frames from 30 tasks outside the evaluation suite.
+### 5. What is compressed (1 min)
+- Each expert layer has an MLP with three matrices: gate and up (1280 x 480), down (480 x 1280).
+- The 96 MLP matrices hold 61% of the expert's parameters. Attention and the backbone are untouched.
 
-## 5. Open loop: error at each layer's output
-- At the 4-bit point, mean over 32 layers, gate+up / down: GPTQ 0.033 / 0.051, RTN 0.092 / 0.085,
-  whitened SVD 0.166 / 0.397, SVD 0.627 / 0.633.
-- Figure or table from `expert_output_error.txt`. Message: quantization keeps the output; plain SVD
-  loses most of it; using the inputs helps both families.
+### 6. Two ways to lose information (1 min)
+- Quantization keeps every direction of the matrix, each weight slightly wrong.
+- Low rank keeps a few directions exactly and discards the rest.
+- Which loss the policy tolerates is the experiment.
 
-## 6. Closed-loop protocol
-- LIBERO-Spatial, 5 tasks drawn by seed, the same initial states for every arm, the same flow noise
-  at every decision, one action executed per decision.
-- Honest limit: runs are not bit-reproducible; two runs of the dense model differ on `[stage 1]`
-  of `[stage 1]` episodes.
+## Methodology (6 min)
 
-## 7. Closed-loop result
-- Figure `results/figures/success.png`: success per arm with 95% Wilson intervals. `[stage 1]`
-- Figure `results/figures/paired.png`: each arm minus dense on the same episodes. `[stage 1]`
-- One sentence per arm. `[stage 1]`
+### 7. Matched bytes (1.5 min)
+- One MLP block is 3,686,400 B in bf16. At 4 bits with its scales: 951,680 B. SVD factors at rank
+  99: 950,400 B. Rank 99 is the largest rank that does not exceed the quantized bytes.
+- Low-rank factors are stored at 16 bits per number, which is why the rank is so low.
 
-## 8. What it means
-- Does open-loop error rank the methods the way closed-loop success does? `[stage 1]`
-- At these bytes, which family survives, and by how much does input-aware fitting help each? `[stage 1]`
+### 8. The four methods (2.5 min)
+| | Uses the weights only | Uses the layer's real inputs |
+| --- | --- | --- |
+| Quantization, 4 bits | RTN: round to the nearest of 16 levels | GPTQ: round a column, correct the rest |
+| Low rank, rank 99 | SVD: top 99 directions of W | Whitened SVD: top 99 directions of the output |
+- The layer computes W x. The damage is (W - W_hat) x, so an error in a direction the inputs never
+  use costs nothing. Both input-aware methods need only X^T X of the inputs.
 
-## 9. Limits and next
-- One suite, 5 of 10 tasks, one seed; `[stage 1]` episodes per arm, too few to claim an arm is
-  within 5 points of dense (the design's test needs about 500 pairs).
-- MLPs only: attention is dense (one ablation planned). GPTQ here is not sequential.
-- Speed was not measured: every arm runs dense reconstructed weights on the same path, so bytes are
-  the stored size, not a speed-up.
-- For the report: more episodes, the remaining 5 tasks, the attention ablation.
+### 9. Calibration and the fair comparison (2 min)
+- Calibration: 256 frames from 30 LIBERO tasks outside the evaluation suite; 128,000 input vectors
+  per layer (256 frames x 10 steps x 50 tokens).
+- Closed loop: LIBERO-Spatial, 5 tasks drawn by seed, 20 initial states each. Every arm gets the
+  same initial states and the same flow noise at every decision, so arms are compared episode by
+  episode.
+- Every arm runs the same inference code on reconstructed weights; only the weights differ.
+
+## Evaluation (5.5 min)
+
+### 10. Open loop: error at each layer's output (1.5 min)
+- Relative output error at the 4-bit point, mean of 32 layers, gate+up / down:
+  GPTQ 0.033 / 0.051, RTN 0.092 / 0.085, whitened SVD 0.166 / 0.397, SVD 0.627 / 0.633.
+- Using the inputs helps both families; even the best low rank is behind the simplest quantization.
+
+### 11. Closed loop: success (1.5 min)
+- Figure `results/figures/success.png`.
+- Interim: dense 85/100, RTN 85/100, GPTQ 82/100, whitened SVD 41/83, SVD 14/72.
+
+### 12. Closed loop: paired difference (1.5 min)
+- Figure `results/figures/paired.png`.
+- Interim, arm minus dense on the same episodes (one-sided 95% bounds): RTN 0 (-4 to +4), GPTQ -3
+  (-8 to +2), whitened SVD -37 (-45 to -30), SVD -65 (-74 to -57).
+- SVD solved no episode that dense failed (0 against 47); whitened SVD solved 1 (against 32).
+- Noise floor: two runs of the dense model disagree on [fill from the r0 repeat] of 100 episodes;
+  RTN disagrees with dense on 6, GPTQ on 9.
+
+### 13. What the results say (1 min)
+- At matched bytes, 4-bit quantization keeps the policy's success and rank-99 low rank does not.
+- The open-loop ranking of the two families carried over to closed loop. Inside quantization it did
+  not: GPTQ's lower layer error bought no measurable success over RTN (Hypothesis: RTN's error is
+  already below what the closed loop can feel).
+- Whitening is worth about 30 points for low rank, and is still far from dense.
+- Why low rank loses (Estimate, from the errors above): the MLP weights have a flat spectrum, so
+  rank 99 keeps about 37% of the weight energy; whitening raises the kept output energy to about
+  97% on gate+up and 84% on down, and the down matrix is where it stays weak.
+
+## Conclusion (1.5 min)
+
+### 14. Limits
+- One suite, 5 of its 10 tasks, one seed, about 100 episodes per arm: enough to show a collapse, too
+  few to claim an arm is within 5 points of dense (the design's test needs about 500 pairs).
+- MLPs only; attention is dense. GPTQ here is not sequential. Runs are not bit-reproducible.
+- No speed result: every arm runs dense reconstructed weights, so the saving shown is storage.
+
+### 15. Takeaways and next
+- For this action expert at this byte budget: spend bytes on bits, not rank.
+- Layer error ranks the families correctly and is cheap; it does not replace closed-loop episodes.
+- Report: 250 episodes for the close arms, the remaining 5 tasks, the attention ablation.

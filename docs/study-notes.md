@@ -1,0 +1,80 @@
+# Study notes for the presentation
+
+What Owen must be able to explain without the slides, and the questions most likely to be asked.
+Numbers are from the same sources as `docs/presentation.md`; closed-loop numbers are interim.
+
+## The five things to explain in your own words
+
+1. **What the expert's MLP does and why those 96 matrices.** Each of the 32 expert layers has an
+   attention part (tokens exchange information) and an MLP (each token is transformed on its own):
+   out = down( silu(gate x) * (up x) ). Gate and up widen 480 numbers to 1280; down brings them
+   back. The MLPs are 61% of the expert's parameters, the largest single group, and have one clean
+   byte budget per block.
+2. **How 4 bits and rank 99 reach the same bytes.** A block has 2 x (1280 x 480) + 480 x 1280 =
+   1,843,200 weights; at 16 bits that is 3,686,400 B. At 4 bits, plus one 16-bit scale per group of
+   120 or 128 weights, it is 951,680 B. A rank-r factorization stores A (out x r) and B (r x in) at
+   16 bits; gate and up share one factorization, down has its own. The largest r that fits under
+   951,680 B is 99 (950,400 B).
+3. **The four methods.**
+   - RTN: within each group, scale the weights and round each to the nearest of 16 levels.
+   - GPTQ: the same levels and bytes. Round one column of W, then shift the not-yet-rounded columns
+     to cancel the error it caused on real inputs. Needs X^T X.
+   - SVD: write W as a sum of directions ordered by size, keep the 99 largest. Best possible rank-99
+     copy of the weights.
+   - Whitened SVD: the same, applied to W times a square root of X^T X, so "largest" means largest
+     effect on the output for real inputs. Best possible rank-99 copy of the layer's output.
+4. **Why every arm gets the same initial states and noise.** Success varies a lot from episode to
+   episode. If every arm faces the same episodes, that variation cancels and what remains is the
+   effect of the weights. The noise matters because flow matching starts each decision from random
+   noise; it is drawn from (seed, episode, step) and passed in, so no arm gets a luckier draw.
+5. **What the results do not show.** Speed (not measured; every arm runs dense weights); attention
+   (not compressed); other suites, the other 5 tasks, other seeds; and non-inferiority, which the
+   design tests at about 500 pairs.
+
+## Concepts to have ready
+
+- **Weights and activations.** Weights W are stored and fixed; they are what is compressed into
+  W_hat. Activations x are the values flowing through for one input.
+- **Why X^T X is enough.** The squared output error is ||(W - W_hat) X||^2 = trace(D X^T X D^T) with
+  D = W - W_hat. The 128,000 input vectors enter only through that one matrix (480 x 480 for gate
+  and up, 1280 x 1280 for down).
+- **The open-loop metric.** ||(W - W_hat) X|| / ||W X||: 0 means identical, 1 means as bad as
+  deleting the layer.
+- **Open loop and closed loop.** Open loop scores one layer on recorded inputs; nothing is executed.
+  Closed loop lets the compressed model drive the simulated robot for up to 280 steps and scores the
+  task. Errors can build up or be corrected, so one does not predict the other.
+- **Wilson interval.** A 95% interval for a success rate that behaves well near 0% and 100%.
+- **Paired bootstrap.** Resample the episodes (within each task) many times and recompute arm minus
+  dense each time; the spread of those values gives the bounds.
+- **Non-inferiority.** "Not worse than dense by more than 5 points": shown when the lower bound of
+  arm minus dense is above -5. Not shown is not the same as worse.
+
+## Likely questions
+
+- **Why is GPTQ not better than RTN in closed loop?** Its layer error is lower (0.033 against 0.092
+  on gate+up), but RTN already matches dense (85 and 85 of 100), so there is nothing left to gain
+  that 100 episodes can show. GPTQ's -3 is inside the bounds (-8 to +2) and close to the number of
+  episodes that differ between arms by chance (compare with the r0 repeat).
+- **Is the compressed model faster?** Not measured. Every arm multiplies full-size reconstructed
+  matrices, so time per decision is the same across arms. Speed needs a kernel that runs 4-bit
+  weights or thin factors directly; that was deferred on Dec 2.
+- **Why does SVD fail so badly?** Rank 99 of 480 discards 381 directions, and the weights spread
+  their energy evenly across directions (weight error 0.79). Rounding keeps all 480 directions.
+- **Why does whitening help, and why is it not enough?** Real inputs use some directions far more
+  than others, so the output has a few dominant directions even when the weights do not. That works
+  well for gate and up (error 0.166) and less for down (0.397), whose 1280-wide input is more evenly
+  used.
+- **Is the calibration data leaking into the test?** No. The 256 frames come from 30 tasks outside
+  LIBERO-Spatial. The open-loop errors are in-sample (fitted and scored on the same frames), which
+  flatters GPTQ and whitened SVD; the closed-loop results are not affected by that.
+- **Why only the MLPs?** They are the largest group and the comparison needs one byte budget. Prior
+  work suggests attention in action heads is fragile under quantization (Secondary report), so
+  including it could have made every arm fail for a reason unrelated to the question. One ablation
+  with attention is planned.
+- **Is 85% the right baseline?** It is this checkpoint on these 5 tasks with one action executed per
+  decision, measured here, not a published number. What matters is that every arm is compared with
+  it on the same episodes.
+- **Are the runs deterministic?** No. The same dense episode took 105, 106 and 105 steps in three
+  runs. A second full dense run measures how many outcomes change; that count is the noise floor.
+- **What would you do with more time?** 250 to 500 pairs for RTN and GPTQ, the other 5 tasks, the
+  attention ablation, a higher-rank or mixed low-rank point, and a real 4-bit kernel for speed.

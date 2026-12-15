@@ -16,6 +16,12 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   128,000 rows per layer). The harness's first run failed on reading the task sentence before a
   reset; fixed in `fa6b2ad`. Next: `analysis/paired_summary.py` on the five files, a LOG entry, then
   resubmit each arm without `--init-states 20` to reach 50 per task.
+- **Interim closed-loop result (Verified, `results/stage1_libero_spatial.json`, `results/LOG.md`):**
+  r0 85/100, rtn4 85/100, gptq4 82/100, wsvd-w4 41/83, svd-w4 14/72. r0, rtn4 and gptq4 are being
+  extended to 50 initial states (jobs 78561 to 78563). Slides plan: `docs/presentation.md` (20
+  minutes, the course's required parts and rubric); Q&A preparation: `docs/study-notes.md`. To do
+  when all jobs end: rerun `paired_summary.py` with `--repeat`, replace the JSON, redraw the
+  figures, fill the noise-floor line on slide 12.
 - **Checked on the running results, Dec 14 (Verified from Owen's pasted file contents, task 1):**
   scenes differ by initial state (R0's first 10 episodes: 8 successes taking 100 to 115 steps, 2
   failures). **Episodes are not bit-reproducible:** R0 on initial state 0 took 105, 106 and 105

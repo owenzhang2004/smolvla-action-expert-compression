@@ -1,0 +1,210 @@
+{
+  "suite": "libero_spatial",
+  "arms": {
+    "gptq4": {
+      "episodes": 100,
+      "successes": 82,
+      "success_rate": 0.82,
+      "wilson95": [
+        0.7333,
+        0.883
+      ],
+      "per_task": {
+        "1": "17/20",
+        "2": "15/20",
+        "4": "17/20",
+        "6": "18/20",
+        "8": "15/20"
+      },
+      "hit_cap": 18,
+      "mean_env_steps": 141.07,
+      "mean_seconds": 99.77,
+      "mean_seconds_success": 78.5,
+      "mean_seconds_failure": 196.67,
+      "mean_seconds_policy": 92.86,
+      "mean_seconds_simulator": 5.4,
+      "mean_seconds_reset": 1.51,
+      "total_seconds": 9976.9
+    },
+    "r0": {
+      "episodes": 100,
+      "successes": 85,
+      "success_rate": 0.85,
+      "wilson95": [
+        0.7672,
+        0.9069
+      ],
+      "per_task": {
+        "1": "18/20",
+        "2": "14/20",
+        "4": "18/20",
+        "6": "19/20",
+        "8": "16/20"
+      },
+      "hit_cap": 15,
+      "mean_env_steps": 135.16,
+      "mean_seconds": 94.42,
+      "mean_seconds_success": 76.97,
+      "mean_seconds_failure": 193.27,
+      "mean_seconds_policy": 87.75,
+      "mean_seconds_simulator": 5.17,
+      "mean_seconds_reset": 1.5,
+      "total_seconds": 9441.8
+    },
+    "rtn4": {
+      "episodes": 100,
+      "successes": 85,
+      "success_rate": 0.85,
+      "wilson95": [
+        0.7672,
+        0.9069
+      ],
+      "per_task": {
+        "1": "17/20",
+        "2": "17/20",
+        "4": "18/20",
+        "6": "18/20",
+        "8": "15/20"
+      },
+      "hit_cap": 15,
+      "mean_env_steps": 135.27,
+      "mean_seconds": 93.71,
+      "mean_seconds_success": 76.32,
+      "mean_seconds_failure": 192.24,
+      "mean_seconds_policy": 87.04,
+      "mean_seconds_simulator": 5.17,
+      "mean_seconds_reset": 1.49,
+      "total_seconds": 9371.0
+    },
+    "svd-w4": {
+      "episodes": 72,
+      "successes": 14,
+      "success_rate": 0.1944,
+      "wilson95": [
+        0.1195,
+        0.3003
+      ],
+      "per_task": {
+        "1": "5/20",
+        "2": "6/20",
+        "4": "2/20",
+        "6": "1/12"
+      },
+      "hit_cap": 58,
+      "mean_env_steps": 245.49,
+      "mean_seconds": 169.61,
+      "mean_seconds_success": 71.67,
+      "mean_seconds_failure": 193.25,
+      "mean_seconds_policy": 158.74,
+      "mean_seconds_simulator": 9.33,
+      "mean_seconds_reset": 1.54,
+      "total_seconds": 12211.8
+    },
+    "wsvd-w4": {
+      "episodes": 83,
+      "successes": 41,
+      "success_rate": 0.494,
+      "wilson95": [
+        0.3891,
+        0.5994
+      ],
+      "per_task": {
+        "1": "5/20",
+        "2": "15/20",
+        "4": "12/20",
+        "6": "8/20",
+        "8": "1/3"
+      },
+      "hit_cap": 42,
+      "mean_env_steps": 195.82,
+      "mean_seconds": 137.28,
+      "mean_seconds_success": 77.16,
+      "mean_seconds_failure": 195.96,
+      "mean_seconds_policy": 128.3,
+      "mean_seconds_simulator": 7.46,
+      "mean_seconds_reset": 1.51,
+      "total_seconds": 11393.9
+    }
+  },
+  "paired_vs_r0": {
+    "gptq4": {
+      "pairs": 100,
+      "tasks": [
+        1,
+        2,
+        4,
+        6,
+        8
+      ],
+      "reference_success": 0.85,
+      "arm_success": 0.82,
+      "difference": -0.03,
+      "lower95_one_sided": -0.08,
+      "upper95_one_sided": 0.02,
+      "discordant": 0.09,
+      "reference_only": 6,
+      "arm_only": 3,
+      "non_inferior": false,
+      "futile": false
+    },
+    "rtn4": {
+      "pairs": 100,
+      "tasks": [
+        1,
+        2,
+        4,
+        6,
+        8
+      ],
+      "reference_success": 0.85,
+      "arm_success": 0.85,
+      "difference": 0.0,
+      "lower95_one_sided": -0.04,
+      "upper95_one_sided": 0.04,
+      "discordant": 0.06,
+      "reference_only": 3,
+      "arm_only": 3,
+      "non_inferior": true,
+      "futile": false
+    },
+    "svd-w4": {
+      "pairs": 72,
+      "tasks": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "reference_success": 0.8472222222222222,
+      "arm_success": 0.19444444444444445,
+      "difference": -0.6527777777777778,
+      "lower95_one_sided": -0.7361111111111112,
+      "upper95_one_sided": -0.5694444444444444,
+      "discordant": 0.6527777777777778,
+      "reference_only": 47,
+      "arm_only": 0,
+      "non_inferior": false,
+      "futile": true
+    },
+    "wsvd-w4": {
+      "pairs": 83,
+      "tasks": [
+        1,
+        2,
+        4,
+        6,
+        8
+      ],
+      "reference_success": 0.8674698795180723,
+      "arm_success": 0.4939759036144578,
+      "difference": -0.37349397590361444,
+      "lower95_one_sided": -0.4457831325301205,
+      "upper95_one_sided": -0.30120481927710846,
+      "discordant": 0.39759036144578314,
+      "reference_only": 32,
+      "arm_only": 1,
+      "non_inferior": false,
+      "futile": true
+    }
+  }
+}

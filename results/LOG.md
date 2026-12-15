@@ -160,3 +160,29 @@ Template:
   last digits. The first saved file did not read back with `torch.load` (the report held a
   TorchVersion object); the script now stores a string and reloads the file before exiting, and the
   laptop file was re-saved with that one field converted. No episode was run.
+
+
+## 2026-12-14  Stage 1 on LIBERO-Spatial, interim (HPC, five arms, jobs still running)
+- What: first closed-loop runs. r0, rtn4, gptq4, svd-w4, wsvd-w4 on stage-1 tasks 1, 2, 4, 6, 8 with
+  20 initial states each; plus the 3-episode test and the calibration capture on HPC.
+- Command: `slurm/eval.sbatch` with `--arm <arm> --suite libero_spatial --tasks stage1
+  --init-states 20` (gptq4 and wsvd-w4 with `--moments /scratch/$USER/aec/calibration/moments.pt`);
+  `slurm/capture.sbatch`; then `python analysis/paired_summary.py /scratch/$USER/aec/eval --suite
+  libero_spatial`.
+- Code: fa6b2ad on HPC for every job. Config: none.
+- Environment: NYU Burst, partition c12m85-a100-1, A100-SXM4-40GB, torch 2.15.0+cu132, LeRobot
+  d490e47, checkpoint 6721902b, backbone 4cde9d20.
+- Outputs: `/scratch/$USER/aec/eval/<arm>/libero_spatial.jsonl`. Committed:
+  `results/stage1_libero_spatial.json` (the script's output, copied from Owen's terminal paste) and
+  `results/figures/{success,paired}.png` drawn from it.
+- Result (interim): r0 85/100 (Wilson 76.7 to 90.7%), rtn4 85/100, gptq4 82/100 (73.3 to 88.3%),
+  svd-w4 14/72, wsvd-w4 41/83. Paired against r0, one-sided 95% bounds: rtn4 0.00 (-0.04, +0.04),
+  gptq4 -0.03 (-0.08, +0.02), svd-w4 -0.65 (-0.74, -0.57), wsvd-w4 -0.37 (-0.45, -0.30). Capture on
+  HPC: 256 frames, 128,000 rows per layer, 417.9 s.
+- Notes: svd-w4 and wsvd-w4 had not finished (72 and 83 episodes; task 8 missing or partial), so
+  their rates are not yet over the same tasks as the others; replace this entry's files when they
+  finish. The first job failed before any episode (task sentence read before reset; fixed in
+  fa6b2ad). Episodes are not bit-reproducible (r0, task 1, initial state 0: 105, 106, 105 steps in
+  three runs); a second r0 run is in `/scratch/$USER/aec/eval_repeat` and not summarized yet.
+  Extension to 50 initial states was submitted for r0, rtn4 and gptq4. Below 500 pairs the
+  non-inferiority flag in the file is an estimate, not the design's test.
