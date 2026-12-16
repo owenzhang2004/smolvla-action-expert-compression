@@ -39,8 +39,14 @@ is a backup for questions and is not on a slide.
 - Why the action expert (say this): "the action expert runs 10 times for every robot step, so it
   is the part where smaller weights should matter most; this project measures what compressing it
   costs in task success, and leaves speed for later." Evidence in the reference section.
-- Be exact about speed: nothing here was measured to be faster. Smaller stored weights do not by
-  themselves make a model faster.
+- Evidence that the action expert is where the time goes, on a similar model (pi0.5, not SmolVLA):
+  - it is 8.8% of the compute but 57.2% of the latency (ledger B1, Verified Oct 28);
+  - its 10 denoising steps take about 241 of 274 ms end to end (ledger B2, Verified Nov 5).
+  Neither was reopened on Dec 16, and neither was measured on SmolVLA.
+- Be exact about speed. These figures are motivation for choosing the action expert, not results
+  of this project. No latency was measured here, no arm is claimed to be faster, and smaller
+  stored weights do not by themselves make a model faster. The result is stored bytes against
+  task success.
 
 ### 3. The question (1.5 min)
 - At the same stored bytes, is it better to keep fewer bits per weight (quantization) or fewer
