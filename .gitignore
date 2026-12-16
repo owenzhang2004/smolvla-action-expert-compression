@@ -247,3 +247,9 @@ hf_token*
 
 # The Python template above ignores every directory named env/; ours holds version pins.
 !/env/
+
+# Slide build: dependencies, rendered equations, third-party figure (not redistributed)
+slides/node_modules/
+slides/build/
+slides/assets/
+slides/*.pptx

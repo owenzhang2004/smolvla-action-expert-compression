@@ -1,0 +1,10 @@
+{
+  "name": "aec-slides",
+  "private": true,
+  "description": "Builds the presentation deck from results and docs figures",
+  "dependencies": {
+    "mathjax-full": "^3.2.2",
+    "pptxgenjs": "^3.12.0",
+    "sharp": "^0.33.5"
+  }
+}

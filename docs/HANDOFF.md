@@ -27,7 +27,13 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   128,000 rows per layer). The harness's first run failed on reading the task sentence before a
   reset; fixed in `fa6b2ad`. Next: `analysis/paired_summary.py` on the five files, a LOG entry, then
   resubmit each arm without `--init-states 20` to reach 50 per task.
-- **Planned, not started (Owen, Dec 15): build the deck after the final results are in.** A .pptx
+- **Deck built Dec 16:** `slides/build_deck.js` writes `slides/aec_presentation.pptx` (24 slides; not
+  committed, because it embeds Figure 1 of the SmolVLA paper, which is also kept out of the repo in
+  `slides/assets/`). Numbers are read from `results/stage1_libero_spatial.json` and
+  `analysis/outputs/`; equations are rendered from LaTeX. Rebuilding overwrites edits made in
+  PowerPoint. Checked by exporting to PDF from PowerPoint and reading every slide; no automated
+  test. Owen has not yet reviewed the evaluation slides or the SVD, whitened SVD and GPTQ slides.
+- **The plan it was built from (Owen, Dec 15): build the deck after the final results are in.** A .pptx
   from `docs/presentation.md`: 15 slides, about 20 minutes, speaker notes on every slide drawn from
   `docs/study-notes.md`; the figures in `results/figures/`; two new diagrams (model overview for
   slide 4, bits against factors for slide 7); closed-loop numbers marked interim; built by a script

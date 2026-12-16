@@ -117,6 +117,7 @@ analysis/                 scripts that produce committed numbers, outputs in ana
   plot_stage1.py          the two closed-loop figures, from the committed summary
   plot_open_loop.py       layer output error against bytes, four methods
   plot_pipeline.py        the pipeline diagram for the slides
+slides/build_deck.js      builds the .pptx from the result files and figures (`cd slides && npm install && node build_deck.js`)
 results/LOG.md            append-only run log
 ```
 
