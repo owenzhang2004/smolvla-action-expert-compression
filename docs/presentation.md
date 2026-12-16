@@ -312,10 +312,13 @@ Slide text:
   - The 280-step limit is the one LeRobot's LIBERO integration sets for this suite (ledger D15,
     Verified from code Nov 10); `scripts/run_eval.py` reads it from the environment.
 - **Calibration** (needed by GPTQ and whitened SVD only):
-  1. Take 256 frames of recorded demonstrations from the 30 tasks of the other three suites, 8 or 9
+  1. Take 256 frames of recorded demonstrations from the 30 tasks of the other three suites (Object, Goal, Long), 8 or 9
      frames per task, drawn by a fixed seed. No frame comes from an evaluated task.
-  2. Run the dense model on each frame and record the input of every expert MLP. One frame gives
-     10 denoising steps x 50 action tokens = 500 input vectors per layer; 256 frames give 128,000.
+  2. Run the dense model on each frame and record the input of every expert MLP.
+
+         1 frame    = 10 denoising steps x 50 action tokens = 500 input vectors per layer
+         256 frames = 256 x 500 = 128,000 input vectors per layer
+
   3. Keep only XᵀX per layer (slide 8b). The same file is used by both methods and by every run.
 - **Fair comparison**:
   - Every arm gets the same starting scenes and the same flow noise at every decision, so arms are
