@@ -37,7 +37,9 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
     results are final, so nothing is marked interim; slide 9b (pipeline flow chart) is in the plan;
     there is no script: all content, including the math intuition, is on the slides ("Slide text"
     in `docs/presentation.md`), with one slide per compression method (8a to 8d) and the pipeline
-    diagram `results/figures/pipeline.png` on 9b. Owen is reviewing slides 5 to 9b first and has
+    diagram `results/figures/pipeline.png` on 9b. Slide 8b (GPTQ) is high level only: Owen cannot
+    explain its math, and the slide says the method is published work and the code was written
+    with an AI coding assistant; the derivation stays in the plan as study reference. Owen is reviewing slides 5 to 9b first and has
     not yet reviewed the trace identity on 8b; the evaluation slides (10 to 13) are revised after.
 - **Jobs, Dec 14 to 15 (all completed, all at `fa6b2ad`):** first 100 episodes: r0 78294, rtn4
   78335, gptq4 78389, svd-w4 78296, wsvd-w4 78298; r0 repeat 78412; extensions to 50 initial

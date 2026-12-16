@@ -214,8 +214,8 @@ Slide text:
 - Layout: this slide is the two-by-two table; slides 8a to 8d are one method each, for reference
   while explaining. If time is short, show 8 and go to 8a to 8d only on questions.
 
-**Owen's review status (remove before presenting): RTN [ ], GPTQ [ ], SVD [ ], whitened SVD [ ],
-the trace identity on slide 8b [ ] NEEDS REVIEW.**
+**Owen's review status (remove before presenting): RTN [ ], SVD [ ], whitened SVD [ ]. GPTQ: the
+slide is high level only; its math (trace identity, update rule) is not presented.**
 
 ### 8a. RTN: round to nearest (weights only)
 
@@ -242,7 +242,39 @@ Code: `src/aec/compress/rtn.py`, `quantize_rtn`.
 
 ### 8b. GPTQ: rounding that corrects itself (uses the inputs)
 
-Slide text:
+**Note for the deck (Owen, Dec 16): the slide is the short high-level version below. Owen cannot
+explain the math of GPTQ, so the derivation, the trace identity and the column-update formula stay
+off the slide. They are kept under "Longer explanation" for study only.**
+
+Slide text (high level):
+
+- An existing method, not mine: GPTQ (Frantar, Ashkboos, Hoefler and Alistarh, ICLR 2023).
+- Same grid, same scales, same bytes as RTN. Only the choice of codes differs.
+- Idea: RTN rounds every weight on its own. GPTQ rounds one input column at a time and, after each,
+  adjusts the columns not yet rounded so the layer's output stays close to the original.
+- What it needs: a table per layer of which inputs are active together, $H = X^\top X$, measured
+  on the calibration frames.
+- Example: two inputs that are always equal, so only $w_1 + w_2$ matters. Grid step 0.04.
+
+  | | $w_1$ | $w_2$ | Sum | Output off by |
+  | --- | --- | --- | --- | --- |
+  | Original | 0.138 | 0.210 | 0.348 | |
+  | RTN: round each on its own | 0.12 | 0.20 | 0.32 | 0.028 |
+  | GPTQ: round $w_1$, give its lost 0.018 to $w_2$, then round | 0.12 | 0.24 | 0.36 | 0.012 |
+
+- If the inputs are unrelated there is nothing to cancel, and GPTQ does what RTN does.
+- Result at 4 bits, layer output error: 0.033 (gate and up), 0.051 (down), about a third of RTN's
+  on gate and up.
+- What I did and did not do:
+  - I did not invent or derive this method, and I cannot derive its update rule.
+  - The code here is a reimplementation of the published algorithm, written with an AI coding
+    assistant (Claude Code) and checked by unit tests, for example: on unrelated inputs it must
+    equal RTN, on related inputs its output error must be lower, and it must store RTN's bytes
+    (`tests/test_gptq.py`).
+  - It is simpler than the paper's full method: each layer is calibrated on the dense model's
+    inputs (not sequential), and the grid is RTN's, taken from the original weights.
+
+Longer explanation (study reference, not on the slide):
 
 - Same grid, same scales, same bytes as RTN. Only the codes differ.
 - Goal: make the output error small, not the weight error. Stack the calibration inputs as the rows
