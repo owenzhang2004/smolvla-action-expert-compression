@@ -25,6 +25,9 @@ Figures in `results/figures/`, one pair per episode set; they are shown inline o
 (open the Markdown preview). The 250-episode pair (`success_stage1_50.png`, `paired_stage1_50.png`)
 is a backup for questions and is not on a slide.
 
+**Math is written in LaTeX** (`$...$` inline, `$$...$$` displayed), so the same source can be
+rendered in the Markdown preview and typeset in the .pptx.
+
 **No script (Owen, Dec 16).** Everything needed is on the slides, including the math intuition, so
 slides are denser than usual. Text under "Slide text" goes on the slide as written. Lines marked
 "say this" or "say carefully" in the evaluation slides are also slide text; those slides are still
@@ -91,8 +94,8 @@ to be revised after Owen's review.
 
 Slide text:
 
-- The action expert: `model.vlm_with_expert.lm_expert.layers`, 32 layers, hidden size E = 480,
-  intermediate size F = 1280. Each layer is attention followed by an MLP.
+- The action expert: `model.vlm_with_expert.lm_expert.layers`, 32 layers, hidden size $E = 480$,
+  intermediate size $F = 1280$. Each layer is attention followed by an MLP.
 - Each MLP has three matrices, stored as 16-bit floats (BF16, 2 bytes per number):
 
   | Matrix | Shape [out, in] | Weights |
@@ -101,8 +104,12 @@ Slide text:
   | up | [1280, 480] | 614,400 |
   | down | [480, 1280] | 614,400 |
 
-  The block computes down( act(gate x) * (up x) ): gate and up read the same 480-wide input; down
-  reads the 1280-wide product. One block = 1,843,200 weights = 3,686,400 B.
+  The block computes
+
+  $$y = W_{\text{down}} \left( \operatorname{act}(W_{\text{gate}}\,x) \odot (W_{\text{up}}\,x) \right)$$
+
+  so gate and up read the same 480-wide input, and down reads the 1280-wide product. One block =
+  $3 \times 480 \times 1280 = 1{,}843{,}200$ weights $= 3{,}686{,}400$ B.
 - Only these 96 matrices are compressed. Attention and the backbone are untouched.
 
   | Group in the expert | Parameters | Share | Shapes |
@@ -134,33 +141,40 @@ Slide text:
 
 Slide text (every number from `python -m aec.compress.storage`):
 
-- Dense block: 3 x 480 x 1280 = 1,843,200 weights x 2 B = **3,686,400 B**.
-- Quantized, b bits: each row is cut into groups of input columns; a group stores one 2-byte
-  scale, each weight a b-bit code.
+- Dense block:
 
-      bytes = weights x b / 8  +  scales x 2
+  $$3 \times 480 \times 1280 = 1{,}843{,}200 \text{ weights} \times 2\,\text{B} = \mathbf{3{,}686{,}400\,B}$$
 
-  | At b = 4 | Count | Bytes |
+- Quantized, $b$ bits: each row is cut into groups of input columns; a group stores one 2-byte
+  scale, each weight a $b$-bit code.
+
+  $$\text{bytes} = \frac{\text{weights} \times b}{8} + \text{scales} \times 2$$
+
+  | At $b = 4$ | Count | Bytes |
   | --- | --- | --- |
-  | Codes | 1,843,200 x 4 / 8 | 921,600 |
-  | gate, up scales (groups of 120 over 480 inputs) | 2 x 1280 rows x 4 = 10,240 | 20,480 |
-  | down scales (groups of 128 over 1280 inputs) | 480 rows x 10 = 4,800 | 9,600 |
+  | Codes | $1{,}843{,}200 \times 4 / 8$ | 921,600 |
+  | gate, up scales (groups of 120 over 480 inputs) | $2 \times 1280 \text{ rows} \times 4 = 10{,}240$ | 20,480 |
+  | down scales (groups of 128 over 1280 inputs) | $480 \text{ rows} \times 10 = 4{,}800$ | 9,600 |
   | **Block** | | **951,680** |
 
   Group sizes: the group must divide the input width. 128 is the usual size and divides 1280; it
-  does not divide 480, so gate and up use 120. With scales the cost is 4.13 bits per weight.
-- Low rank, rank r: an m x n matrix becomes A (m x r) times B (r x n), which stores r (m + n)
-  numbers in place of m n.
+  does not divide 480, so gate and up use 120. With scales the cost is
+  $951{,}680 \times 8 / 1{,}843{,}200 = 4.13$ bits per weight.
+- Low rank, rank $r$: an $m \times n$ matrix becomes $A\,(m \times r)$ times $B\,(r \times n)$,
+  which stores $r(m + n)$ numbers in place of $mn$.
 
-      bytes = 2 r (m + n)
+  $$\text{bytes} = 2\,r\,(m + n)$$
 
-  | Factored matrix | m x n | Bytes per rank |
+  | Factored matrix | $m \times n$ | Bytes per rank, $2(m + n)$ |
   | --- | --- | --- |
-  | gate and up stacked (same input) | 2560 x 480 | 2 x 3,040 = 6,080 |
-  | down | 480 x 1280 | 2 x 1,760 = 3,520 |
+  | gate and up stacked (same input) | $2560 \times 480$ | $2 \times 3{,}040 = 6{,}080$ |
+  | down | $480 \times 1280$ | $2 \times 1{,}760 = 3{,}520$ |
   | **Block** | | **9,600** |
 
-- Matching: largest r with 9,600 r <= 951,680 is r = floor(99.13) = **99**, storing **950,400 B**.
+- Matching: the largest $r$ with $9{,}600\,r \le 951{,}680$:
+
+  $$r = \left\lfloor \frac{951{,}680}{9{,}600} \right\rfloor = \lfloor 99.13 \rfloor = \mathbf{99}, \qquad 99 \times 9{,}600 = \mathbf{950{,}400\,B}$$
+
   Both forms are 26% of the dense block (3.9x smaller).
 - Why the rank is so low: a factor entry costs 16 bits, a quantized weight costs 4. The same bytes
   buy 99 of 480 possible directions (21%).
@@ -179,19 +193,26 @@ Slide text (every number from `python -m aec.compress.storage`):
 
 Slide text:
 
-- A layer computes y = W x. Compression replaces W by W_hat. Write D = W - W_hat.
-- What the network feels is the output error D x on the inputs x it really gets, not the weight
-  error D on its own. An error in a direction the inputs never use costs nothing.
+- A layer computes $y = Wx$. Compression replaces $W$ by $\hat{W}$. Write the weight error as
 
-| | Minimizes the weight error ‖D‖ (no data) | Minimizes the output error ‖D x‖ over real inputs (needs calibration data) |
+  $$D = W - \hat{W}$$
+
+- What the network feels is the output error $Dx$ on the inputs $x$ it really gets, not the weight
+  error $D$ on its own. An error in a direction the inputs never use costs nothing.
+
+| | Minimizes the weight error $\lVert D \rVert$ (no data) | Minimizes the output error $\lVert Dx \rVert$ over real inputs (needs calibration data) |
 | --- | --- | --- |
 | Quantization, 4 bits | **RTN**: round each weight to the nearest of 16 levels | **GPTQ**: round one column, shift the remaining columns to cancel the output error |
-| Low rank, rank 99 | **SVD**: keep the top 99 directions of W | **Whitened SVD**: keep the top 99 directions of the output W x |
+| Low rank, rank 99 | **SVD**: keep the top 99 directions of $W$ | **Whitened SVD**: keep the top 99 directions of the output $Wx$ |
+
+- The two objectives, with the calibration inputs stacked as the rows of $X$:
+
+  $$\text{weights only:}\ \min_{\hat{W}} \lVert W - \hat{W} \rVert_F^2 \qquad\qquad \text{with inputs:}\ \min_{\hat{W}} \lVert X (W - \hat{W})^\top \rVert_F^2$$
 
 - Same bytes inside each row: GPTQ stores exactly what RTN stores; whitened SVD stores exactly what
   SVD stores. Only the choice of numbers differs.
-- Layout: this slide is the 2 x 2 table; slides 8a to 8d are one method each, for reference while
-  explaining. If time is short, show 8 and go to 8a to 8d only on questions.
+- Layout: this slide is the two-by-two table; slides 8a to 8d are one method each, for reference
+  while explaining. If time is short, show 8 and go to 8a to 8d only on questions.
 
 **Owen's review status (remove before presenting): RTN [ ], GPTQ [ ], SVD [ ], whitened SVD [ ],
 the trace identity on slide 8b [ ] NEEDS REVIEW.**
@@ -200,16 +221,19 @@ the trace identity on slide 8b [ ] NEEDS REVIEW.**
 
 Slide text:
 
-- For each group of weights in a row (120 or 128 weights), with b = 4:
+- For each group of weights in a row (120 or 128 weights), with $b = 4$:
 
-      scale     s = 2 max|w| / (2^b - 1) = 2 max|w| / 15
-      code      q = round(w / s), clamped to -8 ... 7      (16 levels, 4 bits)
-      read back w_hat = s q
+  $$s = \frac{2 \max\lvert w \rvert}{2^b - 1} = \frac{2 \max\lvert w \rvert}{15} \qquad \text{(scale, one per group)}$$
 
-- Example: the largest weight in the group is 0.30, so s = 0.60 / 15 = 0.04. A weight w = 0.13
-  gives 0.13 / 0.04 = 3.25, so q = 3 and w_hat = 0.12. Error 0.01.
-- Every weight is at most s / 2 away from its original: all weights are kept, each slightly wrong.
-- One large weight in a group makes s large for the whole group. Small groups limit that, and
+  $$q = \operatorname{clamp}\!\left(\operatorname{round}\!\left(\frac{w}{s}\right),\ -8,\ 7\right) \qquad \text{(code: 16 levels, 4 bits)}$$
+
+  $$\hat{w} = s\,q \qquad \text{(read back)}$$
+
+- Example: the largest weight in the group is 0.30, so $s = 0.60 / 15 = 0.04$. A weight
+  $w = 0.13$ gives $0.13 / 0.04 = 3.25$, so $q = 3$ and $\hat{w} = 0.12$. Error 0.01.
+- Every weight is at most half a step from its original, $\lvert w - \hat{w} \rvert \le s/2$: all
+  weights are kept, each slightly wrong.
+- One large weight in a group makes $s$ large for the whole group. Small groups limit that, and
   cost scales (3% of the bytes here).
 - Uses no data: every weight is rounded on its own, which minimizes the weight error on this grid.
 - Result at 4 bits, layer output error: 0.092 (gate and up), 0.085 (down).
@@ -222,30 +246,36 @@ Slide text:
 
 - Same grid, same scales, same bytes as RTN. Only the codes differ.
 - Goal: make the output error small, not the weight error. Stack the calibration inputs as the rows
-  of X (128,000 rows per layer). Then
+  of $X$ (128,000 rows per layer). Then
 
-      output error = ‖X Dᵀ‖² = trace( D H Dᵀ ),    H = XᵀX
+  $$\text{output error} = \lVert X D^\top \rVert_F^2 = \operatorname{tr}\!\left( D\,H\,D^\top \right), \qquad H = X^\top X$$
 
-- Where that comes from (one output neuron, its row d of D): on input x the error is d·x. Squared
-  and summed over all inputs: Σ (d·xₙ)² = d ( Σ xₙ xₙᵀ ) dᵀ = d H dᵀ. Adding up the output neurons
-  gives the trace. So the inputs matter only through H, a 480 x 480 or 1280 x 1280 matrix.
-- What H says: entry (j, k) is large when inputs j and k are active together.
-- Procedure, one input column j at a time:
-  1. Round column j as RTN would. This leaves a rounding error.
+- Where that comes from. Take one output neuron, with $d$ its row of $D$. On input $x_n$ its error
+  is $d\,x_n$. Squared and summed over all inputs:
+
+  $$\sum_n (d\,x_n)^2 = d \left( \sum_n x_n x_n^\top \right) d^\top = d\,H\,d^\top$$
+
+  Adding up the output neurons gives the trace. So the inputs matter only through $H$, a
+  $480 \times 480$ or $1280 \times 1280$ matrix.
+- What $H$ says: entry $H_{jk}$ is large when inputs $j$ and $k$ are active together.
+- Procedure, one input column $j$ at a time:
+  1. Round column $j$ as RTN would. This leaves a rounding error.
   2. Shift the columns not yet rounded so that their effect on the output cancels that error as
-     far as possible. The size of each shift comes from the inverse of H.
-  3. Go to column j + 1, which is rounded from its shifted value.
-- Example: two inputs that are always equal, x₁ = x₂. The output is (w₁ + w₂) x₁, so only the sum
-  matters. If rounding w₁ loses 0.01, GPTQ adds 0.01 to w₂ before rounding it. RTN rounds both
-  blindly and the errors can add.
-- Details: 1% of the mean diagonal is added to H so its inverse exists. Each layer is calibrated
+     far as possible. The size of each shift comes from $H^{-1}$.
+  3. Go to column $j + 1$, which is rounded from its shifted value.
+
+  $$e = \frac{w_j - \hat{w}_j}{U_{jj}}, \qquad w_k \leftarrow w_k - e\,U_{jk} \ \ (k > j), \qquad H^{-1} = U^\top U$$
+
+- Example: two inputs that are always equal, $x_1 = x_2$. The output is $(w_1 + w_2)\,x_1$, so only
+  the sum matters. If rounding $w_1$ loses 0.01, GPTQ adds 0.01 to $w_2$ before rounding it. RTN
+  rounds both blindly and the errors can add.
+- Details: 1% of the mean diagonal is added to $H$ so its inverse exists. Each layer is calibrated
   on the dense model's inputs (not sequential).
 - Result at 4 bits, layer output error: 0.033 (gate and up), 0.051 (down): about a third of RTN's
   on gate and up.
 
-Code: `src/aec/compress/gptq.py`, `quantize_gptq`. In the code, U is the upper Cholesky factor of
-H⁻¹; after rounding column j the error is e = (w_j - w_hat_j) / U[j, j] and column k > j is shifted
-by -e U[j, k] (Frantar et al., 2022).
+Code: `src/aec/compress/gptq.py`, `quantize_gptq`. $U$ is the upper Cholesky factor of $H^{-1}$,
+and $w_j$ is column $j$ of the weights (Frantar et al., 2022).
 
 ### 8c. SVD: keep the strongest directions of the weights (weights only)
 
@@ -253,20 +283,24 @@ Slide text:
 
 - Any matrix is a sum of rank-one pieces, ordered by strength:
 
-      W = σ₁ u₁ v₁ᵀ + σ₂ u₂ v₂ᵀ + ...        σ₁ >= σ₂ >= ... >= 0
+  $$W = \sum_i \sigma_i\,u_i v_i^\top = \sigma_1 u_1 v_1^\top + \sigma_2 u_2 v_2^\top + \cdots, \qquad \sigma_1 \ge \sigma_2 \ge \cdots \ge 0$$
 
-  Each piece reads the input along one direction v, and writes σ times that along one output
-  direction u.
-- Keep the first r = 99 pieces, drop the rest: W_hat = A B, with A (m x 99) and B (99 x n). This is
-  the best rank-99 copy in weight error (Eckart-Young).
+  Each piece reads the input along one direction $v_i$, and writes $\sigma_i$ times that along one
+  output direction $u_i$.
+- Keep the first $r = 99$ pieces and drop the rest:
+
+  $$\hat{W} = \sum_{i=1}^{r} \sigma_i\,u_i v_i^\top = A B, \qquad A \in \mathbb{R}^{m \times r},\ B \in \mathbb{R}^{r \times n}$$
+
+  This is the best rank-$r$ copy in weight error (Eckart-Young).
 - What is lost is exactly the dropped strengths:
 
-      ‖W - W_hat‖² / ‖W‖² = (σ₁₀₀² + σ₁₀₁² + ...) / (σ₁² + σ₂² + ...)
+  $$\frac{\lVert W - \hat{W} \rVert_F^2}{\lVert W \rVert_F^2} = \frac{\sum_{i > r} \sigma_i^2}{\sum_i \sigma_i^2}$$
 
 - The kept directions are exact; the dropped ones are gone completely.
-- Works when a few σ dominate. Here they do not: rank 99 keeps 35% of the weight energy (gate and
-  up) and 41% (down); 90% would need rank 377 and 340 (`analysis/outputs/expert_spectra.txt`).
-- Gate and up share their input, so they are stacked and factored as one 2560 x 480 matrix.
+- Works when a few $\sigma_i$ dominate. Here they do not: rank 99 keeps 35% of the weight energy
+  (gate and up) and 41% (down); 90% would need rank 377 and 340
+  (`analysis/outputs/expert_spectra.txt`).
+- Gate and up share their input, so they are stacked and factored as one $2560 \times 480$ matrix.
 - Result at rank 99, layer output error: 0.627 (gate and up), 0.633 (down).
 
 Code: `src/aec/compress/svd.py`, `truncated_svd`.
@@ -275,27 +309,30 @@ Code: `src/aec/compress/svd.py`, `truncated_svd`.
 
 Slide text:
 
-- Same factors, same bytes as SVD. The directions are chosen for the output W x, not for W.
+- Same factors, same bytes as SVD. The directions are chosen for the output $Wx$, not for $W$.
 - Inputs are not spread evenly: some directions are used a lot, some hardly at all. Summarize them
-  by C = XᵀX / n and factor it as C = S Sᵀ (Cholesky). S stretches the directions the inputs use
-  and shrinks the ones they do not.
+  by the second moment of the $n$ inputs and factor it (Cholesky):
+
+  $$C = \frac{X^\top X}{n} = S S^\top$$
+
+  $S$ stretches the directions the inputs use and shrinks the ones they do not.
 - Then the output error equals a weight error measured after stretching:
 
-      ‖(W - W_hat) x‖² summed over the inputs = n ‖(W - W_hat) S‖²
+  $$\lVert X (W - \hat{W})^\top \rVert_F^2 = n\,\lVert (W - \hat{W})\,S \rVert_F^2$$
 
-- So: take the SVD of W S, keep its top 99 pieces, and undo the stretch:
+- So: take the SVD of $WS$, keep its top $r = 99$ pieces, and undo the stretch:
 
-      W S ≈ U₉₉ Σ₉₉ V₉₉ᵀ      W_hat = U₉₉ Σ₉₉ V₉₉ᵀ S⁻¹ = A B
+  $$W S \approx U_r \Sigma_r V_r^\top, \qquad \hat{W} = U_r \Sigma_r V_r^\top S^{-1} = A B$$
 
-  S⁻¹ is folded into B, so the stored shapes are those of plain SVD.
-- Check: if the inputs were equally spread in every direction, S would be a multiple of the
+  $S^{-1}$ is folded into $B$, so the stored shapes are those of plain SVD.
+- Check: if the inputs were equally spread in every direction, $S$ would be a multiple of the
   identity and this would be plain SVD.
 - Here: rank 99 keeps 97% of the output energy on gate and up, 83% on down (in-sample).
 - Result at rank 99, layer output error: 0.166 (gate and up), 0.397 (down). Four times better
   than SVD on gate and up, still worse than plain rounding (0.092).
 
 Code: `src/aec/compress/whiten.py`, `whitened_svd` (SVD-LLM style). A ridge of one millionth of the
-mean diagonal keeps S invertible.
+mean diagonal keeps $S$ invertible.
 
 ### 9. Calibration, the benchmark, and the fair comparison (2 min)
 
@@ -322,10 +359,11 @@ Slide text:
      frames per task, drawn by a fixed seed. No frame comes from an evaluated task.
   2. Run the dense model on each frame and record the input of every expert MLP.
 
-         1 frame    = 10 denoising steps x 50 action tokens = 500 input vectors per layer
-         256 frames = 256 x 500 = 128,000 input vectors per layer
+     $$1 \text{ frame} = 10 \text{ denoising steps} \times 50 \text{ action tokens} = 500 \text{ input vectors per layer}$$
 
-  3. Keep only XᵀX per layer (slide 8b). The same file is used by both methods and by every run.
+     $$256 \text{ frames} = 256 \times 500 = 128{,}000 \text{ input vectors per layer}$$
+
+  3. Keep only $X^\top X$ per layer (slide 8b). The same file is used by both methods and by every run.
 - **Fair comparison**:
   - Every arm gets the same starting scenes and the same flow noise at every decision, so arms are
     compared episode by episode.
@@ -525,9 +563,9 @@ E = 480, intermediate size F = 1280. Each layer's MLP has three matrices, all st
 | `...layers.0.mlp.up_proj.weight` | [1280, 480] | BF16 | 614,400 |
 | `...layers.0.mlp.down_proj.weight` | [480, 1280] | BF16 | 614,400 |
 
-- One block: 3 x 480 x 1280 = 1,843,200 weights; dense bytes = 1,843,200 x 2 = 3,686,400 B.
-- The block computes down( act(gate x) * (up x) ): gate and up read the same 480-wide input, down
-  reads the 1280-wide product.
+- One block: $3 \times 480 \times 1280 = 1{,}843{,}200$ weights; dense bytes $= 1{,}843{,}200 \times 2 = 3{,}686{,}400$ B.
+- The block computes $y = W_{\text{down}} \left( \operatorname{act}(W_{\text{gate}}\,x) \odot (W_{\text{up}}\,x) \right)$:
+  gate and up read the same 480-wide input, down reads the 1280-wide product.
 
 **Implications of compressing a VLA, and why the action expert (working detail: delete when the slides are final).**
 
@@ -657,8 +695,9 @@ Verified: method read from `src/aec/eval/paired.py` on Dec 16; every count and b
   | success | fail | -1 | 69 |
   | fail | success | +1 | 0 |
 
-  Difference = mean score = (0 - 69) / 100 = -0.69, the same as 16% - 85%. For GPTQ on 500:
-  (20 - 24) / 500 = -0.008.
+  $$\text{difference} = \text{mean score} = \frac{(\text{arm only}) - (\text{dense only})}{\text{episodes}} = \frac{0 - 69}{100} = -0.69$$
+
+  the same as 16% - 85%. For GPTQ on 500: $(20 - 24) / 500 = -0.008$.
 - Why pairing helps. Episodes where both succeed or both fail score 0, so the difficulty of a task
   or starting scene cancels. Only the episodes where the two disagree (the discordant ones) move
   the difference.
@@ -706,7 +745,8 @@ Dec 16; the LeRobot behaviour is ledger D15 (Verified from code, Nov 10, not reo
   (seed, episode, step). `decision_seed` hashes them into a generator seed; `decision_noise` draws
   a standard-normal tensor from that seed; the harness passes it in through
   `policy.select_action(batch, noise=...)`.
-  - episode = task x 1000 + initial state, so every (task, initial state) has its own number.
+  - $\text{episode} = \text{task} \times 1000 + \text{initial state}$, so every (task, initial state) has its own
+    number.
   - step = the environment step of that decision.
   - shape = (1, 50, 32): one environment, the 50-action chunk, 32 action dimensions.
 - Why a key and not one running random generator. A running generator hands out noise in order.
@@ -735,36 +775,37 @@ Verified by reading `scripts/capture_activations.py`, `src/aec/compress/gptq.py`
 
 - What is captured. For one layer, stack every input vector the MLP saw on the calibration data as
   the rows of X: 128,000 rows (256 frames x 10 denoising steps x 50 action tokens), 480 wide for
-  gate and up, 1280 wide for down. The layer's moments are X^T X: one 480 x 480 matrix (gate and up
+  gate and up, 1280 wide for down. The layer's moments are $X^\top X$: one 480 x 480 matrix (gate and up
   share their input) and one 1280 x 1280 matrix (down), per layer. Entry (i, j) is large when input
-  dimensions i and j are active together. The file stores the sum X^T X and the row count.
-- Why that is enough. With W_hat the compressed weights and D = W - W_hat, the squared output
+  dimensions i and j are active together. The file stores the sum $X^\top X$ and the row count.
+- Why that is enough. With $\hat{W}$ the compressed weights and $D = W - \hat{W}$, the squared output
   error summed over all calibration inputs is
 
-      ||X D^T||^2 = trace(D (X^T X) D^T)
+  $$\lVert X D^\top \rVert_F^2 = \operatorname{tr}\!\left( D\,(X^\top X)\,D^\top \right)$$
 
-  so the inputs enter only through X^T X. The 128,000 vectors are never kept.
-- RTN and plain SVD minimize the weight error ||D|| and treat every input direction as equally
+  so the inputs enter only through $X^\top X$. The 128,000 vectors are never kept.
+- RTN and plain SVD minimize the weight error $\lVert D \rVert$ and treat every input direction as equally
   important. They need no data.
 - GPTQ minimizes the trace above on the same grid and the same bytes as RTN. It rounds one input
   column at a time and, after each, shifts the columns not yet rounded to cancel the output error
-  just made; the size of each shift comes from the inverse of X^T X (through a Cholesky factor).
-- Whitened SVD writes X^T X / n = S S^T (Cholesky), takes the top 99 directions of W S (the output,
+  just made; the size of each shift comes from the inverse of $X^\top X$ (through a Cholesky factor).
+- Whitened SVD writes $X^\top X / n = S S^\top$ (Cholesky), takes the top 99 directions of $WS$ (the output,
   not the weights), then folds the inverse of S back into the second factor. Same bytes as plain
   SVD. If the inputs were equally spread in every direction, S would be a multiple of the identity
   and this would be plain SVD.
-- Both add a small constant to the diagonal of X^T X so the factorization exists (1% of the mean
+- Both add a small constant to the diagonal of $X^\top X$ so the factorization exists (1% of the mean
   diagonal in GPTQ, one millionth in whitened SVD).
 
 **Quantization at 4 bits.** Each row of a matrix is cut into groups of consecutive input columns.
-A group stores one BF16 scale s; each weight stores a signed b-bit code q and is read back as s q:
+A group stores one BF16 scale $s$; each weight stores a signed $b$-bit code $q$ and is read back as
+$\hat{w} = s\,q$:
 
-    s = 2 max|w| / (2^b - 1),    q = clamp(round(w / s), -2^(b-1), 2^(b-1) - 1)
+$$s = \frac{2 \max\lvert w \rvert}{2^b - 1}, \qquad q = \operatorname{clamp}\!\left(\operatorname{round}\!\left(\frac{w}{s}\right),\ -2^{b-1},\ 2^{b-1} - 1\right)$$
 
 At b = 4 that is 16 levels, codes -8 to 7 (`src/aec/compress/rtn.py`). GPTQ uses the same grid and
 the same bytes; it only chooses the codes differently.
 
-    bytes = weights x b / 8  +  scales x 2
+$$\text{bytes} = \frac{\text{weights} \times b}{8} + \text{scales} \times 2$$
 
 | | Group size | Scales | Bytes |
 | --- | --- | --- | --- |
@@ -781,7 +822,7 @@ the same bytes; it only chooses the codes differently.
 **Low rank at the same bytes.** A rank-r copy of an m x n matrix is A B with A (m x r) and
 B (r x n). It stores r (m + n) numbers, at 2 bytes each in BF16, in place of m n:
 
-    bytes = 2 r (m + n)
+$$\text{bytes} = 2\,r\,(m + n)$$
 
 Gate and up share their input, so they are factored together as one 2560 x 480 matrix; down is
 factored on its own, at the same rank (`compress_block` in `src/aec/compress/apply.py`):
@@ -792,7 +833,7 @@ factored on its own, at the same rank (`compress_block` in `src/aec/compress/app
 | down | 480 x 1280 | 2 x 1,760 = 3,520 |
 | **Block** | | **9,600** |
 
-- Matched rank = largest r with 9,600 r <= 951,680: r = floor(99.13) = 99, storing 950,400 B
+- Matched rank = largest $r$ with $9{,}600\,r \le 951{,}680$: $r = \lfloor 99.13 \rfloor = 99$, storing 950,400 B
   (1,280 B under the quantized block).
 - Rank 99 of a possible 480 is 21% of full rank. Low-rank factors pay 16 bits per stored number,
   quantization pays 4, which is why the matched rank is so low.
