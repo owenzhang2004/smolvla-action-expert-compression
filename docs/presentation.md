@@ -86,6 +86,12 @@ is a backup for questions and is not on a slide.
 ### 9. Calibration and the fair comparison (2 min)
 - Calibration: 256 frames from 30 LIBERO tasks outside the evaluation suite; 128,000 input vectors
   per layer (256 frames x 10 steps x 50 tokens).
+- An episode (say this): "one attempt at one task from one fixed starting scene: the robot acts
+  until the simulator reports success or 280 steps pass." Reaching 280 steps counts as a failure.
+  - The starting scenes are LIBERO's own fixed initial states for each task, not ones chosen here;
+    the runs used states 0 to 19, then 0 to 49.
+  - The 280-step limit is the one LeRobot's LIBERO integration sets for this suite (ledger D15,
+    Verified from code Nov 10); `scripts/run_eval.py` reads it from the environment.
 - Closed loop: LIBERO-Spatial, 5 tasks drawn by seed, 20 initial states each. Every arm gets the
   same initial states and the same flow noise at every decision, so arms are compared episode by
   episode.
