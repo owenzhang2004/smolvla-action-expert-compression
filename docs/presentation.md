@@ -184,6 +184,9 @@ GPTQ: the difference from dense is within about 3 points in each.
   ![Paired difference against dense, 100 episodes](../results/figures/paired_stage1_20.png)
 
 - Dense 85/100, RTN 85/100, GPTQ 82/100, whitened SVD 51/100, SVD 16/100.
+- How the bounds are made (say once): "each arm is compared with dense on the same episodes; the
+  bounds come from resampling those episodes 10,000 times within each task." Worked example in the
+  reference section.
 - Arm minus dense (one-sided 95% bounds): whitened SVD -34 points (-42 to -26), SVD -69 (-76 to
   -62). SVD solved no episode that dense failed (0 against 69); whitened SVD solved 3 (against 37).
 - Both low-rank arms were stopped here by the design's futility rule (upper bound below -5).
@@ -335,6 +338,57 @@ Why it is split this way:
 - Only `run_eval.py` needs the GPU and the simulator, so it is the only part that had to run on HPC.
 - After step 3 the compression code is never called again. Every arm runs the same steps 4 and 5,
   which is what makes the comparison fair.
+
+**How the paired difference and its bounds are computed (working detail: delete when the slides are final).**
+
+Verified: method read from `src/aec/eval/paired.py` on Dec 16; every count and bound from
+`results/stage1_libero_spatial.json`.
+
+- The difference. Every episode gives a pair (dense result, arm result), scored as arm minus dense.
+  Plain SVD on the 100 shared episodes:
+
+  | Dense | Arm | Score | Episodes |
+  | --- | --- | --- | --- |
+  | success | success | 0 | 16 |
+  | fail | fail | 0 | 15 |
+  | success | fail | -1 | 69 |
+  | fail | success | +1 | 0 |
+
+  Difference = mean score = (0 - 69) / 100 = -0.69, the same as 16% - 85%. For GPTQ on 500:
+  (20 - 24) / 500 = -0.008.
+- Why pairing helps. Episodes where both succeed or both fail score 0, so the difficulty of a task
+  or starting scene cancels. Only the episodes where the two disagree (the discordant ones) move
+  the difference.
+- The bootstrap. There is one set of episodes, so "running the experiment again" is imitated by
+  reusing it:
+  1. Take one task's scores and draw the same number from them at random with replacement (some
+     episodes appear twice, some not at all).
+  2. Do this for each task separately. This is "stratified by task": every resampled set keeps the
+     same number of episodes per task, so a hard task cannot be over- or under-represented.
+  3. Compute the difference on the resampled set.
+  4. Repeat 10,000 times and sort the 10,000 differences.
+  5. The value 5% from the bottom is the lower bound; the value 5% from the top is the upper bound.
+  Each bound is one-sided at 95%. The bounds are conditional on the tasks that were run: tasks are
+  not resampled.
+- The verdicts. The margin of -5 points was fixed in the design before any run.
+
+  | Verdict | Test | Meaning |
+  | --- | --- | --- |
+  | Non-inferior | lower bound above -5 | even in the pessimistic case the arm loses less than 5 points |
+  | Futile | upper bound below -5 | even in the optimistic case the arm loses more than 5 points |
+  | Neither | bounds on both sides of -5 | not enough episodes to decide |
+
+  | Arm | Episodes | Difference | Lower | Upper | Verdict |
+  | --- | --- | --- | --- | --- | --- |
+  | RTN | 500 | +1.0 | -1.0 | +3.0 | non-inferior |
+  | GPTQ | 500 | -0.8 | -3.0 | +1.4 | non-inferior |
+  | Whitened SVD | 100 | -34 | -42 | -26 | futile |
+  | Plain SVD | 100 | -69 | -76 | -62 | futile |
+
+- Why more episodes mattered. At 100 episodes GPTQ was -3 with a lower bound of -8: neither. At
+  250 the lower bound was -4.4 and at 500 it was -3.0. RTN's lower bound was -4 at 100, -4.0 at 250
+  and -1.0 at 500. The design's test is the one at 500 pairs; the earlier ones are looks along the
+  way, not separate tests. The low-rank arms needed no more episodes: futile at 100.
 
 **How every arm gets the same noise (working detail: delete when the slides are final).**
 
