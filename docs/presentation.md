@@ -146,6 +146,12 @@ x 20 initial states, 100 episodes, every arm). Quantization against dense: `all_
 GPTQ: the difference from dense is within about 3 points in each.
 
 ### 10. Open loop: error at each layer's output (1.5 min)
+- Say first, to define the two kinds of test: "Open loop: how wrong is each layer's output on
+  recorded inputs. Closed loop: does the robot still finish the task when it acts on its own
+  outputs."
+- Why both: open loop is cheap (no simulator; all five byte points) but cannot see errors compound,
+  because nothing the model does changes its next input. Closed loop is the real test and is
+  expensive (GPU hours), so it ran at the 4-bit point only.
 - Relative output error at the 4-bit point, mean of 32 layers, gate+up / down:
   GPTQ 0.033 / 0.051, RTN 0.092 / 0.085, whitened SVD 0.166 / 0.397, SVD 0.627 / 0.633.
 - Figure: error against bytes for the four methods, all five byte points.
@@ -276,6 +282,53 @@ E = 480, intermediate size F = 1280. Each layer's MLP has three matrices, all st
    unit. Gate and up read the same input, which is why low rank factors them as one stacked matrix.
 5. What this costs: the result covers 61% of the expert. An ablation that also quantizes attention
    (arm A4, approved Dec 14) was not run and is left for the report.
+
+**Code architecture: which file calls which (working detail: delete when the slides are final).**
+
+Verified by reading `scripts/run_eval.py` and the imports of every file in `src/aec/` on Dec 16.
+
+```
+scripts/run_eval.py                 one HPC job = one arm; the only file that touches
+ |                                  the GPU, LeRobot (the policy) and LIBERO (the simulator)
+ |
+ +-- compress/apply.py              compress_expert(policy, arm, moments)
+ |    +-- compress/storage.py         matched_rank, expected bytes
+ |    +-- compress/rtn.py             quantize_rtn
+ |    +-- compress/gptq.py            quantize_gptq   (uses rtn.py's grid and packing)
+ |    +-- compress/svd.py             factorize
+ |    +-- compress/whiten.py          whitened_svd    (returns svd.py's factors)
+ |
+ +-- eval/harness.py                select_tasks, pending, rollout, append_record, summarize
+ |    +-- eval/noise.py               decision_noise(seed, episode, step)
+ |
+ +-- manifest.py                    checks the loaded model against the checkpoint header
+
+Before the jobs:  scripts/capture_activations.py --> moments.pt (input to gptq and wsvd arms)
+After the jobs:   analysis/paired_summary.py --> eval/paired.py --> summary JSON --> figures
+```
+
+What `run_eval.py` does, in order:
+
+1. Ask `harness.pending` which (task, initial state) pairs have no line yet in the arm's file. If
+   none, print the summary and stop. This is what makes a job resumable.
+2. Check the pins (LeRobot commit, checkpoint and backbone revisions), load the policy, and check
+   it against the header manifest and that one action is executed per decision.
+3. Build the arm: `compress_expert` once. This is the only use of the five compression files. The
+   96 matrices are compressed, byte-checked and written back as dense weights.
+4. For each task: build its LIBERO environment. For each pending initial state: reset to that
+   state, then call `harness.rollout`, passing two functions defined here:
+   `decide(observation, noise)`, which calls the policy, and `step(action)`, which calls the
+   simulator. Append one line with the outcome.
+5. Write the arm's summary.
+
+Why it is split this way:
+
+- The compression files know nothing about robots: matrices in, matrices out. Tested on a laptop.
+- The harness and the noise know nothing about the model: they take two functions. Tested with
+  fakes.
+- Only `run_eval.py` needs the GPU and the simulator, so it is the only part that had to run on HPC.
+- After step 3 the compression code is never called again. Every arm runs the same steps 4 and 5,
+  which is what makes the comparison fair.
 
 **How every arm gets the same noise (working detail: delete when the slides are final).**
 
