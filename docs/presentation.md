@@ -312,6 +312,12 @@ Slide text:
   - The 280-step limit is the one LeRobot's LIBERO integration sets for this suite (ledger D15,
     Verified from code Nov 10); `scripts/run_eval.py` reads it from the environment.
 - **Calibration** (needed by GPTQ and whitened SVD only):
+  - A **frame** is one recorded moment of a human demonstration: the camera images, the robot
+    state and the task instruction at one timestep. It is what the model would see at one decision.
+    In the repository a frame is only a pointer, three integers (task, episode, timestep), for
+    example (21, 915, 52); the images are loaded from the `lerobot/libero` dataset when needed.
+  - The recorded action in the dataset is not used. The model runs one decision on the frame (10
+    denoising steps, from fixed noise), and only the inputs to its MLPs are recorded.
   1. Take 256 frames of recorded demonstrations from the 30 tasks of the other three suites (Object, Goal, Long), 8 or 9
      frames per task, drawn by a fixed seed. No frame comes from an evaluated task.
   2. Run the dense model on each frame and record the input of every expert MLP.
