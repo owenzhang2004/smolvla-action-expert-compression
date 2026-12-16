@@ -184,3 +184,77 @@ GPTQ: the difference from dense is within about 3 points in each.
 - For this action expert at this byte budget: spend bytes on bits, not rank.
 - Layer error ranks the families correctly and is cheap; it does not replace closed-loop episodes.
 - Report: the attention ablation; a smaller budget (3 bits), where the two families may cross.
+
+---
+
+## Reference: model facts and byte math (for slides 5 and 7 and for questions)
+
+Verified: tensor names, shapes and types from the checkpoint's safetensors header
+(`analysis/outputs/manifest_header.json`, 96 MLP tensors in 32 layers); every byte count from
+`python -m aec.compress.storage`, rerun Dec 16.
+
+**The action expert's MLPs.** `model.vlm_with_expert.lm_expert.layers`, 32 layers. Hidden size
+E = 480, intermediate size F = 1280. Each layer's MLP has three matrices, all stored as BF16
+(16-bit floats, 2 bytes per number):
+
+| Tensor (layer 0 shown) | Shape [out, in] | Type | Weights |
+| --- | --- | --- | --- |
+| `...layers.0.mlp.gate_proj.weight` | [1280, 480] | BF16 | 614,400 |
+| `...layers.0.mlp.up_proj.weight` | [1280, 480] | BF16 | 614,400 |
+| `...layers.0.mlp.down_proj.weight` | [480, 1280] | BF16 | 614,400 |
+
+- One block: 3 x 480 x 1280 = 1,843,200 weights; dense bytes = 1,843,200 x 2 = 3,686,400 B.
+- The block computes down( act(gate x) * (up x) ): gate and up read the same 480-wide input, down
+  reads the 1280-wide product.
+
+**Quantization at 4 bits.** Each row of a matrix is cut into groups of consecutive input columns.
+A group stores one BF16 scale s; each weight stores a signed b-bit code q and is read back as s q:
+
+    s = 2 max|w| / (2^b - 1),    q = clamp(round(w / s), -2^(b-1), 2^(b-1) - 1)
+
+At b = 4 that is 16 levels, codes -8 to 7 (`src/aec/compress/rtn.py`). GPTQ uses the same grid and
+the same bytes; it only chooses the codes differently.
+
+    bytes = weights x b / 8  +  scales x 2
+
+| | Group size | Scales | Bytes |
+| --- | --- | --- | --- |
+| Codes, all three matrices | | | 1,843,200 x 4 / 8 = 921,600 |
+| gate and up scales (input 480) | 120 | 2 x 1280 rows x (480 / 120 = 4) = 10,240 | 20,480 |
+| down scales (input 1280) | 128 | 480 rows x (1280 / 128 = 10) = 4,800 | 9,600 |
+| **Block at 4 bits** | | 15,040 | **951,680** |
+
+- Why 120 and 128: the group must divide the input width. 128 is the usual size and divides 1280;
+  it does not divide 480, so gate and up use 120, the nearest size that does.
+- Scales cost 30,080 B, about 3% of the block, so the real cost is 4.13 bits per weight
+  (951,680 x 8 / 1,843,200), not 4.
+
+**Low rank at the same bytes.** A rank-r copy of an m x n matrix is A B with A (m x r) and
+B (r x n). It stores r (m + n) numbers, at 2 bytes each in BF16, in place of m n:
+
+    bytes = 2 r (m + n)
+
+Gate and up share their input, so they are factored together as one 2560 x 480 matrix; down is
+factored on its own, at the same rank (`compress_block` in `src/aec/compress/apply.py`):
+
+| Factored matrix | m x n | Bytes per rank: 2 (m + n) |
+| --- | --- | --- |
+| gate and up stacked | 2560 x 480 | 2 x 3,040 = 6,080 |
+| down | 480 x 1280 | 2 x 1,760 = 3,520 |
+| **Block** | | **9,600** |
+
+- Matched rank = largest r with 9,600 r <= 951,680: r = floor(99.13) = 99, storing 950,400 B
+  (1,280 B under the quantized block).
+- Rank 99 of a possible 480 is 21% of full rank. Low-rank factors pay 16 bits per stored number,
+  quantization pays 4, which is why the matched rank is so low.
+- Both are 25.8% of the dense block (a 3.9x reduction).
+
+All five byte points (the closed-loop runs used the 4-bit row only):
+
+| Bits | Quantized bytes | Matched rank | Low-rank bytes |
+| --- | --- | --- | --- |
+| 2 | 490,880 | 51 | 489,600 |
+| 3 | 721,280 | 75 | 720,000 |
+| 4 | 951,680 | 99 | 950,400 |
+| 6 | 1,412,480 | 147 | 1,411,200 |
+| 8 | 1,873,280 | 195 | 1,872,000 |
