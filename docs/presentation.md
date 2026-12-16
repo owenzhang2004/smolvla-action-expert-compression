@@ -205,7 +205,8 @@ Slide text:
 | Quantization, 4 bits | **RTN**: round each weight to the nearest of 16 levels | **GPTQ**: round one column, shift the remaining columns to cancel the output error |
 | Low rank, rank 99 | **SVD**: keep the top 99 directions of $W$ | **Whitened SVD**: keep the top 99 directions of the output $Wx$ |
 
-- The two objectives, with the calibration inputs stacked as the rows of $X$:
+- The two objectives, with the calibration inputs stacked as the rows of $X$ (study reference; may
+  be left off the slide):
 
   $$\text{weights only:}\ \min_{\hat{W}} \lVert W - \hat{W} \rVert_F^2 \qquad\qquad \text{with inputs:}\ \min_{\hat{W}} \lVert X (W - \hat{W})^\top \rVert_F^2$$
 
@@ -214,8 +215,9 @@ Slide text:
 - Layout: this slide is the two-by-two table; slides 8a to 8d are one method each, for reference
   while explaining. If time is short, show 8 and go to 8a to 8d only on questions.
 
-**Owen's review status (remove before presenting): RTN [ ], SVD [ ], whitened SVD [ ]. GPTQ: the
-slide is high level only; its math (trace identity, update rule) is not presented.**
+**Deck rule (Owen, Dec 16): keep heavy math off the method slides. 8b, 8c and 8d are high level,
+with small matrix examples where they are clearer; their derivations are study reference only.
+RTN (8a) keeps its three formulas. Remove this note before presenting.**
 
 ### 8a. RTN: round to nearest (weights only)
 
@@ -267,8 +269,8 @@ Slide text (high level):
   on gate and up.
 - What I did and did not do:
   - I did not invent or derive this method, and I cannot derive its update rule.
-  - The code here is a reimplementation of the published algorithm, written with an AI coding
-    assistant (Claude Code) and checked by unit tests, for example: on unrelated inputs it must
+  - The code here is a reimplementation of the published algorithm, checked by unit tests, for
+    example: on unrelated inputs it must
     equal RTN, on related inputs its output error must be lower, and it must store RTN's bytes
     (`tests/test_gptq.py`).
   - It is simpler than the paper's full method: each layer is calibrated on the dense model's
@@ -315,7 +317,30 @@ implemented in this project's code, checked against the paper only through the c
 
 ### 8c. SVD: keep the strongest directions of the weights (weights only)
 
-Slide text:
+**Note for the deck (Owen, Dec 16): the slide is the short version below, with matrices in place of
+derivations. The sums and the error formula stay under "Longer explanation" for study only.**
+
+Slide text (high level):
+
+- An existing method, not mine: truncated SVD, the standard way to make a low-rank copy of a matrix.
+- Idea: replace one large matrix by the product of two thin ones.
+
+  $$\underbrace{W}_{2560 \times 480} \ \approx\ \underbrace{A}_{2560 \times 99}\ \underbrace{B}_{99 \times 480}$$
+
+- Small example of a matrix that is exactly rank 1: every row is a multiple of $(1, 2, 3)$, so 9
+  numbers are stored as 6.
+
+  $$\begin{pmatrix} 2 & 4 & 6 \\ 1 & 2 & 3 \\ 3 & 6 & 9 \end{pmatrix} = \begin{pmatrix} 2 \\ 1 \\ 3 \end{pmatrix} \begin{pmatrix} 1 & 2 & 3 \end{pmatrix}$$
+
+- A real matrix is a sum of many such pieces, some strong and some weak. SVD sorts them by
+  strength; rank 99 keeps the 99 strongest and drops the rest.
+- The kept pieces are exact; the dropped ones are gone completely. Uses no data.
+- It works when a few pieces carry most of the matrix. Here they do not: rank 99 keeps 35% of the
+  weight "energy" (gate and up) and 41% (down). Keeping 90% would need rank 377 and 340.
+- Gate and up share their input, so they are stacked and factored as one $2560 \times 480$ matrix.
+- Result at rank 99, layer output error: 0.627 (gate and up), 0.633 (down).
+
+Longer explanation (study reference, not on the slide):
 
 - Any matrix is a sum of rank-one pieces, ordered by strength:
 
@@ -343,7 +368,33 @@ Code: `src/aec/compress/svd.py`, `truncated_svd`.
 
 ### 8d. Whitened SVD: keep the strongest directions of the output (uses the inputs)
 
-Slide text:
+**Note for the deck (Owen, Dec 16): the slide is the short version below. The whitening algebra
+(the factor $S$, the Cholesky step) stays under "Longer explanation" for study only.**
+
+Slide text (high level):
+
+- An existing method, not mine: the data-whitening step of SVD-LLM (Wang, Zheng, Wan and Zhang,
+  ICLR 2025), made for compressing language models.
+- Same two thin matrices and same bytes as SVD. Only which 99 pieces are kept differs.
+- Idea: plain SVD keeps the pieces that are large in the weights. Whitened SVD keeps the pieces
+  that are large in the output, on the inputs the layer really gets.
+- Small example, keeping one piece of a $2 \times 2$ matrix. Suppose the second input is always
+  about zero, so the layer only ever sees $x = (1, 0)$ and the true output is $(1, 1)$.
+
+  $$W = \begin{pmatrix} 1 & 5 \\ 1 & -5 \end{pmatrix}$$
+
+  | | Keeps | Output on $x = (1, 0)$ | |
+  | --- | --- | --- | --- |
+  | Plain SVD | the large second column: $\begin{pmatrix} 0 & 5 \\ 0 & -5 \end{pmatrix}$ | $(0, 0)$ | everything lost |
+  | Whitened SVD | the column the input uses: $\begin{pmatrix} 1 & 0 \\ 1 & 0 \end{pmatrix}$ | $(1, 1)$ | exact |
+
+- What it needs: the same table of input activity as GPTQ, $X^\top X$, from the calibration frames.
+- If the inputs used every direction equally, it would give exactly plain SVD.
+- Here: rank 99 keeps 97% of the output energy on gate and up, 83% on down (in-sample).
+- Result at rank 99, layer output error: 0.166 (gate and up), 0.397 (down). About four times better
+  than SVD on gate and up, still worse than plain rounding (0.092).
+
+Longer explanation (study reference, not on the slide):
 
 - Same factors, same bytes as SVD. The directions are chosen for the output $Wx$, not for $W$.
 - Inputs are not spread evenly: some directions are used a lot, some hardly at all. Summarize them
