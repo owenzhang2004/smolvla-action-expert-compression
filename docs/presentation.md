@@ -457,6 +457,18 @@ Slide text:
 
      $$256 \text{ frames} = 256 \times 500 = 128{,}000 \text{ input vectors per layer}$$
 
+     - Why every layer gets 500 per frame: the 32 layers are stacked, and every token passes through
+       all of them at every denoising step. The 500 are not shared out among the layers: each layer
+       records its own 500, and they differ between layers, because the layers before it have
+       changed the token's vector.
+     - What one layer records, as a table $X$: one row per (frame, denoising step, token), one
+       column per entry of the vector.
+
+       | Input of | Shape of $X$ |
+       | --- | --- |
+       | gate and up (they read the same vector, so they share one $X$) | $128{,}000 \times 480$ |
+       | down | $128{,}000 \times 1280$ |
+
   3. Keep only $X^\top X$ per layer (slide 8b). The same file is used by both methods and by every run.
 - **Fair comparison**:
   - Every arm gets the same starting scenes and the same flow noise at every decision, so arms are
