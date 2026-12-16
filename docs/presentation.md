@@ -561,6 +561,29 @@ Worked example and the full procedure: reference section at the end.
 - Why both: open loop is cheap (no simulator; all five byte points) but cannot see errors compound,
   because nothing the model does changes its next input. Closed loop is the real test and is
   expensive (GPU hours), so it ran at the 4-bit point only.
+- How it is measured: for each layer, the relative output error on the recorded inputs $X$.
+
+  $$\text{error} = \frac{\lVert (W - \hat{W})\,X \rVert}{\lVert W\,X \rVert} = \frac{\text{how far the compressed layer's output is from the original's}}{\text{size of the original output}}$$
+
+  - Reading it: 0 is an identical output; 0.092 is an output off by about 9% of its size; 1 is an
+    error as large as the output itself.
+  - Steps: (1) take the 128,000 recorded inputs per layer from calibration; (2) compress the
+    layer's weights with one method at one byte point and rebuild $\hat{W}$; (3) score with the
+    formula; (4) repeat for all 32 layers and report the mean, separately for gate and up (which
+    share an input) and for down.
+  - No robot, no simulator, and each layer is scored on its own with the original model's inputs.
+    So it cannot show how the errors of 32 layers combine, how they build up over 10 denoising
+    steps, or whether the task still gets done.
+  - Three versions, by which frames are scored:
+
+    | Version | Scored on | Purpose |
+    | --- | --- | --- |
+    | Headline | the frames GPTQ and whitened SVD were fitted on | in-sample, slightly optimistic |
+    | Held-out | 256 other frames from the same 30 tasks | shows the optimism is small |
+    | Mismatch | held-out frames from LIBERO-Spatial | shows the cost of calibrating out-of-suite |
+
+  (Script: `analysis/expert_output_error.py`; output: `analysis/outputs/expert_output_error.txt`.
+  Both norms are computed from $X^\top X$ alone.)
 - Relative output error at the 4-bit point, mean of 32 layers, gate+up / down:
   GPTQ 0.033 / 0.051, RTN 0.092 / 0.085, whitened SVD 0.166 / 0.397, SVD 0.627 / 0.633.
 - Figure: error against bytes for the four methods, all five byte points.
