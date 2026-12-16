@@ -275,7 +275,11 @@ Slide text:
   on gate and up.
 
 Code: `src/aec/compress/gptq.py`, `quantize_gptq`. $U$ is the upper Cholesky factor of $H^{-1}$,
-and $w_j$ is column $j$ of the weights (Frantar et al., 2022).
+and $w_j$ is column $j$ of the weights.
+
+Source: GPTQ (Frantar, Ashkboos, Hoefler and Alistarh, ICLR 2023, arXiv 2210.17323). (Verified:
+title, authors, venue and abstract opened on arxiv.org on Dec 16; the update rule above is as
+implemented in this project's code, checked against the paper only through the code's docstring.)
 
 ### 8c. SVD: keep the strongest directions of the weights (weights only)
 
@@ -331,8 +335,15 @@ Slide text:
 - Result at rank 99, layer output error: 0.166 (gate and up), 0.397 (down). Four times better
   than SVD on gate and up, still worse than plain rounding (0.092).
 
-Code: `src/aec/compress/whiten.py`, `whitened_svd` (SVD-LLM style). A ridge of one millionth of the
-mean diagonal keeps $S$ invertible.
+Source: the "truncation-aware data whitening" of SVD-LLM (Wang, Zheng, Wan and Zhang, ICLR 2025,
+arXiv 2403.07378), a method for compressing large language models. Only that whitening step is
+used here; SVD-LLM's second step, updating the weights after truncation, is not. The optimality of
+truncating $WS$ is the Eckart-Young theorem. (Verified: title, authors, venue and abstract opened on
+arxiv.org on Dec 16; the paper's body was not read, so that its factorization is Cholesky is from
+the ledger, row C19.)
+
+Code: `src/aec/compress/whiten.py`, `whitened_svd`. A ridge of one millionth of the mean diagonal
+keeps $S$ invertible.
 
 ### 9. Calibration, the benchmark, and the fair comparison (2 min)
 
