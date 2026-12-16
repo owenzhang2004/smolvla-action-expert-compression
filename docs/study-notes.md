@@ -107,6 +107,11 @@ behavior (Q4), the execution horizon, other byte points in closed loop, attentio
   more for whitened SVD (0.215 against 0.152). So it does not explain why GPTQ shows no gain over
   RTN in closed loop, and whitened SVD's closed-loop number may be somewhat pessimistic
   (Hypothesis; an in-suite calibrated arm was not run).
+- **How do you know the arms saw the same noise? Why not the standard evaluation script?** The
+  noise for each decision is a function of (seed, episode, step) only, computed by my harness and
+  passed to the policy; a unit test checks it (`tests/test_noise.py`). LeRobot's script draws from
+  one running generator, so two arms stop matching as soon as their episodes end at different
+  steps. Details: reference section of `docs/presentation.md`.
 - **Why only the MLPs?** They are the largest group and the comparison needs one byte budget. Prior
   work suggests attention in action heads is fragile under quantization (Secondary report), so
   including it could have made every arm fail for a reason unrelated to the question. One ablation

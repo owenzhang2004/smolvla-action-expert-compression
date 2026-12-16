@@ -277,6 +277,38 @@ E = 480, intermediate size F = 1280. Each layer's MLP has three matrices, all st
 5. What this costs: the result covers 61% of the expert. An ablation that also quantizes attention
    (arm A4, approved Dec 14) was not run and is left for the report.
 
+**How every arm gets the same noise (working detail: delete when the slides are final).**
+
+Verified by reading `src/aec/eval/noise.py`, `src/aec/eval/harness.py` and `scripts/run_eval.py` on
+Dec 16; the LeRobot behaviour is ledger D15 (Verified from code, Nov 10, not reopened today).
+
+- Intuition. Flow matching starts every decision from random noise, so the same model on the same
+  observation can produce a different action. If two arms drew different noise, a difference in
+  success could be luck. So the noise is made part of the test, like the initial state: every arm
+  gets the same noise at the same decision, and only the weights differ.
+- How. The noise for a decision is a function of three numbers and nothing else:
+  (seed, episode, step). `decision_seed` hashes them into a generator seed; `decision_noise` draws
+  a standard-normal tensor from that seed; the harness passes it in through
+  `policy.select_action(batch, noise=...)`.
+  - episode = task x 1000 + initial state, so every (task, initial state) has its own number.
+  - step = the environment step of that decision.
+  - shape = (1, 50, 32): one environment, the 50-action chunk, 32 action dimensions.
+- Why a key and not one running random generator. A running generator hands out noise in order.
+  Once two arms' episodes end at different steps, the next episode starts at a different place in
+  the stream and the arms no longer match. A job restarted after a crash would not match either.
+  With a key, decision (seed, episode, step) gets the same noise in any job, in any order.
+- Nothing is shared between jobs. Each job computes the noise on its own; they agree because the
+  function is deterministic. It is drawn on the CPU, so it does not depend on the GPU.
+- Why not LeRobot's own evaluation script. It seeds once and draws noise from the global generator
+  with no noise argument, so arms stop matching once episode lengths differ. That is the reason the
+  project has its own harness.
+- What it does not give. Same noise and same initial state are not bit-identical episodes: two runs
+  of the dense model disagreed on 6 of 100 (slide 12). The remaining difference comes from the
+  simulator and GPU arithmetic (Hypothesis: the source was not isolated).
+- If asked "how do you know the arms saw the same noise?": the noise is a pure function of
+  (seed, episode, step), every job ran the same code at the same commit, and a unit test checks the
+  function returns the same tensor for the same key.
+
 **Moments and the trace formula (backup only).**
 
 > Note for Owen and for the deck build: Owen cannot explain this derivation yet. Keep it off the
