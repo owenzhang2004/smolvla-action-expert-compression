@@ -80,6 +80,8 @@ is a backup for questions and is not on a slide.
 | Low rank, rank 99 | SVD: top 99 directions of W | Whitened SVD: top 99 directions of the output |
 - The layer computes W x. The damage is (W - W_hat) x, so an error in a direction the inputs never
   use costs nothing. Both input-aware methods need only X^T X of the inputs.
+- The derivation behind this (moments, the trace formula) is in the reference section at the end.
+  It is backup only: not on a slide and not in the spoken script.
 
 ### 9. Calibration and the fair comparison (2 min)
 - Calibration: 256 frames from 30 LIBERO tasks outside the evaluation suite; 128,000 input vectors
@@ -88,6 +90,49 @@ is a backup for questions and is not on a slide.
   same initial states and the same flow noise at every decision, so arms are compared episode by
   episode.
 - Every arm runs the same inference code on reconstructed weights; only the weights differ.
+
+### 9b. The pipeline in one picture (30 s; can be shown while saying slide 9)
+
+```
+ONCE (one HPC job)
+  256 frames from 30 tasks outside the evaluated suite
+        |  scripts/capture_activations.py: record the input of every expert MLP
+        v
+  moments.pt: X^T X per layer (used by GPTQ and whitened SVD only)
+
+PER ARM (one HPC job each: scripts/run_eval.py --arm <name>)
+  pinned checkpoint (dense) --> load the policy
+        |
+        v  src/aec/compress/apply.py: compress_expert(policy, arm, moments)
+  +---------------------------------------------------------------------+
+  | for each of the 32 MLP blocks (gate, up, down):                     |
+  |   r0       baseline: weights left as they are                       |
+  |   rtn4     4 bits, weights only          \  951,680 B per block     |
+  |   gptq4    4 bits, uses X^T X            /                          |
+  |   svd-w4   rank 99, weights only         \  950,400 B per block     |
+  |   wsvd-w4  rank 99, uses X^T X           /                          |
+  |   check: stored bytes equal the byte formula, or the run stops      |
+  |   rebuild a dense matrix and write it back into the model           |
+  +---------------------------------------------------------------------+
+        |  every arm now runs the same inference code; only the weights differ
+        v
+  for each (task, initial state):                      src/aec/eval/harness.py
+     reset the simulator to that initial state
+     repeat, up to 280 steps:
+        cameras + instruction --> policy, with noise fixed by (seed, episode, step)
+        action --> simulator --> new camera images     (this feedback is "closed loop")
+     success = task completed before the step limit
+     one line per episode appended to the arm's file
+
+AFTER ALL JOBS (laptop)
+  analysis/paired_summary.py: match episodes across arms by (task, initial state),
+  arm minus r0, bootstrap bounds --> results/stage1_libero_spatial.json --> figures
+```
+
+- Five arms: r0 is the dense baseline, the other four are the methods of slide 8. Every result is
+  an arm minus r0 on the same episodes.
+- The compressed form is built, its bytes are checked, and it is expanded back to a dense matrix
+  before the model runs. So the saving shown is stored bytes, not speed.
 
 ## Evaluation (5.5 min)
 
@@ -231,6 +276,39 @@ E = 480, intermediate size F = 1280. Each layer's MLP has three matrices, all st
    unit. Gate and up read the same input, which is why low rank factors them as one stacked matrix.
 5. What this costs: the result covers 61% of the expert. An ablation that also quantizes attention
    (arm A4, approved Dec 14) was not run and is left for the report.
+
+**Moments and the trace formula (backup only).**
+
+> Note for Owen and for the deck build: Owen cannot explain this derivation yet. Keep it off the
+> main slides and out of the speaker notes; at most one backup slide after the conclusion. If asked,
+> the safe answer is the plain sentence on slide 8: an error in a direction the inputs never use
+> costs nothing, and X^T X records which directions the inputs use.
+
+Verified by reading `scripts/capture_activations.py`, `src/aec/compress/gptq.py` and
+`src/aec/compress/whiten.py` on Dec 16.
+
+- What is captured. For one layer, stack every input vector the MLP saw on the calibration data as
+  the rows of X: 128,000 rows (256 frames x 10 denoising steps x 50 action tokens), 480 wide for
+  gate and up, 1280 wide for down. The layer's moments are X^T X: one 480 x 480 matrix (gate and up
+  share their input) and one 1280 x 1280 matrix (down), per layer. Entry (i, j) is large when input
+  dimensions i and j are active together. The file stores the sum X^T X and the row count.
+- Why that is enough. With W_hat the compressed weights and D = W - W_hat, the squared output
+  error summed over all calibration inputs is
+
+      ||X D^T||^2 = trace(D (X^T X) D^T)
+
+  so the inputs enter only through X^T X. The 128,000 vectors are never kept.
+- RTN and plain SVD minimize the weight error ||D|| and treat every input direction as equally
+  important. They need no data.
+- GPTQ minimizes the trace above on the same grid and the same bytes as RTN. It rounds one input
+  column at a time and, after each, shifts the columns not yet rounded to cancel the output error
+  just made; the size of each shift comes from the inverse of X^T X (through a Cholesky factor).
+- Whitened SVD writes X^T X / n = S S^T (Cholesky), takes the top 99 directions of W S (the output,
+  not the weights), then folds the inverse of S back into the second factor. Same bytes as plain
+  SVD. If the inputs were equally spread in every direction, S would be a multiple of the identity
+  and this would be plain SVD.
+- Both add a small constant to the diagonal of X^T X so the factorization exists (1% of the mean
+  diagonal in GPTQ, one millionth in whitened SVD).
 
 **Quantization at 4 bits.** Each row of a matrix is cut into groups of consecutive input columns.
 A group stores one BF16 scale s; each weight stores a signed b-bit code q and is read back as s q:
