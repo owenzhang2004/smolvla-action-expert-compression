@@ -63,7 +63,24 @@ is a backup for questions and is not on a slide.
 - A vision-language backbone reads the cameras and the instruction; a 97M-parameter action expert
   turns random noise into a chunk of 50 actions in 10 denoising steps.
 - This checkpoint executes one action per decision, so the expert runs 10 times per robot step.
-- Diagram: backbone, then expert (32 layers), then action; a loop arrow from action back to cameras.
+- Diagram: Figure 1 of the SmolVLA paper (Shukor et al., 2025, arXiv 2506.01844), shown with that
+  citation on the slide. Verified: opened on arxiv.org on Dec 16.
+
+  ![SmolVLA architecture, Figure 1 of arXiv 2506.01844](https://arxiv.org/html/2506.01844v1/SmolVLA.png)
+
+  - The image is linked, not committed: the paper is under arXiv's non-exclusive licence, so the
+    authors keep the copyright. Showing it in a class talk with the citation is normal practice.
+  - Its caption, in short: a compact pretrained vision-language model embeds the instruction, the
+    camera images and the robot state; those tokens feed an action expert of alternating
+    cross-attention and self-attention blocks, trained with flow matching to output a chunk of
+    actions.
+  - Three things the figure does not show for this checkpoint, to say aloud:
+    1. The scissors (dropping the last backbone layers) do not apply here: this checkpoint keeps
+       all 32 backbone layers, and the expert has 32 layers too (ledger A17).
+    2. Every expert block also has an MLP after its attention. The figure draws only the attention;
+       the MLPs are what this project compresses (slide 5).
+    3. The dashed arrow on the right is the denoising loop: noisy actions go in, and after 10
+       passes the chunk of actions comes out.
 
 ### 5. What is compressed (1 min)
 - Each expert layer has an MLP with three matrices: gate and up (1280 x 480), down (480 x 1280).
