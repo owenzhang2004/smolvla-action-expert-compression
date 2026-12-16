@@ -35,8 +35,10 @@ Decisions live in `course-design.md` (history in `research-record.md` §5); rule
   the file is and how to regenerate it. Do not start before Owen says so.
   - Updates, Dec 16 (Owen): the talk is about 15 minutes plus 5 of questions, due 5:30pm Dec 16;
     results are final, so nothing is marked interim; slide 9b (pipeline flow chart) is in the plan;
-    the moments and trace-formula derivation in the reference section of `docs/presentation.md` is
-    backup only (Owen cannot explain it yet): no main slide, not in speaker notes.
+    there is no script: all content, including the math intuition, is on the slides ("Slide text"
+    in `docs/presentation.md`), with one slide per compression method (8a to 8d) and the pipeline
+    diagram `results/figures/pipeline.png` on 9b. Owen is reviewing slides 5 to 9b first and has
+    not yet reviewed the trace identity on 8b; the evaluation slides (10 to 13) are revised after.
 - **Jobs, Dec 14 to 15 (all completed, all at `fa6b2ad`):** first 100 episodes: r0 78294, rtn4
   78335, gptq4 78389, svd-w4 78296, wsvd-w4 78298; r0 repeat 78412; extensions to 50 initial
   states: r0 78561, rtn4 78562, gptq4 78563; stage 2 (tasks 0, 3, 5, 7, 9): r0 78642, rtn4 78643,

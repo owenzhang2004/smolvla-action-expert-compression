@@ -116,6 +116,7 @@ analysis/                 scripts that produce committed numbers, outputs in ana
   paired_summary.py       per-arm success, paired difference against r0, r0 repeat flips
   plot_stage1.py          the two closed-loop figures, from the committed summary
   plot_open_loop.py       layer output error against bytes, four methods
+  plot_pipeline.py        the pipeline diagram for the slides
 results/LOG.md            append-only run log
 ```
 

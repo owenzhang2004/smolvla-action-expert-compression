@@ -25,6 +25,11 @@ Figures in `results/figures/`, one pair per episode set; they are shown inline o
 (open the Markdown preview). The 250-episode pair (`success_stage1_50.png`, `paired_stage1_50.png`)
 is a backup for questions and is not on a slide.
 
+**No script (Owen, Dec 16).** Everything needed is on the slides, including the math intuition, so
+slides are denser than usual. Text under "Slide text" goes on the slide as written. Lines marked
+"say this" or "say carefully" in the evaluation slides are also slide text; those slides are still
+to be revised after Owen's review.
+
 ---
 
 ## Introduction (3 min)
@@ -36,9 +41,9 @@ is a backup for questions and is not on a slide.
 - Robot policies run on the robot: memory is limited and every decision is a full model call.
 - Vision-language-action models are compressed like language models, but they are judged
   differently: by whether the task gets done, with the model acting on its own outputs.
-- Why the action expert (say this): "the action expert runs 10 times for every robot step, so it
-  is the part where smaller weights should matter most; this project measures what compressing it
-  costs in task success, and leaves speed for later." Evidence in the reference section.
+- Why the action expert: it runs 10 times for every robot step, so it is the part where smaller
+  weights should matter most. This project measures what compressing it costs in task success, and
+  leaves speed for later.
 - Evidence that the action expert is where the time goes, on a similar model (pi0.5, not SmolVLA):
   - it is 8.8% of the compute but 57.2% of the latency (ledger B1, Verified Oct 28);
   - its 10 denoising steps take about 241 of 274 ms end to end (ledger B2, Verified Nov 5).
@@ -74,7 +79,7 @@ is a backup for questions and is not on a slide.
     camera images and the robot state; those tokens feed an action expert of alternating
     cross-attention and self-attention blocks, trained with flow matching to output a chunk of
     actions.
-  - Three things the figure does not show for this checkpoint, to say aloud:
+  - Three things the figure does not show for this checkpoint (on the slide, beside the figure):
     1. The scissors (dropping the last backbone layers) do not apply here: this checkpoint keeps
        all 32 backbone layers, and the expert has 32 layers too (ledger A17).
     2. Every expert block also has an MLP after its attention. The figure draws only the attention;
@@ -82,12 +87,41 @@ is a backup for questions and is not on a slide.
     3. The dashed arrow on the right is the denoising loop: noisy actions go in, and after 10
        passes the chunk of actions comes out.
 
-### 5. What is compressed (1 min)
-- Each expert layer has an MLP with three matrices: gate and up (1280 x 480), down (480 x 1280).
-- The 96 MLP matrices hold 61% of the expert's parameters. Attention and the backbone are untouched.
-- Why the MLPs and not attention (one sentence aloud): "the MLPs are the largest group, all 32 have
-  the same shapes so one byte budget fits every layer, and leaving attention alone keeps a second
-  source of damage out of the comparison." Details in the reference section at the end.
+### 5. What is compressed, and why the MLPs (1 min)
+
+Slide text:
+
+- The action expert: `model.vlm_with_expert.lm_expert.layers`, 32 layers, hidden size E = 480,
+  intermediate size F = 1280. Each layer is attention followed by an MLP.
+- Each MLP has three matrices, stored as 16-bit floats (BF16, 2 bytes per number):
+
+  | Matrix | Shape [out, in] | Weights |
+  | --- | --- | --- |
+  | gate | [1280, 480] | 614,400 |
+  | up | [1280, 480] | 614,400 |
+  | down | [480, 1280] | 614,400 |
+
+  The block computes down( act(gate x) * (up x) ): gate and up read the same 480-wide input; down
+  reads the 1280-wide product. One block = 1,843,200 weights = 3,686,400 B.
+- Only these 96 matrices are compressed. Attention and the backbone are untouched.
+
+  | Group in the expert | Parameters | Share | Shapes |
+  | --- | --- | --- | --- |
+  | MLP (gate, up, down) | 58,982,400 | 61% | the same three in all 32 layers |
+  | Attention (q, k, v, o) | 37,683,200 | 39% | k and v differ: [320, 480] in the 16 self-attention layers, [320, 320] in the 16 cross-attention layers |
+
+- Why the MLPs and not attention:
+  1. Size: most of the expert's bytes are in the MLPs.
+  2. One budget for every layer: identical shapes, so one byte calculation and one matched rank
+     apply to all 32 blocks. Attention would need separate budgets for self and cross layers.
+  3. One source of damage: the question is bits against rank. Prior work reports attention in
+     action heads to be fragile under quantization (VLAQuantBench on pi0.5; Secondary report,
+     ledger C20), so compressing it too could make every arm fail for an unrelated reason
+     (Hypothesis: not tested here).
+  4. Cost of this choice: the result covers 61% of the expert. An attention ablation is left for
+     the report.
+
+(Verified: shapes, types and counts from `analysis/outputs/manifest_header.json`.)
 
 ### 6. Two ways to lose information (1 min)
 - Quantization keeps every direction of the matrix, each weight slightly wrong.
@@ -96,36 +130,216 @@ is a backup for questions and is not on a slide.
 
 ## Methodology (6 min)
 
-### 7. Matched bytes (1.5 min)
-- One MLP block is 3,686,400 B in bf16. At 4 bits with its scales: 951,680 B. SVD factors at rank
-  99: 950,400 B. Rank 99 is the largest rank that does not exceed the quantized bytes.
-- Low-rank factors are stored at 16 bits per number, which is why the rank is so low.
+### 7. Matched bytes: the math, and why 4 bits (1.5 min)
 
-### 8. The four methods (2.5 min)
-| | Uses the weights only | Uses the layer's real inputs |
+Slide text (every number from `python -m aec.compress.storage`):
+
+- Dense block: 3 x 480 x 1280 = 1,843,200 weights x 2 B = **3,686,400 B**.
+- Quantized, b bits: each row is cut into groups of input columns; a group stores one 2-byte
+  scale, each weight a b-bit code.
+
+      bytes = weights x b / 8  +  scales x 2
+
+  | At b = 4 | Count | Bytes |
+  | --- | --- | --- |
+  | Codes | 1,843,200 x 4 / 8 | 921,600 |
+  | gate, up scales (groups of 120 over 480 inputs) | 2 x 1280 rows x 4 = 10,240 | 20,480 |
+  | down scales (groups of 128 over 1280 inputs) | 480 rows x 10 = 4,800 | 9,600 |
+  | **Block** | | **951,680** |
+
+  Group sizes: the group must divide the input width. 128 is the usual size and divides 1280; it
+  does not divide 480, so gate and up use 120. With scales the cost is 4.13 bits per weight.
+- Low rank, rank r: an m x n matrix becomes A (m x r) times B (r x n), which stores r (m + n)
+  numbers in place of m n.
+
+      bytes = 2 r (m + n)
+
+  | Factored matrix | m x n | Bytes per rank |
+  | --- | --- | --- |
+  | gate and up stacked (same input) | 2560 x 480 | 2 x 3,040 = 6,080 |
+  | down | 480 x 1280 | 2 x 1,760 = 3,520 |
+  | **Block** | | **9,600** |
+
+- Matching: largest r with 9,600 r <= 951,680 is r = floor(99.13) = **99**, storing **950,400 B**.
+  Both forms are 26% of the dense block (3.9x smaller).
+- Why the rank is so low: a factor entry costs 16 bits, a quantized weight costs 4. The same bytes
+  buy 99 of 480 possible directions (21%).
+- Why 4 bits:
+  1. It is the point prior work reports: 4-bit quantization of action experts on other models
+     (CHASE-VLA, ledger C1), so the quantized baseline is comparable.
+  2. It is where the outcome is not obvious in advance. Layer output error of plain rounding
+     (RTN, gate and up; `analysis/outputs/expert_output_error.txt`): 0.005 at 8 bits, 0.022 at 6,
+     0.092 at 4, 0.206 at 3, 0.675 at 2. At 8 bits nothing is lost; at 2 bits the layer is broken.
+  3. Closed-loop episodes are expensive (about 75 s for a success and 190 s for a failure on an
+     A100), so one byte point could be run closed loop. The design fixed the 4-bit point as the
+     one never to cut. The other four points (2, 3, 6, 8 bits; ranks 51, 75, 147, 195) are
+     measured open loop only.
+
+### 8. Four methods: one idea (1 min)
+
+Slide text:
+
+- A layer computes y = W x. Compression replaces W by W_hat. Write D = W - W_hat.
+- What the network feels is the output error D x on the inputs x it really gets, not the weight
+  error D on its own. An error in a direction the inputs never use costs nothing.
+
+| | Minimizes the weight error ‖D‖ (no data) | Minimizes the output error ‖D x‖ over real inputs (needs calibration data) |
 | --- | --- | --- |
-| Quantization, 4 bits | RTN: round to the nearest of 16 levels | GPTQ: round a column, correct the rest |
-| Low rank, rank 99 | SVD: top 99 directions of W | Whitened SVD: top 99 directions of the output |
-- The layer computes W x. The damage is (W - W_hat) x, so an error in a direction the inputs never
-  use costs nothing. Both input-aware methods need only X^T X of the inputs.
-- The derivation behind this (moments, the trace formula) is in the reference section at the end.
-  It is backup only: not on a slide and not in the spoken script.
+| Quantization, 4 bits | **RTN**: round each weight to the nearest of 16 levels | **GPTQ**: round one column, shift the remaining columns to cancel the output error |
+| Low rank, rank 99 | **SVD**: keep the top 99 directions of W | **Whitened SVD**: keep the top 99 directions of the output W x |
 
-### 9. Calibration and the fair comparison (2 min)
-- Calibration: 256 frames from 30 LIBERO tasks outside the evaluation suite; 128,000 input vectors
-  per layer (256 frames x 10 steps x 50 tokens).
-- An episode (say this): "one attempt at one task from one fixed starting scene: the robot acts
-  until the simulator reports success or 280 steps pass." Reaching 280 steps counts as a failure.
-  - The starting scenes are LIBERO's own fixed initial states for each task, not ones chosen here;
-    the runs used states 0 to 19, then 0 to 49.
+- Same bytes inside each row: GPTQ stores exactly what RTN stores; whitened SVD stores exactly what
+  SVD stores. Only the choice of numbers differs.
+- Layout: this slide is the 2 x 2 table; slides 8a to 8d are one method each, for reference while
+  explaining. If time is short, show 8 and go to 8a to 8d only on questions.
+
+**Owen's review status (remove before presenting): RTN [ ], GPTQ [ ], SVD [ ], whitened SVD [ ],
+the trace identity on slide 8b [ ] NEEDS REVIEW.**
+
+### 8a. RTN: round to nearest (weights only)
+
+Slide text:
+
+- For each group of weights in a row (120 or 128 weights), with b = 4:
+
+      scale     s = 2 max|w| / (2^b - 1) = 2 max|w| / 15
+      code      q = round(w / s), clamped to -8 ... 7      (16 levels, 4 bits)
+      read back w_hat = s q
+
+- Example: the largest weight in the group is 0.30, so s = 0.60 / 15 = 0.04. A weight w = 0.13
+  gives 0.13 / 0.04 = 3.25, so q = 3 and w_hat = 0.12. Error 0.01.
+- Every weight is at most s / 2 away from its original: all weights are kept, each slightly wrong.
+- One large weight in a group makes s large for the whole group. Small groups limit that, and
+  cost scales (3% of the bytes here).
+- Uses no data: every weight is rounded on its own, which minimizes the weight error on this grid.
+- Result at 4 bits, layer output error: 0.092 (gate and up), 0.085 (down).
+
+Code: `src/aec/compress/rtn.py`, `quantize_rtn`.
+
+### 8b. GPTQ: rounding that corrects itself (uses the inputs)
+
+Slide text:
+
+- Same grid, same scales, same bytes as RTN. Only the codes differ.
+- Goal: make the output error small, not the weight error. Stack the calibration inputs as the rows
+  of X (128,000 rows per layer). Then
+
+      output error = ‖X Dᵀ‖² = trace( D H Dᵀ ),    H = XᵀX
+
+- Where that comes from (one output neuron, its row d of D): on input x the error is d·x. Squared
+  and summed over all inputs: Σ (d·xₙ)² = d ( Σ xₙ xₙᵀ ) dᵀ = d H dᵀ. Adding up the output neurons
+  gives the trace. So the inputs matter only through H, a 480 x 480 or 1280 x 1280 matrix.
+- What H says: entry (j, k) is large when inputs j and k are active together.
+- Procedure, one input column j at a time:
+  1. Round column j as RTN would. This leaves a rounding error.
+  2. Shift the columns not yet rounded so that their effect on the output cancels that error as
+     far as possible. The size of each shift comes from the inverse of H.
+  3. Go to column j + 1, which is rounded from its shifted value.
+- Example: two inputs that are always equal, x₁ = x₂. The output is (w₁ + w₂) x₁, so only the sum
+  matters. If rounding w₁ loses 0.01, GPTQ adds 0.01 to w₂ before rounding it. RTN rounds both
+  blindly and the errors can add.
+- Details: 1% of the mean diagonal is added to H so its inverse exists. Each layer is calibrated
+  on the dense model's inputs (not sequential).
+- Result at 4 bits, layer output error: 0.033 (gate and up), 0.051 (down): about a third of RTN's
+  on gate and up.
+
+Code: `src/aec/compress/gptq.py`, `quantize_gptq`. In the code, U is the upper Cholesky factor of
+H⁻¹; after rounding column j the error is e = (w_j - w_hat_j) / U[j, j] and column k > j is shifted
+by -e U[j, k] (Frantar et al., 2022).
+
+### 8c. SVD: keep the strongest directions of the weights (weights only)
+
+Slide text:
+
+- Any matrix is a sum of rank-one pieces, ordered by strength:
+
+      W = σ₁ u₁ v₁ᵀ + σ₂ u₂ v₂ᵀ + ...        σ₁ >= σ₂ >= ... >= 0
+
+  Each piece reads the input along one direction v, and writes σ times that along one output
+  direction u.
+- Keep the first r = 99 pieces, drop the rest: W_hat = A B, with A (m x 99) and B (99 x n). This is
+  the best rank-99 copy in weight error (Eckart-Young).
+- What is lost is exactly the dropped strengths:
+
+      ‖W - W_hat‖² / ‖W‖² = (σ₁₀₀² + σ₁₀₁² + ...) / (σ₁² + σ₂² + ...)
+
+- The kept directions are exact; the dropped ones are gone completely.
+- Works when a few σ dominate. Here they do not: rank 99 keeps 35% of the weight energy (gate and
+  up) and 41% (down); 90% would need rank 377 and 340 (`analysis/outputs/expert_spectra.txt`).
+- Gate and up share their input, so they are stacked and factored as one 2560 x 480 matrix.
+- Result at rank 99, layer output error: 0.627 (gate and up), 0.633 (down).
+
+Code: `src/aec/compress/svd.py`, `truncated_svd`.
+
+### 8d. Whitened SVD: keep the strongest directions of the output (uses the inputs)
+
+Slide text:
+
+- Same factors, same bytes as SVD. The directions are chosen for the output W x, not for W.
+- Inputs are not spread evenly: some directions are used a lot, some hardly at all. Summarize them
+  by C = XᵀX / n and factor it as C = S Sᵀ (Cholesky). S stretches the directions the inputs use
+  and shrinks the ones they do not.
+- Then the output error equals a weight error measured after stretching:
+
+      ‖(W - W_hat) x‖² summed over the inputs = n ‖(W - W_hat) S‖²
+
+- So: take the SVD of W S, keep its top 99 pieces, and undo the stretch:
+
+      W S ≈ U₉₉ Σ₉₉ V₉₉ᵀ      W_hat = U₉₉ Σ₉₉ V₉₉ᵀ S⁻¹ = A B
+
+  S⁻¹ is folded into B, so the stored shapes are those of plain SVD.
+- Check: if the inputs were equally spread in every direction, S would be a multiple of the
+  identity and this would be plain SVD.
+- Here: rank 99 keeps 97% of the output energy on gate and up, 83% on down (in-sample).
+- Result at rank 99, layer output error: 0.166 (gate and up), 0.397 (down). Four times better
+  than SVD on gate and up, still worse than plain rounding (0.092).
+
+Code: `src/aec/compress/whiten.py`, `whitened_svd` (SVD-LLM style). A ridge of one millionth of the
+mean diagonal keeps S invertible.
+
+### 9. Calibration, the benchmark, and the fair comparison (2 min)
+
+Slide text:
+
+- **LIBERO**: a simulated benchmark of tabletop manipulation with a robot arm (Liu et al., 2023).
+  Four suites of 10 tasks each: Spatial, Object, Goal and Long. Each task has a language
+  instruction, fixed starting scenes and an automatic success check.
+- **LIBERO-Spatial**, the suite evaluated here: 10 tasks with the same objects in different places.
+  Every instruction is "pick up the black bowl [somewhere] and place it on the plate".
+- **Episode**: one attempt at one task from one fixed starting scene. The robot acts until the
+  simulator reports success or 280 steps pass; reaching 280 steps is a failure.
+  - Starting scenes are LIBERO's own fixed initial states, not chosen here.
   - The 280-step limit is the one LeRobot's LIBERO integration sets for this suite (ledger D15,
     Verified from code Nov 10); `scripts/run_eval.py` reads it from the environment.
-- Closed loop: LIBERO-Spatial, 5 tasks drawn by seed, 20 initial states each. Every arm gets the
-  same initial states and the same flow noise at every decision, so arms are compared episode by
-  episode.
-- Every arm runs the same inference code on reconstructed weights; only the weights differ.
+- **Calibration** (needed by GPTQ and whitened SVD only):
+  1. Take 256 frames of recorded demonstrations from the 30 tasks of the other three suites, 8 or 9
+     frames per task, drawn by a fixed seed. No frame comes from an evaluated task.
+  2. Run the dense model on each frame and record the input of every expert MLP. One frame gives
+     10 denoising steps x 50 action tokens = 500 input vectors per layer; 256 frames give 128,000.
+  3. Keep only XᵀX per layer (slide 8b). The same file is used by both methods and by every run.
+- **Fair comparison**:
+  - Every arm gets the same starting scenes and the same flow noise at every decision, so arms are
+    compared episode by episode.
+  - Every arm runs the same inference code on rebuilt dense weights; only the weights differ.
+  - Episodes: 5 tasks drawn by seed x 20 starting scenes for all five arms (100 episodes); the
+    quantized arms and dense then ran all 10 tasks x 50 scenes (500 episodes).
 
-### 9b. The pipeline in one picture (30 s; can be shown while saying slide 9)
+(Sources: LIBERO's description is from the benchmark paper, not reopened on Dec 16 (Secondary
+report); the Spatial task list is in `src/aec/calibration.py`; the calibration draw is
+`analysis/outputs/calibration_libero_spatial.json`.)
+
+### 9b. The pipeline in one picture (next slide after 9; for tracing the flow)
+
+On the slide: the diagram image only (`python analysis/plot_pipeline.py` redraws it).
+
+![Pipeline: calibrate, build the arm, run episodes, analyse](../results/figures/pipeline.png)
+
+- Five arms: r0 is the dense baseline, the other four are the methods of slide 8. Every result is
+  an arm minus r0 on the same episodes.
+- The compressed form is built, its bytes are checked, and it is expanded back to a dense matrix
+  before the model runs. So the saving shown is stored bytes, not speed.
+
+The same flow as text (kept for reference, not for the slide):
 
 ```
 ONCE (one HPC job)
@@ -162,11 +376,6 @@ AFTER ALL JOBS (laptop)
   analysis/paired_summary.py: match episodes across arms by (task, initial state),
   arm minus r0, bootstrap bounds --> results/stage1_libero_spatial.json --> figures
 ```
-
-- Five arms: r0 is the dense baseline, the other four are the methods of slide 8. Every result is
-  an arm minus r0 on the same episodes.
-- The compressed form is built, its bytes are checked, and it is expanded back to a dense matrix
-  before the model runs. So the saving shown is stored bytes, not speed.
 
 ## Evaluation (5.5 min)
 
@@ -507,12 +716,10 @@ Dec 16; the LeRobot behaviour is ledger D15 (Verified from code, Nov 10, not reo
   (seed, episode, step), every job ran the same code at the same commit, and a unit test checks the
   function returns the same tensor for the same key.
 
-**Moments and the trace formula (backup only).**
+**Moments and the trace formula (now on slides 8b and 8d; Owen still to review the trace identity).**
 
-> Note for Owen and for the deck build: Owen cannot explain this derivation yet. Keep it off the
-> main slides and out of the speaker notes; at most one backup slide after the conclusion. If asked,
-> the safe answer is the plain sentence on slide 8: an error in a direction the inputs never use
-> costs nothing, and X^T X records which directions the inputs use.
+> Changed Dec 16: there is no script, so this derivation is on slides 8b and 8d. Owen has not yet
+> reviewed the trace identity; this section is the longer version to study from.
 
 Verified by reading `scripts/capture_activations.py`, `src/aec/compress/gptq.py` and
 `src/aec/compress/whiten.py` on Dec 16.
