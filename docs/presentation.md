@@ -36,6 +36,11 @@ is a backup for questions and is not on a slide.
 - Robot policies run on the robot: memory is limited and every decision is a full model call.
 - Vision-language-action models are compressed like language models, but they are judged
   differently: by whether the task gets done, with the model acting on its own outputs.
+- Why the action expert (say this): "the action expert runs 10 times for every robot step, so it
+  is the part where smaller weights should matter most; this project measures what compressing it
+  costs in task success, and leaves speed for later." Evidence in the reference section.
+- Be exact about speed: nothing here was measured to be faster. Smaller stored weights do not by
+  themselves make a model faster.
 
 ### 3. The question (1.5 min)
 - At the same stored bytes, is it better to keep fewer bits per weight (quantization) or fewer
@@ -282,6 +287,50 @@ E = 480, intermediate size F = 1280. Each layer's MLP has three matrices, all st
 - One block: 3 x 480 x 1280 = 1,843,200 weights; dense bytes = 1,843,200 x 2 = 3,686,400 B.
 - The block computes down( act(gate x) * (up x) ): gate and up read the same 480-wide input, down
   reads the 1280-wide product.
+
+**Implications of compressing a VLA, and why the action expert (working detail: delete when the slides are final).**
+
+Prior-work rows below are from the ledger (`docs/research-record.md` section 1, IDs in brackets),
+each with the label and date recorded there; none was reopened on Dec 16. All are on models other
+than SmolVLA unless said. C25 (LoopQ) is a Secondary report: search summaries only, the paper was
+not opened, so say "reportedly" for anything from it.
+
+- Three reasons compression matters for a VLA:
+  1. Memory: the robot's computer is small and the weights must fit beside everything else.
+  2. Speed: the robot acts in real time; a slow model means slow or jerky control.
+  3. How damage shows: a language model's error is a slightly worse word. A VLA's error is a
+     slightly wrong motion, which changes what the camera sees next, so errors can compound over
+     an episode. This is why the test is task success in closed loop, not layer error alone.
+- Why the action expert:
+  1. It is rerun. The backbone reads the cameras and instruction once per decision; the expert
+     then runs 10 denoising steps. This checkpoint executes one action per decision, so that is 10
+     expert passes per robot step (Verified: 78 steps, 78 policy calls, job 57867, ledger A4).
+  2. On other flow-matching VLAs it is where the time goes. On pi0.5 the expert is 8.8% of the
+     compute (FLOPs) but 57.2% of the latency at batch 1 [B1, Verified Oct 28]; its 10 denoising
+     steps take about 241 of 274 ms end to end [B2, Verified Nov 5]. Not measured on SmolVLA here
+     (Hypothesis that the same holds).
+  3. It produces the motion directly, with no later stage to absorb an error.
+  4. It is less studied. No study found compares low rank with quantization at matched bytes
+     inside a flow-matching expert (ledger section 2). A large quantization benchmark (LoopQ) kept
+     pi0.5's expert at 16 bits in every method it ran [C25].
+- Why smaller stored weights are not automatically faster:
+  1. In this project every arm expands back to dense weights before running, so all arms do the
+     same arithmetic. The result is about stored bytes and task success. Speed was question 5 of
+     the design and was deferred on Dec 2.
+  2. A speedup needs a kernel that reads the packed 4-bit weights directly. Prior work that had
+     one reports modest gains: 4-bit weights and activations made pi0.5's expert 1.28x faster on an
+     A100 [B7, Verified Oct 29]. LoopQ found memory falls 2 to 3x while quantized pi0.5 ran
+     1.10 to 1.40x slower than its 16-bit path [C25].
+  3. Low rank replaces one matrix product with two. On a GPU each product has a fixed launch cost,
+     so two small products can be slower than one large one. The project's two-term model predicts
+     rank 99 on an A100 to be slower than both a fused 4-bit kernel and the dense block
+     (Toy / Estimate, `analysis/svd_rank_budget.py`, rerun Dec 16; not measured).
+- A prior result that matches this project's: in LoopQ, held-out action error on pi0.5 varied
+  about 20-fold across RTN, AWQ and GPTQ while closed-loop success was the same [C25]. Here GPTQ's
+  layer error is about a third of RTN's and their closed-loop success is the same.
+- What can be claimed: the expert is rerun 10 times per step, which motivated choosing it; 4-bit
+  quantization of its MLPs cuts their stored bytes 3.9x with success not worse by 5 points or more.
+- What cannot be claimed: that any arm is faster, or uses less memory while running.
 
 **Why the MLPs and not attention.**
 
