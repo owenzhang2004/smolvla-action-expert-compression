@@ -57,6 +57,9 @@ is a backup for questions and is not on a slide.
 ### 5. What is compressed (1 min)
 - Each expert layer has an MLP with three matrices: gate and up (1280 x 480), down (480 x 1280).
 - The 96 MLP matrices hold 61% of the expert's parameters. Attention and the backbone are untouched.
+- Why the MLPs and not attention (one sentence aloud): "the MLPs are the largest group, all 32 have
+  the same shapes so one byte budget fits every layer, and leaving attention alone keeps a second
+  source of damage out of the comparison." Details in the reference section at the end.
 
 ### 6. Two ways to lose information (1 min)
 - Quantization keeps every direction of the matrix, each weight slightly wrong.
@@ -206,6 +209,28 @@ E = 480, intermediate size F = 1280. Each layer's MLP has three matrices, all st
 - One block: 3 x 480 x 1280 = 1,843,200 weights; dense bytes = 1,843,200 x 2 = 3,686,400 B.
 - The block computes down( act(gate x) * (up x) ): gate and up read the same 480-wide input, down
   reads the 1280-wide product.
+
+**Why the MLPs and not attention.**
+
+| Group in the expert | Parameters | Share | Shapes |
+| --- | --- | --- | --- |
+| MLP (gate, up, down) | 58,982,400 | 61% | the same three in all 32 layers |
+| Attention (q, k, v, o) | 37,683,200 | 39% | k and v differ by layer: [320, 480] in the 16 self-attention layers, [320, 320] in the 16 cross-attention layers |
+
+(Verified: `summary` and tensor list in `analysis/outputs/manifest_header.json`; the expert has
+96,696,800 parameters, the rest being norms and the small action and time layers.)
+
+1. Size: the MLPs are where most of the bytes are.
+2. One budget for every layer: identical shapes mean one byte calculation and one matched rank (99)
+   apply to all 32 blocks. Attention would need separate budgets for self and cross layers.
+3. One source of damage: the question is bits against rank. Prior work reports attention in action
+   heads to be fragile under quantization (Secondary report, ledger C20: VLAQuantBench on pi0.5), so
+   compressing it too could have made every arm fail for a reason unrelated to the question
+   (Hypothesis: not tested here).
+4. Why gate, up and down together: they are the whole MLP block, so the block is compressed as a
+   unit. Gate and up read the same input, which is why low rank factors them as one stacked matrix.
+5. What this costs: the result covers 61% of the expert. An ablation that also quantizes attention
+   (arm A4, approved Dec 14) was not run and is left for the report.
 
 **Quantization at 4 bits.** Each row of a matrix is cut into groups of consecutive input columns.
 A group stores one BF16 scale s; each weight stores a signed b-bit code q and is read back as s q:
