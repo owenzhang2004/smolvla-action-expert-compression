@@ -151,6 +151,19 @@ x 20 initial states, 100 episodes, every arm). Quantization against dense: `all_
 500 episodes; r0, rtn4, gptq4), with `stage1_50` (250) as a check. The three sets agree for RTN and
 GPTQ: the difference from dense is within about 3 points in each.
 
+**How to read a closed-loop result (four things on slides 11 and 12).**
+
+1. Success count (dense 382/500): how often the task was completed.
+2. Paired difference (GPTQ -0.8 points): the arm minus dense on the same episodes. More precise
+   than comparing two percentages, because task difficulty cancels.
+3. Bounds (-3.0 to +1.4): from resampling the episodes 10,000 times within each task. Lower bound
+   above -5: non-inferior, meaning not worse by 5 points or more. Upper bound below -5: futile, so
+   the arm was stopped.
+4. Discordant episodes: those where the arm and dense disagree. Dense disagrees with its own rerun
+   on 6 of 100, so an arm at about that level cannot be told apart from dense.
+
+Worked example and the full procedure: reference section at the end.
+
 ### 10. Open loop: error at each layer's output (1.5 min)
 - Say first, to define the two kinds of test: "Open loop: how wrong is each layer's output on
   recorded inputs. Closed loop: does the robot still finish the task when it acts on its own
